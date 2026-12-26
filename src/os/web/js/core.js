@@ -1,0 +1,28 @@
+// The catalog and everything worked out from it. Nothing about a system or a
+// computer is written anywhere else: catalog.json is read by this page and by the engine.
+import { emitter } from '../any-os/js/core/dom.js';
+
+export const catalog = await (await fetch(new URL('../catalog.json', import.meta.url))).json();
+export const NAME = catalog.name, VERSION = catalog.version;
+
+/** What this kind of computer gives for a system: offer('pc', 'mac') is ANY OS Mac style. */
+export function offer(kind, system) {
+  const guest = catalog.offers[kind][system];
+  return { system, guest, ...catalog.guests[guest] };
+}
+export const versionName = (o, v) => o.versions.find(x => x[0] === v)?.[1].split(',')[0] ?? o.name;
+/** Its full name, such as macOS Tahoe 26. */
+export function fullName(o, v = o.versions[0][0]) {
+  if (v === 'file') return o.name;
+  const n = versionName(o, v);
+  return o.name === 'macOS' ? `macOS ${n}` : n;
+}
+/** A fair share: enough to work well, and never more than half of the computer. */
+export function share(o, computer) {
+  const half = Math.floor(computer.memory / 2);
+  return { memory: Math.max(o.memory[0], Math.min(o.memory[1], half)), disk: o.disk[1], cores: Math.max(2, Math.floor(computer.cores / 2)) };
+}
+/** How fast it is on this very computer: all the way only while its chip can be reached. */
+export const workLevel = (o, computer) => computer.accel === 'tcg' ? 1 : o.work;
+export const level = (kind, n) => catalog.levels[kind][n];
+export { emitter };

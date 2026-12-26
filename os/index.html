@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ANY OS</title>
+<meta name="description" content="Any system on any computer. Mac, Windows or Linux in a window, and two desktops of our own to try in your browser.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1c2840">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header class="hero">
+  <div class="words">
+    <h1><span id="sign"></span>ANY OS</h1>
+    <p>Any system on any computer. Run Mac, Windows or Linux in a window, or use a desktop of our own.</p>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Try it here">
+    <button role="tab" id="t-app" aria-controls="live" data-src="app/index.html"><b>Run any system</b><small>The app, as a preview</small></button>
+    <button role="tab" id="t-mac" aria-controls="live" data-src="app/any-os/index.html"><b>Mac style</b><small>Our desktop, live</small></button>
+    <button role="tab" id="t-windows" aria-controls="live" data-src="windows/index.html"><b>Windows style</b><small>Our desktop, live</small></button>
+  </div>
+  <div class="live" id="live" role="tabpanel" aria-labelledby="t-app"><iframe title="ANY OS, live"></iframe></div>
+  <p class="under"><a id="whole" href="app/index.html">Open it on the whole page</a></p>
+</header>
+<main>
+  <section>
+    <h2>Every system at the speed of its chip</h2>
+    <p>A system made for your computer’s kind of chip runs on the chip itself, so everyday work feels like the real thing. 3D games are the weak spot, except in macOS on a Mac.</p>
+    <div class="kinds" id="kinds"></div>
+    <p class="small" id="why"></p>
+  </section>
+  <section class="flip">
+    <h2>Where it stands today</h2>
+    <div class="two">
+      <div><h3>You can try</h3><ul>
+        <li>Both desktops, here in the browser, with 12 small apps.</li>
+        <li>All the screens of the app that runs any system.</li></ul></div>
+      <div><h3>We’re building</h3><ul>
+        <li>The app itself. It already starts a first Linux in its window. Mac and Windows come next.</li>
+        <li>The two desktops as a real system, on Linux, for PCs and Macs.</li></ul></div>
+    </div>
+    <p class="big">There is no download yet.</p>
+  </section>
+</main>
+<footer><p>ANY OS is part of <a href="../">ANY network</a>. It is built on <a href="https://www.qemu.org">QEMU</a> and Linux. macOS and Windows belong to Apple and Microsoft: you bring your own, from them.</p></footer>
+<script type="module" src="js/site.js"></script>
+</body>
+</html>

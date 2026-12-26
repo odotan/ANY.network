@@ -1,0 +1,65 @@
+# Builds and tests ANY OS on every kind of computer it is meant for.
+name: ANY OS
+on:
+  push:
+    paths: [src/os/**, os/**, .github/workflows/any-os.yml]
+  pull_request:
+    paths: [src/os/**, os/**, .github/workflows/any-os.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: any-os-${{ github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    working-directory: src/os
+jobs:
+  page:
+    name: The page matches its source
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: sh tools/make-site.sh "$RUNNER_TEMP/os" && diff -r "$RUNNER_TEMP/os" ../../os
+  computer:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux, on: ubuntu-latest }
+          - { name: Windows, on: windows-latest }
+          - { name: Intel Mac, on: macos-15-intel }
+          - { name: Apple Mac, on: macos-15 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: { go-version-file: src/os/go.mod, cache: false }
+      - name: QEMU for Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy --no-install-recommends qemu-system-x86 qemu-system-arm qemu-utils ovmf qemu-efi-aarch64 swtpm
+          sudo chmod 666 /dev/kvm || echo "no KVM here"
+      - name: QEMU for Mac
+        if: runner.os == 'macOS'
+        env: { HOMEBREW_NO_AUTO_UPDATE: 1, HOMEBREW_NO_INSTALL_CLEANUP: 1 }
+        run: brew install --quiet qemu swtpm
+      - name: QEMU for Windows
+        if: runner.os == 'Windows'
+        id: msys
+        uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2.35.0
+        with: { msystem: UCRT64, update: true, install: mingw-w64-ucrt-x86_64-qemu }
+      - name: Let the tests find it
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Add-Content $env:GITHUB_PATH "${{ steps.msys.outputs.msys2-location }}\ucrt64\bin"
+      - run: qemu-system-x86_64 --version
+      - run: go vet ./...
+      - run: go test -v ./...
+      - run: go build -o "${{ runner.temp }}/anyos" ./cmd/anyos

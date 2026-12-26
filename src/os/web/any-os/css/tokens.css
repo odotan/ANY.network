@@ -1,0 +1,40 @@
+/* Every look value lives here. Parts refer to these names and never to a raw
+   color or size, so another desktop style only needs another tokens file. */
+@font-face { font-family: Inter; src: url(../fonts/inter.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'JetBrains Mono'; src: url(../fonts/mono.woff2) format('woff2'); font-weight: 100 800; font-display: swap; }
+
+:root {
+  --font: Inter, 'Noto Sans', 'Segoe UI', Roboto, Arial, sans-serif;
+  --mono: 'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace;
+  --s: 1;                       /* text size, set from Settings */
+  --f-s: calc(11px * var(--s)); --f: calc(13px * var(--s)); --f-l: calc(15px * var(--s)); --f-xl: calc(22px * var(--s)); --f-xxl: calc(30px * var(--s));
+
+  --bar-h: 30px;                /* menu bar */
+  --tool-h: 52px;               /* a window's toolbar */
+  --side-w: 184px;
+  --r-win: 12px; --r-panel: 22px; --r-menu: 13px; --r-ctl: 9px; --r-row: 7px;
+
+  --accent: #2f6fe4; --on-accent: #fff;
+  --red: #e2463a; --shut: #f25f52; --mini: #f2b62e; --full: #3dbb5d;
+
+  /* Set from the Glass slider: how solid glass is, and how much it blurs. */
+  --g-a: 34%; --g-dense: 66%; --g-see: 62%; --g-blur: 14px; --g-sat: 1.7;
+
+  --ink: #14181f; --ink-2: #545d6a; --ink-3: #868f9c;
+  --page: #ffffff; --page-2: #f5f6f8; --side: #eef1f5;
+  --line: rgb(20 28 40 / .11); --line-2: rgb(20 28 40 / .2);
+  --hover: rgb(20 28 40 / .06); --press: rgb(20 28 40 / .12); --field: rgb(20 28 40 / .065);
+  --glass-c: #f6f9fd; --glass-ink: #10141b; --glass-ink-2: #3f4855;
+  --rim: rgb(255 255 255 / .95); --rim-2: rgb(255 255 255 / .35); --rim-d: rgb(18 30 50 / .16);
+  --shade: rgb(12 20 36 / .28); --shade-2: rgb(12 20 36 / .13);
+  --desk-ink: #fff;
+}
+:root[data-mode=dark] {
+  --ink: #eef1f6; --ink-2: #a9b2bf; --ink-3: #7b8593;
+  --page: #1b1e24; --page-2: #22262d; --side: #23272f;
+  --line: rgb(255 255 255 / .1); --line-2: rgb(255 255 255 / .2);
+  --hover: rgb(255 255 255 / .07); --press: rgb(255 255 255 / .14); --field: rgb(255 255 255 / .09);
+  --glass-c: #1a1f28; --glass-ink: #f5f7fb; --glass-ink-2: #c3cbd7;
+  --rim: rgb(255 255 255 / .42); --rim-2: rgb(255 255 255 / .1); --rim-d: rgb(0 0 0 / .5);
+  --shade: rgb(0 0 0 / .55); --shade-2: rgb(0 0 0 / .32);
+}

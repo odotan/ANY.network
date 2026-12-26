@@ -1,0 +1,97 @@
+package qemu
+
+import (
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"strings"
+)
+
+// Tools finds QEMU and its firmware: first the ones that ship with the app,
+// then the ones on the computer.
+type Tools struct{ Dir string }
+
+// Beside is where the app keeps its own QEMU.
+func Beside() Tools {
+	exe, err := os.Executable()
+	if err != nil {
+		return Tools{}
+	}
+	return Tools{filepath.Join(filepath.Dir(exe), "qemu")}
+}
+
+func (t Tools) Program(name string) (string, error) {
+	file := name
+	if runtime.GOOS == "windows" {
+		file += ".exe"
+	}
+	if t.Dir != "" {
+		if p := filepath.Join(t.Dir, file); exists(p) {
+			return p, nil
+		}
+	}
+	if p, err := exec.LookPath(name); err == nil {
+		return p, nil
+	}
+	for _, d := range []string{"/opt/homebrew/bin", "/usr/local/bin"} {
+		if p := filepath.Join(d, file); exists(p) {
+			return p, nil
+		}
+	}
+	return "", fmt.Errorf("%s is missing", name)
+}
+
+func SystemProgram(arch string) string {
+	if arch == "arm64" {
+		return "qemu-system-aarch64"
+	}
+	return "qemu-system-x86_64"
+}
+
+// The firmware's file names: QEMU's own first, then Ubuntu's and Debian's.
+var firmware = map[string][][2]string{
+	"x86_64/uefi":   {{"edk2-x86_64-code.fd", "edk2-i386-vars.fd"}, {"/usr/share/OVMF/OVMF_CODE_4M.fd", "/usr/share/OVMF/OVMF_VARS_4M.fd"}},
+	"x86_64/secure": {{"edk2-x86_64-secure-code.fd", "edk2-i386-vars.fd"}, {"/usr/share/OVMF/OVMF_CODE_4M.ms.fd", "/usr/share/OVMF/OVMF_VARS_4M.ms.fd"}},
+	"arm64/uefi":    {{"edk2-aarch64-code.fd", "edk2-arm-vars.fd"}, {"/usr/share/AAVMF/AAVMF_CODE.fd", "/usr/share/AAVMF/AAVMF_VARS.fd"}},
+	"arm64/secure":  {{"edk2-aarch64-secure-code.fd", "edk2-arm-secure-vars.fd"}, {"/usr/share/AAVMF/AAVMF_CODE.ms.fd", "/usr/share/AAVMF/AAVMF_VARS.ms.fd"}},
+}
+
+func (t Tools) Firmware(arch, kind string) (code, vars string, err error) {
+	program, err := t.Program(SystemProgram(arch))
+	if err != nil {
+		return "", "", err
+	}
+	bin := filepath.Dir(program)
+	// QEMU keeps its firmware beside itself, or in share next to its own folder.
+	dirs := []string{filepath.Join(bin, "share"), filepath.Join(bin, "..", "share", "qemu"), filepath.Join(bin, "..", "share")}
+	for _, pair := range firmware[arch+"/"+kind] {
+		if filepath.IsAbs(pair[0]) {
+			if exists(pair[0]) && exists(pair[1]) {
+				return pair[0], pair[1], nil
+			}
+			continue
+		}
+		for _, d := range dirs {
+			if c, v := filepath.Join(d, pair[0]), filepath.Join(d, pair[1]); exists(c) && exists(v) {
+				return c, v, nil
+			}
+		}
+	}
+	return "", "", fmt.Errorf("the firmware for %s (%s) is missing", arch, kind)
+}
+
+// Image runs qemu-img and gives back what it says when it fails.
+func (t Tools) Image(args ...string) error {
+	p, err := t.Program("qemu-img")
+	if err != nil {
+		return err
+	}
+	if out, err := exec.Command(p, args...).CombinedOutput(); err != nil {
+		return fmt.Errorf("%s", strings.TrimSpace(string(out)))
+	}
+	return nil
+}
+
+func exists(p string) bool { _, err := os.Stat(p); return err == nil }

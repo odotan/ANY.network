@@ -1,0 +1,6 @@
+/* The window of one running system. */
+body { display: flex; flex-direction: column; background: #0d1420; }
+#top { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 46px; padding: 0 12px 0 16px; background: var(--page-2); flex: none; } #top b { font-weight: 600; }
+#screen { position: relative; flex: 1; min-height: 0; } #screen > div:first-child { width: 100%; height: 100%; }
+#note { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; background: rgb(10 16 28 / .72); color: #fff; font-size: var(--f-l); text-align: center; } #note .btn { min-height: 38px; padding: 0 24px; }
+:fullscreen #top { display: none; }

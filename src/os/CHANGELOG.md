@@ -1,0 +1,43 @@
+# Change log
+
+## 0.4.0 (Dec 26, 2026)
+ANY OS goes into the open: everything it is made of is in the public project of ANY network.
+
+- **Source and page side by side:** the source is in `src/os/`, and the finished page is in `os/`, at any.network/os. The page works in any folder, since none of its links name an address.
+- **Checked on four kinds of computer:** each change is built and tested on Linux, Windows, an Intel Mac and an Apple Mac. Every system is started there, on the chip itself where the computer allows it.
+- **Finds QEMU's own files** beside whichever QEMU is used, on every kind of computer.
+- **What others made** is listed with its licenses in `THIRD-PARTY.md`.
+
+## Site 0.1.0 (Dec 26, 2026)
+The page of ANY OS, in `site/`.
+
+- One live window on top: the app's preview, the Mac-style desktop and the Windows-style desktop.
+- What runs how fast, read from the app's own catalog, and what works today. Only the base pair, dark blue and light blue, and its inverse at night.
+- `tools/make-site.sh` puts it together from the three folders, so nothing is kept twice.
+
+## 0.3.0 (Dec 26, 2026)
+The app is called **ANY OS**. It replaces the working name everywhere: the app, its windows, the preview page, the folder for the systems and the program's file.
+
+- ANY OS is now the family. The app runs any system, and our own Mac-like system in it is called ANY OS Mac style.
+
+## 0.2.0 (Dec 26, 2026)
+The app itself starts to work: the same screens, now with an engine behind them.
+
+- **Engine:** one program in Go, with nothing but Go's own library. It builds for Windows PCs, Intel Macs and Apple Macs from one source. It looks at the computer, keeps each system in a folder of its own, starts QEMU for it and shows its screen in a window.
+- **Works, tried with a real Linux:** set up from a file, open, pause, go on, turn off, save a moment and go back to it, change memory and disk, delete.
+- **Getting a system:** Ubuntu, Fedora and Debian come from their makers. A stopped download goes on where it was, and a file that doesn't match its makers' checksum is thrown away.
+- **Safe:** the engine answers only this computer, and only the page that the app opened.
+- **Clear when it is slow:** on a PC where Windows doesn't let the app reach the chip, one button turns that on.
+- **Preview:** Windows and Linux open with their own installer, as they really do.
+
+Not in it yet: ANY OS Mac style (waits for its first image), macOS, the security chip for Windows on a PC, sharing a folder, and a window of the app's own in place of the browser.
+
+## 0.1.0 (Dec 26, 2026)
+The first screens, to try in the browser. Working name: **ANY computer**, set in one place, `web/catalog.json`.
+
+- **Systems:** Mac, Windows and Linux as three cards, each with its speed and one button. A bar under them shows who uses how much memory.
+- **Setting up:** one sheet, already filled in. Linux, ANY OS and macOS come from their makers by themselves; for Windows you give the file from Microsoft.
+- **In a window:** a running system opens in its own window, with pause, full screen, save this moment and turn off. ANY OS is the real desktop, live inside the window.
+- **Speed:** what runs how fast on a Windows PC, an Intel Mac and an Apple Mac.
+- **One catalog:** everything about systems and computers is in `web/catalog.json`, read by the screens and by the engine.
+- The look (glass, buttons, icons, pictures) comes from ANY OS 0.4.0, unchanged, in `web/any-os/`.

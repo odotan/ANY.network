@@ -1,0 +1,606 @@
+// Package server is what the screens talk to. It answers only this computer,
+// and only the page that the app itself opened.
+package server
+
+import (
+	"context"
+	"crypto/rand"
+	"crypto/subtle"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"net"
+	"net/http"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"sync"
+	"time"
+
+	"any.network/anyos/internal/catalog"
+	"any.network/anyos/internal/computer"
+	"any.network/anyos/internal/get"
+	"any.network/anyos/internal/qemu"
+	"any.network/anyos/internal/store"
+	"any.network/anyos/internal/ws"
+)
+
+const (
+	Ready  = "ready"
+	Making = "making"
+	On     = "on"
+	Paused = "paused"
+)
+
+// live is a system as it is right now. Only machine is kept on disk.
+type live struct {
+	*store.Machine
+	State string  `json:"state"`
+	Done  float64 `json:"done"`
+	Step  string  `json:"step"`
+	Error string  `json:"error,omitempty"`
+	run   *qemu.Run
+	stop  context.CancelFunc
+}
+
+type Server struct {
+	Catalog  catalog.Catalog
+	Sources  map[string]map[string]catalog.Source
+	Computer computer.Computer
+	Store    store.Store
+	Tools    qemu.Tools
+	Files    fs.FS
+
+	mu      sync.Mutex
+	systems map[string]*live
+	hear    map[chan struct{}]bool
+	key     string
+	sockets string
+	host    string
+}
+
+func token() string { b := make([]byte, 24); _, _ = rand.Read(b); return hex.EncodeToString(b) }
+
+// Listen opens a port on this computer only and gives back the address of the page.
+func (s *Server) Listen() (net.Listener, string, error) {
+	s.key, s.systems, s.hear = token(), map[string]*live{}, map[chan struct{}]bool{}
+	for _, x := range s.Catalog.Systems {
+		m, err := s.Store.Load(x.ID)
+		if err != nil {
+			return nil, "", err
+		}
+		if m != nil {
+			s.systems[x.ID] = &live{Machine: m, State: Ready}
+		}
+	}
+	dir, err := os.MkdirTemp("", "any-") // short, because a socket's address may be
+	if err != nil {
+		return nil, "", err
+	}
+	s.sockets = dir
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		return nil, "", err
+	}
+	s.host = l.Addr().String()
+	return l, "http://" + s.host + "/?key=" + s.key, nil
+}
+
+func (s *Server) Handler() http.Handler {
+	api, page := http.NewServeMux(), http.FileServerFS(s.Files)
+	api.HandleFunc("GET /api/state", s.state)
+	api.HandleFunc("GET /api/changes", s.changes)
+	api.HandleFunc("GET /api/screen/{system}", s.screen)
+	api.HandleFunc("POST /api/choose", s.choose)
+	api.HandleFunc("POST /api/computer/speed-up", s.speedUp)
+	api.HandleFunc("POST /api/{system}/{act}", s.act)
+	api.Handle("/", page)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Host != s.host { // another name for this address is somebody's trick
+			http.Error(w, "wrong address", http.StatusForbidden)
+			return
+		}
+		if k := r.URL.Query().Get("key"); r.URL.Path == "/" && s.right(k) {
+			http.SetCookie(w, &http.Cookie{Name: "any", Value: k, Path: "/", HttpOnly: true, SameSite: http.SameSiteStrictMode})
+			http.Redirect(w, r, "/", http.StatusSeeOther)
+			return
+		}
+		c, err := r.Cookie("any")
+		if err != nil || !s.right(c.Value) {
+			http.Error(w, "Please open the app again.", http.StatusForbidden)
+			return
+		}
+		if o := r.Header.Get("Origin"); o != "" && o != "http://"+s.host {
+			http.Error(w, "wrong page", http.StatusForbidden)
+			return
+		}
+		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' ws://"+s.host+"; frame-ancestors 'none'")
+		api.ServeHTTP(w, r)
+	})
+}
+
+func (s *Server) right(k string) bool {
+	return subtle.ConstantTimeCompare([]byte(k), []byte(s.key)) == 1
+}
+
+// tell lets every open page know that something changed.
+func (s *Server) tell() {
+	for c := range s.hear {
+		select {
+		case c <- struct{}{}:
+		default:
+		}
+	}
+}
+
+func (s *Server) with(f func()) { s.mu.Lock(); f(); s.tell(); s.mu.Unlock() }
+
+func (s *Server) snapshot() []byte {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	b, _ := json.Marshal(map[string]any{"computer": s.Computer, "systems": s.systems})
+	return b
+}
+
+func (s *Server) state(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	_, _ = w.Write(s.snapshot())
+}
+
+func (s *Server) changes(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/event-stream")
+	c := make(chan struct{}, 1)
+	c <- struct{}{}
+	s.mu.Lock()
+	s.hear[c] = true
+	s.mu.Unlock()
+	defer func() { s.mu.Lock(); delete(s.hear, c); s.mu.Unlock() }()
+	out := http.NewResponseController(w)
+	for {
+		select {
+		case <-r.Context().Done():
+			return
+		case <-c:
+			fmt.Fprintf(w, "data: %s\n\n", s.snapshot())
+			_ = out.Flush()
+			time.Sleep(80 * time.Millisecond) // many small steps become one
+		}
+	}
+}
+
+// screen shows a running system in a page.
+func (s *Server) screen(w http.ResponseWriter, r *http.Request) {
+	s.mu.Lock()
+	m := s.systems[r.PathValue("system")]
+	var run *qemu.Run
+	if m != nil {
+		run = m.run
+	}
+	s.mu.Unlock()
+	if run == nil {
+		http.Error(w, "it is off", http.StatusConflict)
+		return
+	}
+	up, err := net.Dial("unix", run.Screen)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadGateway)
+		return
+	}
+	ws.Join(w, r, up)
+}
+
+type request struct {
+	Version string `json:"version"`
+	Memory  int    `json:"memory"`
+	Disk    int    `json:"disk"`
+	Cores   int    `json:"cores"`
+	Image   string `json:"image"`
+	Clip    *bool  `json:"clip"`
+	Sound   *bool  `json:"sound"`
+	Name    string `json:"name"`
+	At      int    `json:"at"`
+}
+
+func (s *Server) act(w http.ResponseWriter, r *http.Request) {
+	system, act := r.PathValue("system"), r.PathValue("act")
+	var q request
+	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&q); err != nil && !errors.Is(err, io.EOF) {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	guest, err := s.Catalog.Offer(s.Computer.Kind, system)
+	if err == nil {
+		do := map[string]func(string, catalog.Guest, request) error{
+			"set-up": s.setUp, "cancel": s.cancel, "start": s.start, "pause": s.pause, "off": s.off,
+			"change": s.change, "keep": s.keep, "go-back": s.goBack, "remove": s.remove, "eject": s.eject,
+		}[act]
+		if do == nil {
+			err = errors.New("there is no such button")
+		} else {
+			err = do(system, guest, q)
+		}
+	}
+	if err != nil {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusConflict)
+		_ = json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (s *Server) find(system string) (*live, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if m := s.systems[system]; m != nil {
+		return m, nil
+	}
+	return nil, errors.New("this system is not set up yet")
+}
+
+// check keeps the sizes within what the system needs and the computer has.
+func (s *Server) check(g catalog.Guest, q request) error {
+	switch {
+	case q.Memory < g.Memory[0] || q.Memory >= max(s.Computer.Memory, g.Memory[0]+1):
+		return fmt.Errorf("%d GB of memory does not fit here", q.Memory)
+	case q.Disk < g.Disk[0] || q.Disk > 4096:
+		return fmt.Errorf("a disk of %d GB does not fit here", q.Disk)
+	case q.Cores < 1 || q.Cores > s.Computer.Cores:
+		return fmt.Errorf("this computer has %d cores", s.Computer.Cores)
+	}
+	return nil
+}
+
+func (s *Server) setUp(system string, g catalog.Guest, q request) error {
+	if !g.HasVersion(q.Version) {
+		return errors.New("there is no such version")
+	}
+	if err := s.check(g, q); err != nil {
+		return err
+	}
+	src, auto := s.Sources[q.Version][g.Arch]
+	if q.Image != "" {
+		if st, err := os.Stat(q.Image); err != nil || st.IsDir() || !filepath.IsAbs(q.Image) {
+			return errors.New("that file can't be opened")
+		}
+	} else if !auto {
+		return fmt.Errorf("%s can't be set up yet in this version", g.Name)
+	}
+	mac := make([]byte, 3)
+	_, _ = rand.Read(mac)
+	m := &live{State: Making, Step: "Getting it from its makers", Machine: &store.Machine{System: system, Guest: s.Catalog.Offers[s.Computer.Kind][system], Version: q.Version,
+		Memory: q.Memory, Disk: q.Disk, Cores: q.Cores, Clip: true, Sound: true, Image: q.Image, Moments: []store.Moment{},
+		MAC: fmt.Sprintf("52:54:00:%02x:%02x:%02x", mac[0], mac[1], mac[2])}}
+	ctx, stop := context.WithCancel(context.Background())
+	m.stop = stop
+	s.mu.Lock()
+	if s.systems[system] != nil {
+		s.mu.Unlock()
+		stop()
+		return errors.New("this system is already set up")
+	}
+	s.systems[system] = m
+	s.tell()
+	s.mu.Unlock()
+	go func() {
+		err := s.make(ctx, m, g, src)
+		stop()
+		s.with(func() {
+			if err != nil {
+				if s.systems[system] == m {
+					delete(s.systems, system)
+				}
+				if ctx.Err() == nil || !errors.Is(err, context.Canceled) {
+					s.systems[system] = &live{Machine: m.Machine, State: "failed", Error: err.Error()}
+				}
+				_ = s.Store.Remove(system)
+				return
+			}
+			m.State, m.Step, m.Done = Ready, "", 100
+		})
+	}()
+	return nil
+}
+
+func (s *Server) make(ctx context.Context, m *live, g catalog.Guest, src catalog.Source) error {
+	if m.Image == "" {
+		path, err := get.Fetch(ctx, src, s.Store.Images(), func(done, all int64) {
+			s.with(func() { m.Done = 95 * float64(done) / float64(max(all, 1)) })
+		})
+		if err != nil {
+			return err
+		}
+		m.Image = path
+	}
+	s.with(func() { m.Done, m.Step = 96, "Making room for it" })
+	if err := s.Store.Save(m.Machine); err != nil {
+		return err
+	}
+	_, vars, err := s.Tools.Firmware(g.Arch, g.Firmware)
+	if err != nil {
+		return err
+	}
+	if err := s.Tools.Image("create", "-q", "-f", "qcow2", s.Store.DiskFile(m.System), fmt.Sprintf("%dG", m.Disk)); err != nil {
+		return err
+	}
+	if err := s.Tools.Image("convert", "-f", "raw", "-O", "qcow2", vars, s.Store.VarsFile(m.System)); err != nil {
+		return err
+	}
+	return ctx.Err()
+}
+
+func (s *Server) cancel(system string, _ catalog.Guest, _ request) error {
+	m, err := s.find(system)
+	if err != nil {
+		return err
+	}
+	if m.stop != nil && m.State == Making {
+		m.stop()
+		return nil
+	}
+	if m.State == "failed" {
+		s.with(func() { delete(s.systems, system) })
+	}
+	return nil
+}
+
+func (s *Server) start(system string, g catalog.Guest, _ request) error {
+	return s.startFrom(system, g, "")
+}
+
+func (s *Server) startFrom(system string, g catalog.Guest, moment string) error {
+	m, err := s.find(system)
+	if err != nil {
+		return err
+	}
+	s.mu.Lock()
+	state, run := m.State, m.run
+	if state == Ready {
+		m.State, m.Error = On, "" // taken, so that two presses start it once
+	}
+	s.mu.Unlock()
+	switch state {
+	case On:
+		return nil
+	case Paused:
+		return run.Control.Do("cont", nil, nil) // RESUME sets the state
+	case Ready:
+	default:
+		return errors.New("it is not ready yet")
+	}
+	code, _, err := s.Tools.Firmware(g.Arch, g.Firmware)
+	if err == nil {
+		at := func(kind string) string { return filepath.Join(s.sockets, system+"."+kind) }
+		p := qemu.Plan{Guest: m.Guest, Arch: g.Arch, HostArch: s.Computer.Arch, HostOS: s.Computer.OS, Accel: s.Computer.Accel, Name: g.Name,
+			Memory: m.Memory, Cores: m.Cores, MAC: m.MAC, Code: code, Vars: s.Store.VarsFile(system), Disk: s.Store.DiskFile(system), Image: m.Image,
+			Control: at("ctl"), Screen: at("scr"), Clip: m.Clip, Sound: m.Sound && hasSound(), Secure: g.Firmware == "secure", Moment: moment}
+		if g.TPM {
+			p.TPM = at("tpm")
+		}
+		run, err = qemu.Start(s.Tools, p, s.Store.Dir(system), filepath.Join(s.Store.Dir(system), "tpm"), func(name string) { s.heard(m, name) }, func(e error) { s.ended(m, e) })
+	}
+	s.with(func() {
+		if err != nil {
+			m.State, m.Error = Ready, err.Error()
+			return
+		}
+		if !run.Ended() {
+			m.run = run
+		}
+	})
+	return err
+}
+
+// hasSound is false on a Linux without anyone signed in at its screen: QEMU won't start there with sound.
+func hasSound() bool { return runtime.GOOS != "linux" || os.Getenv("XDG_RUNTIME_DIR") != "" }
+
+func (s *Server) heard(m *live, name string) {
+	if state := map[string]string{"STOP": Paused, "RESUME": On}[name]; state != "" {
+		s.with(func() {
+			if m.State != Ready {
+				m.State = state
+			}
+		})
+	}
+}
+
+func (s *Server) ended(m *live, err error) {
+	s.with(func() {
+		m.State, m.run = Ready, nil
+		if err != nil {
+			m.Error = err.Error()
+		}
+	})
+}
+
+func (s *Server) running(system string) (*live, *qemu.Run, error) {
+	m, err := s.find(system)
+	if err != nil {
+		return nil, nil, err
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if m.run == nil {
+		return m, nil, errors.New("it is off")
+	}
+	return m, m.run, nil
+}
+
+func (s *Server) pause(system string, _ catalog.Guest, _ request) error {
+	_, run, err := s.running(system)
+	if err != nil {
+		return err
+	}
+	return run.Control.Do("stop", nil, nil)
+}
+
+func (s *Server) off(system string, _ catalog.Guest, _ request) error {
+	m, run, err := s.running(system)
+	if err != nil {
+		return nil // off already
+	}
+	if s.stateOf(m) == Paused {
+		_ = run.Control.Do("cont", nil, nil)
+	}
+	go run.Off(40 * time.Second)
+	return nil
+}
+
+func (s *Server) change(system string, g catalog.Guest, q request) error {
+	m, err := s.find(system)
+	if err != nil {
+		return err
+	}
+	n := *m.Machine
+	set := func(at *int, v int) {
+		if v != 0 {
+			*at = v
+		}
+	}
+	set(&n.Memory, q.Memory)
+	set(&n.Cores, q.Cores)
+	if q.Disk != 0 && q.Disk != n.Disk {
+		if q.Disk < n.Disk {
+			return errors.New("a disk can grow, but not shrink")
+		}
+		if s.stateOf(m) != Ready {
+			return errors.New("turn it off first to make its disk bigger")
+		}
+		if len(n.Moments) > 0 {
+			return errors.New("a system with saved moments keeps its disk size")
+		}
+		n.Disk = q.Disk
+	}
+	if err := s.check(g, request{Memory: n.Memory, Disk: n.Disk, Cores: n.Cores}); err != nil {
+		return err
+	}
+	if n.Disk != m.Disk {
+		if err := s.Tools.Image("resize", "-q", s.Store.DiskFile(system), fmt.Sprintf("%dG", n.Disk)); err != nil {
+			return err
+		}
+	}
+	if q.Clip != nil {
+		n.Clip = *q.Clip
+	}
+	if q.Sound != nil {
+		n.Sound = *q.Sound
+	}
+	return s.write(m, n)
+}
+
+// write keeps the new settings on disk first, and only then uses them.
+func (s *Server) write(m *live, n store.Machine) error {
+	if err := s.Store.Save(&n); err != nil {
+		return err
+	}
+	s.with(func() { *m.Machine = n })
+	return nil
+}
+
+func (s *Server) eject(system string, _ catalog.Guest, _ request) error {
+	m, err := s.find(system)
+	if err != nil {
+		return err
+	}
+	n := *m.Machine
+	n.Image = ""
+	return s.write(m, n)
+}
+
+func (s *Server) keep(system string, _ catalog.Guest, q request) error {
+	m, err := s.find(system)
+	if err != nil {
+		return err
+	}
+	name := strings.TrimSpace(q.Name)
+	if name == "" {
+		return errors.New("it needs a name")
+	}
+	x := store.Moment{Tag: "m" + token()[:12], Name: name, At: time.Now().UnixMilli(), Memory: m.Memory, Cores: m.Cores}
+	s.mu.Lock()
+	run := m.run
+	s.mu.Unlock()
+	if run != nil {
+		x.Live = true
+		err = run.Control.Save(x.Tag)
+	} else if err = s.Tools.Image("snapshot", "-c", x.Tag, s.Store.DiskFile(system)); err == nil {
+		err = s.Tools.Image("snapshot", "-c", x.Tag, s.Store.VarsFile(system))
+	}
+	if err != nil {
+		return err
+	}
+	n := *m.Machine
+	n.Moments = append([]store.Moment{x}, n.Moments...)
+	return s.write(m, n)
+}
+
+func (s *Server) stateOf(m *live) string { s.mu.Lock(); defer s.mu.Unlock(); return m.State }
+
+func (s *Server) goBack(system string, g catalog.Guest, q request) error {
+	m, err := s.find(system)
+	if err != nil {
+		return err
+	}
+	if q.At < 0 || q.At >= len(m.Moments) {
+		return errors.New("there is no such moment")
+	}
+	x := m.Moments[q.At]
+	if _, run, err := s.running(system); err == nil { // what is open now is given up, as the question said
+		_ = run.Control.Do("quit", nil, nil)
+		for i := 0; i < 100 && s.stateOf(m) != Ready; i++ {
+			time.Sleep(100 * time.Millisecond)
+		}
+	}
+	if s.stateOf(m) != Ready {
+		return errors.New("it did not turn off")
+	}
+	if x.Live { // memory and cores have to be as they were
+		n := *m.Machine
+		n.Memory, n.Cores = x.Memory, x.Cores
+		if err := s.write(m, n); err != nil {
+			return err
+		}
+		return s.startFrom(system, g, x.Tag)
+	}
+	if err := s.Tools.Image("snapshot", "-a", x.Tag, s.Store.DiskFile(system)); err != nil {
+		return err
+	}
+	return s.Tools.Image("snapshot", "-a", x.Tag, s.Store.VarsFile(system))
+}
+
+func (s *Server) remove(system string, _ catalog.Guest, _ request) error {
+	m, err := s.find(system)
+	if err != nil {
+		return err
+	}
+	if s.stateOf(m) != Ready {
+		return errors.New("turn it off first")
+	}
+	if err := s.Store.Remove(system); err != nil {
+		return err
+	}
+	s.with(func() { delete(s.systems, system) })
+	return nil
+}
+
+// Close turns everything off before the app ends.
+func (s *Server) Close() {
+	var wg sync.WaitGroup
+	s.mu.Lock()
+	for _, m := range s.systems {
+		if m.stop != nil {
+			m.stop()
+		}
+		if m.run != nil {
+			wg.Go(func() { m.run.Off(40 * time.Second) })
+		}
+	}
+	s.mu.Unlock()
+	wg.Wait()
+	_ = os.RemoveAll(s.sockets)
+}

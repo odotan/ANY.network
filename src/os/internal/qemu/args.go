@@ -1,0 +1,145 @@
+// Package qemu turns a system into a running QEMU, and talks to it.
+package qemu
+
+import (
+	"fmt"
+	"strings"
+)
+
+// A Plan is everything that decides how QEMU is started. It holds no state,
+// so the same plan always gives the same arguments.
+type Plan struct {
+	Guest    string // the name in the catalog
+	Arch     string // of the system inside
+	HostArch string
+	HostOS   string // as Go names it: linux, darwin or windows
+	Accel    string // whpx, hvf, kvm or tcg
+	Name     string
+	Memory   int // GB
+	Cores    int
+	MAC      string
+	Code     string // the firmware
+	Vars     string // the firmware's memory, for this system only
+	Disk     string
+	Image    string // an installer to start when the disk is empty
+	TPM      string // the socket of swtpm, or ""
+	Control  string // the socket for commands
+	Screen   string // the socket for the screen
+	Secure   bool
+	Clip     bool
+	Sound    bool
+	Moment   string // start from this saved moment
+}
+
+func windows(guest string) bool { return strings.HasPrefix(guest, "windows") }
+
+// esc doubles commas, which QEMU otherwise reads as the end of a value.
+func esc(path string) string { return strings.ReplaceAll(path, ",", ",,") }
+
+// Args are QEMU's arguments for a plan.
+func Args(p Plan) ([]string, error) {
+	var a []string
+	add := func(s ...string) { a = append(a, s...) }
+	device := func(s string) { add("-device", s) }
+	arm, win := p.Arch == "arm64", windows(p.Guest)
+
+	accel := p.Accel
+	if p.Arch != p.HostArch {
+		accel = "tcg" // the other chip's systems are always translated
+	}
+	cpu := "host"
+	if accel == "tcg" {
+		cpu = "max"
+	}
+	if win && !arm && accel == "kvm" {
+		cpu += ",hv_relaxed,hv_spinlocks=0x1fff,hv_vapic,hv_time"
+	}
+	machine := "q35"
+	if arm {
+		machine = "virt,gic-version=max"
+		if accel != "tcg" {
+			machine = "virt"
+		}
+	}
+	machine += ",pflash0=code,pflash1=vars"
+	if p.Secure && !arm && (accel == "tcg" || accel == "kvm") {
+		machine += ",smm=on" // keeps the system inside away from the Secure Boot keys
+		add("-global", "driver=cfi.pflash01,property=secure,value=on")
+	}
+	add("-nodefaults", "-no-user-config", "-name", esc(p.Name), "-machine", machine, "-accel", accel, "-cpu", cpu,
+		"-smp", fmt.Sprintf("cpus=%d,cores=%d,sockets=1", p.Cores, p.Cores), "-m", fmt.Sprintf("%dG", p.Memory),
+		"-rtc", map[bool]string{true: "base=localtime", false: "base=utc"}[win])
+
+	if p.Code == "" || p.Vars == "" {
+		return nil, fmt.Errorf("the firmware for %s is missing", p.Arch)
+	}
+	add("-blockdev", "raw,node-name=code,read-only=on,file.driver=file,file.filename="+esc(p.Code),
+		"-blockdev", "qcow2,node-name=vars,file.driver=file,file.filename="+esc(p.Vars))
+
+	// The disk starts first. While it is empty the firmware moves on to the installer.
+	add("-blockdev", "qcow2,node-name=disk,discard=unmap,file.driver=file,file.filename="+esc(p.Disk))
+	if win {
+		device("nvme,drive=disk,serial=any-disk,bootindex=1") // Windows knows NVMe without a driver
+	} else {
+		device("virtio-blk-pci,drive=disk,bootindex=1")
+	}
+	device("qemu-xhci,id=usb")
+	if p.Image != "" {
+		add("-blockdev", "raw,node-name=installer,read-only=on,file.driver=file,file.filename="+esc(p.Image))
+		if arm {
+			device("usb-storage,bus=usb.0,drive=installer,removable=on,bootindex=2")
+		} else {
+			device("ide-cd,drive=installer,bootindex=2")
+		}
+	}
+
+	add("-netdev", "user,id=net")
+	if win {
+		device("e1000e,netdev=net,mac=" + p.MAC)
+	} else {
+		device("virtio-net-pci,netdev=net,mac=" + p.MAC)
+	}
+
+	switch {
+	case win && arm:
+		device("ramfb")
+	case win:
+		device("VGA,vgamem_mb=64")
+	case arm:
+		device("virtio-gpu-pci")
+	default:
+		device("virtio-vga")
+	}
+	device("usb-tablet,bus=usb.0")
+	device("usb-kbd,bus=usb.0")
+	if !win {
+		device("virtio-rng-pci")
+	}
+	if p.Sound {
+		if driver := map[string]string{"darwin": "coreaudio", "windows": "dsound", "linux": "pa"}[p.HostOS]; driver != "" {
+			add("-audiodev", driver+",id=sound")
+			device("ich9-intel-hda")
+			device("hda-duplex,audiodev=sound")
+		}
+	}
+	if p.Clip {
+		add("-chardev", "qemu-vdagent,id=clip,name=vdagent,clipboard=on")
+		device("virtio-serial-pci")
+		device("virtserialport,chardev=clip,name=com.redhat.spice.0")
+	}
+	if p.TPM != "" {
+		add("-chardev", "socket,id=tpmio,path="+esc(p.TPM), "-tpmdev", "emulator,id=tpm,chardev=tpmio")
+		if arm {
+			device("tpm-tis-device,tpmdev=tpm")
+		} else {
+			device("tpm-crb,tpmdev=tpm")
+		}
+	}
+
+	add("-display", "none", "-vnc", "unix:"+esc(p.Screen)+",power-control=off",
+		"-qmp", "unix:"+esc(p.Control)+",server=on,wait=off")
+	if p.Moment != "" {
+		add("-loadvm", p.Moment)
+	}
+	return a, nil
+}

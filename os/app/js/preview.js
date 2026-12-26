@@ -1,0 +1,67 @@
+// The preview: what you press is on the left, the computer is on the right.
+import { h, fill, drag, clamp, px, $ } from '../any-os/js/core/dom.js';
+import { seg, button } from '../any-os/js/ui/parts.js';
+import { glyph } from '../any-os/js/art/glyphs.js';
+import { art } from '../any-os/js/art/wallpapers.js';
+import { catalog, VERSION } from './core.js';
+import { demoHost } from './demo-host.js';
+import { makeApp } from './app.js';
+import { mini } from './mini.js';
+import { runTitle, runTools } from './screens/run.js';
+
+const root = document.documentElement, stage = $('#stage'), side = $('#side'), host = demoHost();
+const now = { kind: 'mac-intel', used: 'new', mode: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light' };
+let top = 1; const wins = new Map();
+
+/** A window on the pretend computer, with its buttons where that computer has them. */
+function makeWindow({ title, body, bar, onclose, cls, at }) {
+  const shut = h('button.w-x', { type: 'button', 'aria-label': 'Close', title: 'Close', onclick: onclose }, glyph('x'));
+  const head = h('header.w-bar', h('div.w-btns', onclose ? shut : h('span.w-x'), h('span.w-m'), h('span.w-f')), title && h('b', title), bar);
+  const el = h('div.w', { class: cls, onpointerdown: () => { el.style.zIndex = ++top; } }, head, h('div.w-in', body));
+  el.style.zIndex = ++top;
+  if (at) el.style.translate = `${px(at)} ${px(at)}`;
+  head.addEventListener('pointerdown', e => {
+    if (e.target.closest('button') || el.classList.contains('whole') || innerWidth < 760) return;
+    const s = el.getBoundingClientRect(), b = stage.getBoundingClientRect(), m = (el.style.translate || '0 0').split(' ').map(parseFloat), [x, y] = [m[0], m[1] || 0];
+    drag(e, { move: (_, dx, dy) => { el.style.translate = `${px(x + clamp(dx, b.left - s.right + 90, b.right - s.left - 90))} ${px(y + clamp(dy, b.top - s.top, b.bottom - s.top - 40))}`; } });
+  });
+  stage.append(el);
+  return el;
+}
+
+host.become(now.kind, false);
+const app = makeApp(host);
+const main = makeWindow({ body: app.el, cls: 'main' });
+app.front = () => { main.style.zIndex = ++top; };
+
+/** ANY OS Mac style is real here: the desktop itself. Other systems are drawn, since they are not ours to show. */
+function screen(system) {
+  const m = host.get(system), any = m.version === 'any-os-mac';
+  if (any) return h('iframe.any', { src: 'any-os/index.html', title: 'ANY OS Mac style' });
+  return h('div.guest', mini(system), h('p', m.installer ? `${runTitle(host, system)} starts with its own installer here.` : `${runTitle(host, system)} shows its own screen here.`));
+}
+function open(system) {
+  const old = wins.get(system); if (old) { old.classList.remove('asleep'); old.style.zIndex = ++top; return; }
+  const body = screen(system), holder = h('div.holder', body, h('div.sleep', h('b', 'Paused'), button('Go on', () => host.start(system), 'main')));
+  const el = makeWindow({ title: runTitle(host, system), body: holder, cls: `sys ${system}`, at: 26 + wins.size * 26, onclose: () => host.off(system),
+    bar: runTools(app, system, { full: () => el.classList.toggle('whole') }) });
+  wins.set(system, el);
+}
+host.onopen = open;
+host.onclose = system => { wins.get(system)?.remove(); wins.delete(system); };
+host.changed.on(() => { for (const [id, el] of wins) el.classList.toggle('asleep', host.get(id)?.state === 'paused'); });
+
+function apply() {
+  root.dataset.mode = now.mode; root.dataset.computer = now.kind;
+  stage.style.backgroundImage = `url("${art('plain', now.mode === 'dark')}")`;
+  host.become(now.kind, now.used === 'used'); app.go('systems');
+}
+const block = (label, el) => h('div.s-block', h('h2', label), el);
+const kinds = h('div.pickers', { role: 'radiogroup', 'aria-label': 'Computer' });
+const drawKinds = () => fill(kinds, Object.entries(catalog.computers).map(([id, c]) => h('button.picker', { type: 'button', role: 'radio', 'aria-checked': String(id === now.kind), onclick() { now.kind = id; drawKinds(); apply(); } }, glyph(id === 'pc' ? 'desk' : 'computer'), h('span', h('b', c.name), h('small', c.chip)))));
+drawKinds();
+fill(side, block('Computer', kinds),
+  block('Shown', seg([['new', 'First time'], ['used', 'In use']], now.used, v => { now.used = v; apply(); }, 'Shown')),
+  block('Look', seg([['light', 'Day'], ['dark', 'Night']], now.mode, v => { now.mode = v; apply(); }, 'Look')),
+  h('p.s-note', `Preview ${VERSION}. Nothing is downloaded or installed.`));
+apply();

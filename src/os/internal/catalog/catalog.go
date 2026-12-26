@@ -1,0 +1,62 @@
+// Package catalog reads the one list of systems and computers that the screens use too.
+package catalog
+
+import (
+	"encoding/json"
+	"fmt"
+	"io/fs"
+)
+
+type Guest struct {
+	Name     string      `json:"name"`
+	Engine   string      `json:"engine"`   // qemu or apple
+	Arch     string      `json:"arch"`     // x86_64 or arm64
+	Firmware string      `json:"firmware"` // uefi, secure, opencore or apple
+	TPM      bool        `json:"tpm"`
+	Versions [][2]string `json:"versions"`
+	Get      string      `json:"get"` // auto or file
+	Memory   [2]int      `json:"memory"`
+	Disk     [2]int      `json:"disk"`
+}
+
+type Catalog struct {
+	Name    string                       `json:"name"`
+	Version string                       `json:"version"`
+	Systems []struct{ ID, Name string }  `json:"systems"`
+	Offers  map[string]map[string]string `json:"offers"`
+	Guests  map[string]Guest             `json:"guests"`
+}
+
+// A Source says where a system's own makers list its file and its checksum.
+type Source struct{ Sums, Match string }
+
+func Load(files fs.FS) (c Catalog, s map[string]map[string]Source, err error) {
+	for name, into := range map[string]any{"catalog.json": &c, "sources.json": &s} {
+		b, e := fs.ReadFile(files, name)
+		if e != nil {
+			return c, s, e
+		}
+		if e := json.Unmarshal(b, into); e != nil {
+			return c, s, fmt.Errorf("%s: %w", name, e)
+		}
+	}
+	return c, s, nil
+}
+
+// Offer is what a kind of computer gives for a system: on a PC, "mac" is ANY OS Mac style.
+func (c Catalog) Offer(kind, system string) (Guest, error) {
+	g, ok := c.Guests[c.Offers[kind][system]]
+	if !ok {
+		return g, fmt.Errorf("there is no %q on this computer", system)
+	}
+	return g, nil
+}
+
+func (g Guest) HasVersion(v string) bool {
+	for _, x := range g.Versions {
+		if x[0] == v {
+			return true
+		}
+	}
+	return false
+}

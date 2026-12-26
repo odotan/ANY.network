@@ -1,0 +1,74 @@
+{
+  "name": "ANY OS",
+  "version": "0.4.0",
+  "computers": {
+    "pc": { "name": "Windows PC", "chip": "Intel or AMD chip", "arch": "x86_64" },
+    "mac-intel": { "name": "Intel Mac", "chip": "Intel chip", "arch": "x86_64" },
+    "mac-apple": { "name": "Apple Mac", "chip": "M chip", "arch": "arm64" }
+  },
+  "systems": [
+    { "id": "mac", "name": "Mac" },
+    { "id": "windows", "name": "Windows" },
+    { "id": "linux", "name": "Linux" }
+  ],
+  "offers": {
+    "pc": { "mac": "any-os-mac", "windows": "windows", "linux": "linux" },
+    "mac-intel": { "mac": "macos-intel", "windows": "windows", "linux": "linux" },
+    "mac-apple": { "mac": "macos-apple", "windows": "windows-arm", "linux": "linux-arm" }
+  },
+  "guests": {
+    "any-os-mac": {
+      "name": "ANY OS Mac style", "short": "ANY OS Mac style", "engine": "qemu", "arch": "x86_64", "firmware": "uefi",
+      "why": "Apple allows macOS only on Apple computers, so on a PC you get our own system, which works like a Mac.",
+      "versions": [["any-os-mac", "ANY OS Mac style"]],
+      "get": "auto", "from": "us",
+      "memory": [2, 4], "disk": [16, 40], "work": 3, "games": 1
+    },
+    "macos-intel": {
+      "name": "macOS", "short": "macOS Tahoe 26 and older", "engine": "qemu", "arch": "x86_64", "firmware": "opencore",
+      "why": "Tahoe 26 is the last macOS for Intel. Golden Gate needs an Apple chip.",
+      "versions": [["26", "Tahoe 26"], ["15", "Sequoia 15"], ["14", "Sonoma 14"], ["10.14", "Mojave 10.14, for old 32-bit apps"]],
+      "get": "auto", "from": "Apple",
+      "memory": [4, 8], "disk": [40, 80], "work": 3, "games": 2
+    },
+    "macos-apple": {
+      "name": "macOS", "short": "macOS Golden Gate 27 and older", "engine": "apple", "arch": "arm64", "firmware": "apple",
+      "why": "Apple lets you run two copies of macOS at a time inside a Mac, for your own use.",
+      "versions": [["27", "Golden Gate 27"], ["26", "Tahoe 26"], ["15", "Sequoia 15"]],
+      "get": "auto", "from": "Apple", "most": 2,
+      "memory": [4, 8], "disk": [40, 80], "work": 3, "games": 2
+    },
+    "windows": {
+      "name": "Windows 11", "short": "Windows 11, Home or Pro", "engine": "qemu", "arch": "x86_64", "firmware": "secure", "tpm": true,
+      "why": "You bring your own Windows license.",
+      "versions": [["11", "Windows 11"]],
+      "get": "file", "from": "Microsoft", "page": "https://www.microsoft.com/en-us/software-download/windows11", "file": "Win11_x64.iso",
+      "memory": [4, 8], "disk": [64, 96], "work": 3, "games": 1
+    },
+    "windows-arm": {
+      "name": "Windows 11", "short": "Windows 11 for Arm chips", "engine": "qemu", "arch": "arm64", "firmware": "secure", "tpm": true,
+      "why": "You bring your own Windows license. Programs made for Intel run in it too, a little slower.",
+      "versions": [["11", "Windows 11 for Arm"]],
+      "get": "file", "from": "Microsoft", "page": "https://learn.microsoft.com/en-us/windows/arm/iso", "file": "Win11_Arm64.iso",
+      "memory": [4, 8], "disk": [64, 96], "work": 3, "games": 1
+    },
+    "linux": {
+      "name": "Linux", "short": "Ubuntu, Fedora, Debian and more", "engine": "qemu", "arch": "x86_64", "firmware": "uefi",
+      "versions": [["any-os-mac", "ANY OS Mac style"], ["ubuntu", "Ubuntu 26.04"], ["fedora", "Fedora"], ["debian", "Debian"], ["file", "Another one, from a file"]],
+      "get": "auto", "from": "its makers",
+      "memory": [2, 4], "disk": [16, 40], "work": 3, "games": 1
+    },
+    "linux-arm": {
+      "name": "Linux", "short": "Ubuntu, Fedora, Debian and more", "engine": "qemu", "arch": "arm64", "firmware": "uefi",
+      "versions": [["any-os-mac", "ANY OS Mac style"], ["ubuntu", "Ubuntu 26.04"], ["fedora", "Fedora"], ["debian", "Debian"], ["file", "Another one, from a file"]],
+      "get": "auto", "from": "its makers",
+      "memory": [2, 4], "disk": [16, 40], "work": 3, "games": 1
+    }
+  },
+  "other": {
+    "pc": { "name": "Systems for M chips", "work": 1, "games": 0, "why": "Every step is translated. Fine for a look." },
+    "mac-intel": { "name": "Systems for M chips", "work": 1, "games": 0, "why": "Every step is translated. Fine for a look." },
+    "mac-apple": { "name": "Systems for Intel", "work": 2, "games": 1, "why": "Translated too, but with a fast new engine." }
+  },
+  "levels": { "work": ["No", "Slow", "Good", "Full speed"], "games": ["No", "Few", "Many", "All"] }
+}
