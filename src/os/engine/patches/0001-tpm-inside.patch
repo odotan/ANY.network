@@ -431,14 +431,18 @@ index 0000000..442b59b
 +
 +type_init(tpm_libtpms_register)
 diff --git a/meson.build b/meson.build
-index 35e10d8..e8f7ae4 100644
+index 35e10d8..906daf1 100644
 --- a/meson.build
 +++ b/meson.build
-@@ -221,8 +221,10 @@ vfio_user_server_allowed = get_option('vfio_user_server') \
+@@ -221,8 +221,14 @@ vfio_user_server_allowed = get_option('vfio_user_server') \
    .require(host_os == 'linux', error_message: 'vfio-user server is supported only on Linux') \
    .allowed()
  
 +libtpms = dependency('libtpms', version: '>=0.9.0', method: 'pkg-config', required: false)
++if libtpms.found()
++  # A static libtpms doesn't say that it needs OpenSSL.
++  libtpms = declare_dependency(dependencies: [libtpms, dependency('libcrypto', method: 'pkg-config')])
++endif
  have_tpm = get_option('tpm') \
 -  .require(host_os != 'windows', error_message: 'TPM emulation only available on POSIX systems') \
 +  .require(host_os != 'windows' or libtpms.found(),
