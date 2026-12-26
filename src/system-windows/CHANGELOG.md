@@ -1,5 +1,12 @@
 # Change log
 
+## 0.4.1 (Dec 26, 2026)
+Windows programs on ARM, and a disk that gets made.
+
+- On ARM the same Wine is used as on every other computer, and FEX translates it and the program while they run.
+- Each build now opens a Windows program and an installer before its disk is made, on ARM too.
+- The disk is made on Ubuntu 24.04, since the newer one refuses one of the steps.
+
 ## 0.4.0 (Dec 26, 2026)
 The system builds on GitHub, for PCs, Intel Macs and Macs with M chips.
 

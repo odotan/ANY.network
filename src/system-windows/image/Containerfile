@@ -27,7 +27,9 @@ RUN dnf -y install --setopt=install_weak_deps=False \
       rsms-inter-fonts google-noto-sans-hebrew-vf-fonts google-noto-color-emoji-fonts linux-firmware \
  && dnf clean all
 COPY system/windows-programs /tmp/windows-programs
-RUN dnf -y install --setopt=install_weak_deps=False $(sed 's/#.*//' /tmp/windows-programs/packages.txt) && dnf clean all && bash /tmp/windows-programs/install.sh
+RUN LIST=$(sed 's/#.*//' /tmp/windows-programs/packages.txt); [ "$(uname -m)" != aarch64 ] || LIST=$(echo "$LIST" | grep -vx 'wine *'); \
+    dnf -y install --setopt=install_weak_deps=False $LIST && dnf clean all && bash /tmp/windows-programs/install.sh
+RUN [ "$(uname -m)" != aarch64 ] || bash /tmp/windows-programs/arm.sh
 
 # Intel Macs with the T2 chip: the kernel and helpers of the t2linux project
 RUN if [ "$MACHINE" = t2 ]; then \

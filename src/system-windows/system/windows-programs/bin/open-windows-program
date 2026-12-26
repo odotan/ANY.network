@@ -18,12 +18,13 @@ say() {   # say TITLE TEXT
 }
 
 prepare() {
+  command -v wine >/dev/null || { say "Windows programs don’t open here yet" "This build of ANY OS comes without the part that opens them."; return 1; }
   [ -e "$WINEPREFIX/.ready" ] && return 0
   exec 9>"$WINEPREFIX/.lock"; flock 9            # two double-clicks at once make one drive
   [ -e "$WINEPREFIX/.ready" ] && return 0
   say "Getting ready for Windows programs" "This happens once and takes a few seconds."
   command -v xdg-user-dirs-update >/dev/null && xdg-user-dirs-update
-  wineboot --init >"$log" 2>&1 9>&- && wine regedit /S "$(winepath -w "$look" 2>/dev/null)" >>"$log" 2>&1 9>&- || { say "Windows programs can’t start here" "The details are in $log"; return 1; }
+  wine wineboot --init >"$log" 2>&1 9>&- && wine regedit /S "$(wine winepath -w "$look" 2>/dev/null)" >>"$log" 2>&1 9>&- || { say "Windows programs can’t start here" "The details are in $log"; return 1; }
   touch "$WINEPREFIX/.ready"
 }
 
@@ -39,7 +40,7 @@ run() {
   local file=$1 low; shift; low=${file,,}
   cd -- "$(dirname -- "$file")" 2>/dev/null || cd
   case "$low" in
-    *.msi) wine msiexec /i "$(winepath -w "$file" 2>/dev/null)" "$@" ;;
+    *.msi) wine msiexec /i "$(wine winepath -w "$file" 2>/dev/null)" "$@" ;;
     *.lnk|*.bat|*.cmd) wine start /wait /unix "$file" "$@" ;;
     *) wine "$file" "$@" ;;
   esac

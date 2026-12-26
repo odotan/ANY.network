@@ -35,8 +35,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: PC and Intel, machine: pc, on: ubuntu-latest }
-          - { name: Intel Macs with T2, machine: t2, on: ubuntu-latest }
+          - { name: PC and Intel, machine: pc, on: ubuntu-24.04 }
+          - { name: Intel Macs with T2, machine: t2, on: ubuntu-24.04 }
           - { name: ARM and Apple M chips, machine: arm, on: ubuntu-24.04-arm }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -45,7 +45,7 @@ jobs:
         run: |
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/.ghcup || true
           sudo apt-get update -q
-          sudo apt-get install -qy --no-install-recommends qemu-utils mtools dosfstools podman ${{ matrix.machine == 'arm' && 'qemu-system-arm qemu-efi-aarch64' || 'qemu-system-x86 ovmf g++-mingw-w64-x86-64-win32 nsis' }}
+          sudo apt-get install -qy --no-install-recommends qemu-utils mtools dosfstools podman g++-mingw-w64-x86-64-win32 nsis ${{ matrix.machine == 'arm' && 'qemu-system-arm qemu-efi-aarch64' || 'qemu-system-x86 ovmf' }}
           sudo chmod 666 /dev/kvm || echo "no KVM here"
           df -h / ; podman --version
       - run: node build.mjs
@@ -56,16 +56,17 @@ jobs:
           mkdir -p out && sudo podman image prune -f >/dev/null
           sudo podman run --rm localhost/any-os-start:latest cat /usr/share/any-os/parts.tsv > out/parts.tsv
           sudo podman images --digests; grep -E '^(kwin|wine-core|kernel-core|qt6-qtwebengine)\s' out/parts.tsv; df -h /
+      - name: Two small Windows programs to open, our own
+        working-directory: src/system-windows/try
+        run: x86_64-w64-mingw32-g++ -municode -mwindows -static -O2 hello.cpp -o hello.exe && makensis -V2 setup.nsi
+      - name: Open a Windows program
+        run: sudo podman run --rm --privileged --tmpfs /tmp -v ./try:/try:ro -e HOME=/tmp/home localhost/any-os-start:latest bash -c 'mkdir -p $HOME; time open-windows-program /try/hello.exe quiet && time open-windows-program /try/setup.exe /S && find $HOME -name hello.exe | grep .'
       - name: Make the disk
         run: |
           sudo podman run --rm --privileged --security-opt label=type:unconfined_t -v ./image/disk.toml:/config.toml:ro -v ./out:/output -v /var/lib/containers/storage:/var/lib/containers/storage \
             quay.io/centos-bootc/bootc-image-builder:latest --type raw --rootfs ext4 localhost/any-os-start:latest
           sudo podman images --digests; sudo chown -R "$USER" out
           V=$(node -p "require('./package.json').version"); mv out/image/disk.raw "out/any-os-start-$V-${{ matrix.machine }}.img"; ls -lsh out; df -h /
-      - name: Two small Windows programs to open, our own
-        if: matrix.machine != 'arm'
-        working-directory: src/system-windows/try
-        run: x86_64-w64-mingw32-g++ -municode -mwindows -static -O2 hello.cpp -o hello.exe && makensis -V2 setup.nsi
       - name: Start it
         run: python3 try/start.py out/*.img pictures ${{ matrix.machine == 'arm' && '--arm --minutes 60 --settle 240' || '--minutes 15' }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
