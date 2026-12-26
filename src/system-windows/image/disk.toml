@@ -1,0 +1,8 @@
+# How the picture of the disk is made. The person is called friend and has no password yet.
+[[customizations.user]]
+name = "friend"
+groups = ["wheel"]
+
+[[customizations.filesystem]]
+mountpoint = "/"
+minsize = "14 GiB"

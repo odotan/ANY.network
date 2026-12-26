@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ANY OS</title>
+<!-- The same desktop as in the browser. The parts below are swapped for ones that talk to Linux; the ?web address is the original. -->
+<script type="importmap">
+{ "imports": {
+  "any://desktop/js/core/system.js": "any://desktop/real/system.js",
+  "any://desktop/js/core/files.base.js": "any://desktop/real/files.js",
+  "any://desktop/js/shell/wm.js": "any://desktop/real/wm.js",
+  "any://desktop/js/ui/menu.js": "any://desktop/real/menu.js",
+  "any://desktop/js/art/app-icons.js": "any://desktop/real/app-icons.js",
+  "any://desktop/js/art/wallpapers.js": "any://desktop/real/wallpapers.js",
+  "any://desktop/js/apps/terminal.js": "any://desktop/real/terminal.js",
+  "any://desktop/js/apps/terminal-words.js": "any://desktop/real/nothing.js",
+  "any://desktop/js/apps/activity.js": "any://desktop/real/activity.js"
+} }
+</script>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/parts.css">
+<link rel="stylesheet" href="/css/windows.css">
+<link rel="stylesheet" href="/css/shell.css">
+<link rel="stylesheet" href="/css/files.css">
+<link rel="stylesheet" href="/css/apps.css">
+<link rel="stylesheet" href="/css/start.css">
+<link rel="stylesheet" href="real.css">
+<link rel="stylesheet" href="start-real.css">
+</head>
+<body>
+<div id="wall"></div>
+<div id="desk"></div>
+<main id="spaces"></main>
+<nav id="dock" class="dock" aria-label="Taskbar"></nav>
+<div id="bar" hidden></div>
+<div id="over"></div>
+<div id="banners" aria-live="polite"></div>
+<div id="dim"></div>
+<script src="qwebchannel.js"></script>
+<script type="module" src="boot.js"></script>
+</body>
+</html>

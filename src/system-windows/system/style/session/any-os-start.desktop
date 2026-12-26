@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=ANY OS with a Start button
+Comment=The ANY OS desktop, the way a PC works
+Exec=/usr/bin/any-start-session
+Type=Application
+DesktopNames=ANY;KDE

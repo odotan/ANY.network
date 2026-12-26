@@ -1,0 +1,26 @@
+[kwin]
+Overview=Meta+Tab\tF3,Meta+W,Toggle Overview
+Walk Through Windows=Alt+Tab,Alt+Tab,Walk Through Windows
+Walk Through Windows (Reverse)=Alt+Shift+Tab,Alt+Shift+Tab,Walk Through Windows (Reverse)
+Window Close=Alt+F4,Alt+F4,Close Window
+Window Fullscreen=none,none,Make Window Fullscreen
+Show Desktop=Meta+D,Meta+D,Peek at Desktop
+Switch One Desktop to the Left=Meta+Ctrl+Left,Meta+Ctrl+Left,Switch One Desktop to the Left
+Switch One Desktop to the Right=Meta+Ctrl+Right,Meta+Ctrl+Right,Switch One Desktop to the Right
+Window Quick Tile Left=Meta+Left,Meta+Left,Quick Tile Window to the Left
+Window Quick Tile Right=Meta+Right,Meta+Right,Quick Tile Window to the Right
+Window Maximize=Meta+Up,Meta+PgUp,Maximize Window
+Window Minimize=Meta+Down,Meta+PgDown,Minimize Window
+
+[any-shell]
+any-apps=Meta\tCtrl+Esc,F4,apps
+any-find=Meta+S\tMeta+Space,Meta+Space,find
+any-controls=Meta+A,Meta+Alt+C,controls
+any-notices=Meta+N,Meta+Alt+N,notices
+any-settings=Meta+I,Meta+\,,settings
+any-lock=Meta+L,Meta+Ctrl+Q,lock
+any-force=Ctrl+Shift+Esc,Meta+Alt+Esc,force
+any-dock=none,Meta+Alt+D,dock
+any-quit=none,Meta+Q,quit
+any-hide=none,Meta+H,hide
+any-minimize=none,Meta+M,minimize

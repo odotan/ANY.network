@@ -1,0 +1,12 @@
+# Fedora packages the system needs to open Windows programs. One a line, all open source.
+# Wine must be 11.5 or newer: programs made with Qt 6.10 and later ask for icuuc.dll, which Wine carries since then.
+# Fedora 44 and 45 carry 11.23 (packages.fedoraproject.org, read Dec 26, 2026).
+wine
+# notices when something goes wrong
+libnotify
+# free fonts with the same widths as Arial, Times, Courier, Calibri and Cambria
+liberation-fonts-all
+google-carlito-fonts
+google-crosextra-caladea-fonts
+# Documents, Downloads and Pictures, which drive C: points to
+xdg-user-dirs

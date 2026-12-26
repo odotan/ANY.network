@@ -1,0 +1,1 @@
+{ "KPlugin": { "Id": "os.any.start-frame", "Name": "ANY OS, Start style", "Description": "Window frames for ANY OS with a Start button", "EnabledByDefault": true }, "org.kde.kdecoration3": { "blur": false, "kcmodule": false, "defaultTheme": "" } }

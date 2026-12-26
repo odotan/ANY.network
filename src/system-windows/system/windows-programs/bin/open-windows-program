@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Opens a Windows program or installer: a double-click on an .exe, .msi, .bat or .lnk ends here.
+#   open-windows-program FILE [what to pass to it]
+#   open-windows-program --remove     the list of installed Windows programs, to take one out
+#   open-windows-program --prepare    make drive C: now, and open nothing
+# Everything Windows lives in one folder of the person who uses it. Nothing here needs a password.
+set -u
+export WINEPREFIX="${ANY_DRIVE:-${XDG_DATA_HOME:-$HOME/.local/share}/windows-programs}"
+export WINEDEBUG="${WINEDEBUG:-fixme-all,err+module}"
+here="$(dirname "$(readlink -f "$0")")"
+look="${ANY_LOOK:-$here/../share/windows-programs/look.reg}"
+log="${XDG_STATE_HOME:-$HOME/.local/state}/windows-programs/last.log"
+mkdir -p "$WINEPREFIX" "$(dirname "$log")"
+
+say() {   # say TITLE TEXT
+  if [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ] && command -v notify-send >/dev/null; then notify-send -a "Windows programs" -- "$1" "$2"; fi
+  printf '%s\n%s\n' "$1" "$2" >&2
+}
+
+prepare() {
+  [ -e "$WINEPREFIX/.ready" ] && return 0
+  exec 9>"$WINEPREFIX/.lock"; flock 9            # two double-clicks at once make one drive
+  [ -e "$WINEPREFIX/.ready" ] && return 0
+  say "Getting ready for Windows programs" "This happens once and takes a few seconds."
+  command -v xdg-user-dirs-update >/dev/null && xdg-user-dirs-update
+  wineboot --init >"$log" 2>&1 9>&- && wine regedit /S "$(winepath -w "$look" 2>/dev/null)" >>"$log" 2>&1 9>&- || { say "Windows programs can’t start here" "The details are in $log"; return 1; }
+  touch "$WINEPREFIX/.ready"
+}
+
+# What kind of program is it? Prints 16, 32, 64, arm or nothing.
+kind() {
+  local at sign
+  [ "$(head -c 2 -- "$1" 2>/dev/null | tr -d '\0')" = MZ ] || return 0
+  at=$(od -An -tu4 -j60 -N4 -- "$1" | tr -d ' '); sign=$(od -An -tx1 -j"$at" -N6 -- "$1" 2>/dev/null | tr -d ' ')
+  case "$sign" in 504500004c01) echo 32 ;; 504500006486) echo 64 ;; 5045000064aa) echo arm ;; 4e45*) echo 16 ;; esac
+}
+
+run() {
+  local file=$1 low; shift; low=${file,,}
+  cd -- "$(dirname -- "$file")" 2>/dev/null || cd
+  case "$low" in
+    *.msi) wine msiexec /i "$(winepath -w "$file" 2>/dev/null)" "$@" ;;
+    *.lnk|*.bat|*.cmd) wine start /wait /unix "$file" "$@" ;;
+    *) wine "$file" "$@" ;;
+  esac
+}
+
+case "${1:-}" in
+  '') echo "open-windows-program FILE" >&2; exit 2 ;;
+  --prepare) prepare; exit ;;
+  --remove) prepare && exec wine uninstaller ;;
+esac
+file=$(readlink -f -- "$1"); shift; name=$(basename -- "$file")
+[ -f "$file" ] || { say "“$name” isn’t there" "It may have been moved or deleted."; exit 1; }
+bits=$(kind "$file")
+if [ "$bits" = arm ] && [ "$(uname -m)" != aarch64 ]; then say "“$name” is made for ARM computers" "This computer needs the 64-bit (x64) one from the same maker."; exit 1; fi
+if [[ "${file,,}" == *.exe ]] && [ -z "$bits" ]; then say "“$name” isn’t a Windows program" "The download may have stopped halfway. Try getting it again."; exit 1; fi
+prepare || exit 1
+run "$file" "$@" 2> >(tee "$log" >&2); code=$?
+sleep .2
+# Wine names what a program could not find: that says more than a code.
+# What lies beside the program is not missing itself; it only waits for something that is.
+missing=$(grep -o 'Library [^ ]* (which is needed' "$log" | awk '{print $2}' | sort -u | while read -r part; do [ -e "$(dirname -- "$file")/$part" ] || echo "$part"; done | head -3 | paste -sd ' ')
+if [ "$code" -ne 0 ] && [ -n "$missing" ]; then say "“$name” didn’t open" "It asks for parts that aren’t here: $missing"; fi
+exit "$code"

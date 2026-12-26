@@ -1,0 +1,7 @@
+/* What differs on the real system in this style. */
+[data-part=desk] #desk { bottom: 48px; }
+/* A window has round corners until it fills its half or the whole screen */
+.solo .win[data-zone=fill], .solo .win[data-zone=fill] .win-frame { border-radius: 0 !important; }
+.solo .dialog-back { border-radius: var(--r-win); overflow: hidden; }
+/* Readable also where the graphics can’t blur what is behind */
+.solo .win-cap { background: color-mix(in srgb, var(--side) 90%, transparent); }

@@ -1,0 +1,8 @@
+desktop/
+system/style/real/
+system/windows-programs/programs.json
+node_modules/
+out/
+pictures/
+*.exe
+__pycache__/

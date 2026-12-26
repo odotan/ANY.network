@@ -1,0 +1,19 @@
+#!/bin/sh
+# Starts ANY OS in this style: the same window manager and the same program as the other
+# style, with other pages, other keys and another window frame.
+export XDG_CURRENT_DESKTOP=KDE KDE_SESSION_VERSION=6 XDG_SESSION_TYPE=wayland QT_QPA_PLATFORM=wayland
+export QT_QUICK_CONTROLS_STYLE=Basic MOZ_ENABLE_WAYLAND=1 ELECTRON_OZONE_PLATFORM_HINT=auto
+HERE=/usr/share/any-os/start; CONF="${XDG_CONFIG_HOME:-$HOME/.config}"; mkdir -p "$CONF"
+# The two styles use other keys. Whoever changes style gets that style's own; within one style your changes stay.
+if [ "$(cat "$CONF/any-os-style" 2>/dev/null)" != start ]; then
+  for f in kwinrc kglobalshortcutsrc; do cp "$HERE/session/$f" "$CONF/$f"; done
+  echo start >"$CONF/any-os-style"
+fi
+RUN="/usr/bin/any-shell --desktop $HERE/desktop --real $HERE/real"
+# With a person's own services running (sound, portals), the window manager joins their bus. Without, it brings one.
+if [ -S "${XDG_RUNTIME_DIR:-/nowhere}/bus" ]; then
+  export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+  dbus-update-activation-environment --systemd XDG_CURRENT_DESKTOP XDG_SESSION_TYPE KDE_SESSION_VERSION QT_QPA_PLATFORM 2>/dev/null
+  exec kwin_wayland --xwayland --no-lockscreen --exit-with-session "$RUN" "$@"
+fi
+exec dbus-run-session -- kwin_wayland --xwayland --no-lockscreen --exit-with-session "$RUN" "$@"

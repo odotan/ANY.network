@@ -1,0 +1,21 @@
+Windows Registry Editor Version 5.00
+
+; Smooth letters, and free fonts in place of the ones that come with Windows
+[HKEY_CURRENT_USER\Control Panel\Desktop]
+"FontSmoothing"="2"
+"FontSmoothingType"=dword:00000002
+"FontSmoothingOrientation"=dword:00000001
+
+[HKEY_CURRENT_USER\Software\Wine\Fonts\Replacements]
+"Arial"="Liberation Sans"
+"Times New Roman"="Liberation Serif"
+"Courier New"="Liberation Mono"
+"Calibri"="Carlito"
+"Cambria"="Caladea"
+
+; Menus and buttons in the colors of the desktop
+[HKEY_CURRENT_USER\Control Panel\Colors]
+"Hilight"="47 111 228"
+"HilightText"="255 255 255"
+"MenuHilight"="47 111 228"
+"HotTrackingColor"="47 111 228"

@@ -1,0 +1,1 @@
+{ "KPackageStructure": "KWin/Script", "X-Plasma-API": "javascript", "X-Plasma-MainScript": "code/main.js", "KPlugin": { "Id": "any-place", "Name": "ANY OS window places", "Description": "New windows open near the middle, each a step from the last", "License": "MIT", "Version": "1.0" } }

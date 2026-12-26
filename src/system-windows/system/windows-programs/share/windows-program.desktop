@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Windows program
+Comment=Opens a Windows program or its installer
+Exec=open-windows-program %f
+Icon=application-x-ms-dos-executable
+NoDisplay=true
+Terminal=false
+MimeType=application/x-ms-dos-executable;application/vnd.microsoft.portable-executable;application/x-msdownload;application/x-msi;application/x-ms-shortcut;application/x-bat;application/x-mswinurl;
