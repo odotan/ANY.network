@@ -1,0 +1,4 @@
+[org.gnome.desktop.wm.preferences]
+button-layout='close,minimize,maximize:'
+[org.gnome.desktop.interface]
+font-name='Inter 10'

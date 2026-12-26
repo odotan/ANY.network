@@ -1,0 +1,9 @@
+[terminal]
+vt = 1
+[default_session]
+command = "agreety --cmd /usr/bin/any-session"
+user = "greetd"
+# The first person goes straight to the desktop until ANY OS has its own login screen
+[initial_session]
+command = "/usr/bin/any-session"
+user = "any"

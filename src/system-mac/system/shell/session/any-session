@@ -1,0 +1,11 @@
+#!/bin/sh
+# Starts ANY OS: the window manager, and our desktop in it.
+export XDG_CURRENT_DESKTOP=ANY:KDE XDG_SESSION_TYPE=wayland QT_QPA_PLATFORM=wayland
+export QT_QPA_PLATFORMTHEME=kde QT_QUICK_CONTROLS_STYLE=Basic MOZ_ENABLE_WAYLAND=1 ELECTRON_OZONE_PLATFORM_HINT=auto
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}"; mkdir -p "$CONF"
+for f in kwinrc kglobalshortcutsrc; do [ -e "$CONF/$f" ] || cp "/usr/share/any-os/session/$f" "$CONF/$f"; done
+# How apps made with GTK look: title bars with the three lights at the left
+cp -rn /etc/skel/.config/gtk-3.0 /etc/skel/.config/gtk-4.0 "$CONF/" 2>/dev/null || true
+BUS=""; [ -n "$DBUS_SESSION_BUS_ADDRESS" ] || BUS="dbus-run-session --"
+dbus-update-activation-environment --systemd XDG_CURRENT_DESKTOP XDG_SESSION_TYPE QT_QPA_PLATFORM 2>/dev/null
+exec $BUS kwin_wayland --xwayland --no-lockscreen --exit-with-session /usr/bin/any-shell "$@"

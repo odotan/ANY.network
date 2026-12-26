@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=ANY OS
+Comment=The ANY OS desktop
+Exec=/usr/bin/any-session
+Type=Application
+DesktopNames=ANY;KDE

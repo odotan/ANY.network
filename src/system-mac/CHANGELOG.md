@@ -1,0 +1,55 @@
+# Change log
+
+## 0.5.0 (Dec 26, 2026)
+ANY OS is a real system now, not only a page in a browser. The same desktop, from the same files, draws a real computer's screen.
+
+- **Real windows:** Linux apps open in windows with our frame, stand in our dock and menu bar, and go light and dark with it. The glass blurs what is really behind it.
+- **Real files:** the desk and Files show the home folder. New folder, rename, move, the trash and undo work on the files themselves, and a file made by another program appears by itself.
+- **Real computer:** volume, brightness, Wi-Fi, battery, sleep and shutting down go to the machine. Not tried on real hardware yet.
+- Firefox is Web in the dock. The overview, moving, tiling and minimizing are done by KWin, the window manager.
+- New windows open in the middle, each a step down from the last.
+- **Base:** Fedora 44, as an image. An update comes whole and can be undone. The recipe is `system/image/Containerfile`: for PCs, for Intel Macs with the T2 chip, and for ARM.
+- Welcome says what is still missing in the real system: installing to the computer's own disk, a name and password, an app store.
+
+## 0.4.0 (Dec 26, 2026)
+The name is now **ANY OS**, one of the ANY family (Ofir's name). It replaces us and usOS everywhere: page title, system menu, Welcome, About, the terminal, the welcome file and every app's About.
+
+- **New sign:** six bright cells in the colors of the ANY family, held together by one of glass. It is in the menu bar, the dock, Welcome, About and the lock screen, and takes the place of the bear. It is drawn for ANY OS; the ANY logo itself is not changed.
+- One name instead of two, written in one place, `js/core/system.js`:
+
+```js
+export const NAME = 'ANY OS';
+```
+
+- A welcome file saved under an earlier name gets the new title. Everything saved still opens.
+
+## 0.3.0 (Dec 26, 2026)
+The name is now **us**, and the system is **usOS** (Ofir's name). It shows in the page title, the system menu, Welcome, About, the terminal, the welcome file and every app's About.
+
+- The name is written in one place, `js/core/system.js`:
+
+```js
+export const NAME = 'us';
+export const SYSTEM = 'usOS';
+```
+
+- Everything saved in the browser under the first working name still opens.
+
+## 0.2.0 (Dec 26, 2026)
+All icons drawn again from the ground up.
+
+- **One glass for every icon:** colored things stand behind frosted plates, blurred, with one lamp at the top left. The rules are at the top of `js/art/app-icons.js`, so new icons fit in.
+- **Day and night:** each icon has a deeper tile for dark, and changes with it.
+- **Small sizes:** each is one idea in two or three big shapes, clear at 16 pixels.
+- The calendar icon shows today's date and month.
+- Fixed: typing numbers in Find no longer also types them in an open calculator. A menu command could run twice after a small drag. The clock said 24 at midnight.
+
+## 0.1.0 (Dec 26, 2026)
+First desktop to try in the browser.
+
+- **Glass:** one shared glass for the dock, menus, panels, sidebars and tool buttons. It frosts, lights up at the rim and, in Chrome, bends what is behind it. A slider goes from clear to solid.
+- **Windows:** move, resize from every side, tile by dragging to edges and corners, resize tiled neighbors together, minimize into the dock, zoom, full screen, several desktops.
+- **Dock and menu bar:** magnification, bounce, reorder, drag out to remove, live pictures of windows; menus for every app from one list.
+- **Find, Apps, Overview, Controls, notifications, widgets, app switcher, shortcut sheet, lock screen.**
+- **Apps:** Files, Web, Notes, Write, Calendar, Pictures, Draw, Calculator, Terminal, Activity, Settings, Welcome.
+- **Look:** our own icons, logo, four wallpapers with a day and a night, and sounds made from tones.

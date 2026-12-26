@@ -1,0 +1,5 @@
+/* The three lights on the title bars that GNOME apps draw themselves */
+headerbar button.titlebutton { min-width: 14px; min-height: 14px; padding: 4px; margin: 0; }
+headerbar button.titlebutton image { border-radius: 50%; min-width: 14px; min-height: 14px; padding: 0; color: transparent; -gtk-icon-size: 9px; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.14); }
+headerbar button.titlebutton.close > image { background: #f25f52; } headerbar button.titlebutton.minimize > image { background: #f2b62e; } headerbar button.titlebutton.maximize > image { background: #3dbb5d; }
+headerbar:hover > button > image { color: rgba(0,0,0,.62); } window:backdrop headerbar button.titlebutton image { background: alpha(@theme_fg_color,.2); }

@@ -1,0 +1,48 @@
+# The recipe for ANY OS. One file for three kinds of computer:
+#   MACHINE=pc    PCs, older Intel Macs, and virtual machines on them
+#   MACHINE=t2    Intel Macs from 2018 to 2020, with Apple's T2 chip
+#   MACHINE=arm   ARM: a virtual machine (UTM) on every Mac with an M chip, and ARM computers
+# Made from the folder above this one:
+#   podman build --build-arg MACHINE=pc -t any-os:pc -f system/image/Containerfile .
+# M1 and M2 Macs starting from their own disk need the Asahi project's kernel: a build of its own, not made yet.
+ARG FEDORA=44
+
+# 1. Our own program
+FROM quay.io/fedora/fedora:${FEDORA} AS make
+RUN dnf -y install cmake ninja-build gcc-c++ extra-cmake-modules qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtwebengine-devel qt6-qtwebchannel-devel \
+      kf6-kwindowsystem-devel kf6-kconfig-devel kf6-kcoreaddons-devel kf6-kglobalaccel-devel kf6-kiconthemes-devel layer-shell-qt-devel kwayland-devel kdecoration-devel
+COPY desktop /src/desktop
+COPY system/shell /src/system/shell
+RUN cmake -G Ninja -S /src/system/shell -B /b -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr && cmake --build /b && DESTDIR=/out cmake --install /b
+
+# 2. The system
+FROM quay.io/fedora/fedora-bootc:${FEDORA}
+ARG MACHINE=pc
+RUN dnf -y install --setopt=install_weak_deps=False \
+      kwin kwin-wayland qt6-qtwayland xorg-x11-server-Xwayland layer-shell-qt qt6-qtwebengine qt6-qtwebchannel qt6-qtsvg kf6-kwindowsystem kf6-kglobalaccel kf6-kiconthemes kwayland kdecoration kglobalacceld milou \
+      mesa-dri-drivers mesa-vulkan-drivers pipewire pipewire-pulseaudio pipewire-alsa wireplumber alsa-sof-firmware NetworkManager-wifi wpa_supplicant bluez upower power-profiles-daemon \
+      xdg-desktop-portal xdg-desktop-portal-gtk xdg-user-dirs xdg-utils polkit-kde plasma-integration plasma-breeze breeze-icon-theme breeze-cursor-theme adwaita-icon-theme gsettings-desktop-schemas dconf greetd flatpak \
+      firefox konsole loupe papers showtime gnome-text-editor \
+      rsms-inter-fonts google-noto-sans-vf-fonts google-noto-sans-hebrew-vf-fonts google-noto-sans-arabic-vf-fonts google-noto-color-emoji-fonts linux-firmware \
+ && dnf clean all
+
+# Intel Macs with the T2 chip: the kernel and helpers of the t2linux project
+RUN if [ "$MACHINE" = t2 ]; then \
+      dnf -y install 'dnf5-command(copr)' && dnf -y copr enable sharpenedblade/t2linux \
+      && dnf -y swap --from-repo=copr:copr.fedorainfracloud.org:sharpenedblade:t2linux kernel kernel \
+      && dnf -y install t2linux-config t2linux-scripts t2fanrd t2linux-audio && systemctl enable t2fanrd \
+      && echo 'force_drivers+=" apple-bce hid-apple "' > /usr/lib/dracut/dracut.conf.d/any-t2.conf \
+      && mkdir -p /usr/lib/bootc/kargs.d && echo 'kargs = ["intel_iommu=on", "iommu=pt", "mem_sleep_default=s2idle"]' > /usr/lib/bootc/kargs.d/t2.toml \
+      && KVER=$(ls /usr/lib/modules | tail -1) && dracut --force --no-hostonly --reproducible --add ostree "/usr/lib/modules/$KVER/initramfs.img" "$KVER" && dnf clean all; fi
+
+COPY --from=make /out/ /
+COPY system/image/files/ /
+# Our own name. The makers of the base ask that a changed copy doesn't carry theirs, nor their logo.
+RUN dnf -y swap fedora-logos generic-logos || dnf -y install generic-logos; \
+    glib-compile-schemas /usr/share/glib-2.0/schemas \
+ && sed -i -e 's/^NAME=.*/NAME="ANY OS"/' -e 's/^PRETTY_NAME=.*/PRETTY_NAME="ANY OS, test build"/' -e '/^LOGO=/d' -e '/^\(REDHAT\|SUPPORT\|BUG\)_/d' -e 's#^HOME_URL=.*#HOME_URL="https://any.network/os"#' -e '/^DOCUMENTATION_URL=/d' /usr/lib/os-release \
+ && systemctl enable greetd NetworkManager bluetooth && systemctl set-default graphical.target \
+ && (systemctl disable sshd.service bootc-fetch-apply-updates.timer 2>/dev/null || true)
+# What is inside, with each part's version, license and home
+RUN rpm -qa --qf '%{NAME}\t%{VERSION}-%{RELEASE}\t%{LICENSE}\t%{URL}\t%{SOURCERPM}\n' | sort > /usr/share/any-os/parts.tsv && wc -l /usr/share/any-os/parts.tsv
+RUN rm -rf /var/log/* /var/cache/* /var/lib/dnf && bootc container lint
