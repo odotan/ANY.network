@@ -11,7 +11,7 @@ import { emptyTrash } from '../shell/dock.js';
 export let clipFiles = { ids: [], cut: false };
 export const when = t => { const d = new Date(t), days = Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5); return (days === 0 ? 'Today' : days === 1 ? 'Yesterday' : d.toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' })) + d.toLocaleTimeString('en', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).replace(/^/, ', '); };
 export const sizeText = n => n < 1000 ? `${n} bytes` : n < 1e6 ? `${(n / 1000).toFixed(1).replace('.0', '')} KB` : `${(n / 1e6).toFixed(1)} MB`;
-export const kindName = n => n.kind === 'folder' ? 'Folder' : n.kind === 'image' ? 'Picture' : /\.html?$/i.test(n.name) ? 'Web page' : /\.md$/i.test(n.name) ? 'Formatted text' : 'Text';
+export const kindName = n => n.kind === 'folder' ? 'Folder' : n.kind === 'image' ? 'Picture' : /\.html?$/i.test(n.name) ? 'Web page' : /\.md$/i.test(n.name) ? 'Formatted text' : /\.(exe|msi)$/i.test(n.name) ? 'Program' : n.kind === 'file' ? 'File' : 'Text';
 const SORTS = { name: (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }), kind: (a, b) => kindName(a).localeCompare(kindName(b)) || SORTS.name(a, b), changed: (a, b) => b.changed - a.changed, size: (a, b) => files.size(b.id) - files.size(a.id) };
 
 export class FileView {

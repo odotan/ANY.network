@@ -1,5 +1,8 @@
 # Change log
 
+## 0.4.1 (Dec 26, 2026)
+- **The preview says what it is.** A system that you open there is only a picture of the app. Its window now says so, and has a button for each desktop that you can use right now, Mac style and Windows style.
+
 ## 0.4.0 (Dec 26, 2026)
 ANY OS goes into the open: everything it is made of is in the public project of ANY network.
 
