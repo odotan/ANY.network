@@ -64,8 +64,8 @@ function open(win, arg) {
   function flip(k) { look[k] = !look[k]; keep(); draw(); }
   /** This PC: the drive with the room left on it, and the folders everyone has. */
   function drawPC() {
-    const used = system.used(), share = Math.min(100, used / ROOM * 100), tile = (id, big, sub, extra) => h('button.pc-tile', { type: 'button', ondblclick: () => go(id), onclick: e => { e.currentTarget.focus(); if (e.detail === 0 || matchMedia('(pointer: coarse)').matches) go(id); } }, h('span.ic', big), h('span', h('b', id === 'home' ? 'Local disk (C:)' : nameOf(id)), extra, sub && h('small', sub)));
-    fill(middle, h('div.pc', h('h3', 'Drives'), h('div.pc-grid', tile('home', thingIcon({ id: 'drive', name: '', kind: 'folder' }), `${sizeText(Math.max(0, ROOM - used))} free of ${sizeText(ROOM)}`, h('i.meter', h('i', { class: share > 90 ? 'full' : '', style: { width: `${Math.max(2, share)}%` } })))), h('h3', 'Folders'), h('div.pc-grid', QUICK.map(id => tile(id, fileIcon(files.get(id)), items(files.in(id).length))))));
+    const all = system.machine?.disk || ROOM, used = system.machine?.disk ? all - system.machine.free : system.used(), share = Math.min(100, used / all * 100), tile = (id, big, sub, extra) => h('button.pc-tile', { type: 'button', ondblclick: () => go(id), onclick: e => { e.currentTarget.focus(); if (e.detail === 0 || matchMedia('(pointer: coarse)').matches) go(id); } }, h('span.ic', big), h('span', h('b', id === 'home' ? 'Local disk (C:)' : nameOf(id)), extra, sub && h('small', sub)));
+    fill(middle, h('div.pc', h('h3', 'Drives'), h('div.pc-grid', tile('home', thingIcon({ id: 'drive', name: '', kind: 'folder' }), `${sizeText(Math.max(0, all - used))} free of ${sizeText(all)}`, h('i.meter', h('i', { class: share > 90 ? 'full' : '', style: { width: `${Math.max(2, share)}%` } })))), h('h3', 'Folders'), h('div.pc-grid', QUICK.map(id => tile(id, fileIcon(files.get(id)), items(files.in(id).length))))));
   }
   function picked() {
     const ids = view.ids, n = view.items?.length || 0, one = ids.length === 1 && files.get(ids[0]), pc = at === 'root' && !query;

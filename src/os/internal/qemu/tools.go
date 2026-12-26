@@ -50,36 +50,60 @@ func SystemProgram(arch string) string {
 	return "qemu-system-x86_64"
 }
 
-// The firmware's file names: QEMU's own first, then Ubuntu's and Debian's.
-var firmware = map[string][][2]string{
-	"x86_64/uefi":   {{"edk2-x86_64-code.fd", "edk2-i386-vars.fd"}, {"/usr/share/OVMF/OVMF_CODE_4M.fd", "/usr/share/OVMF/OVMF_VARS_4M.fd"}},
-	"x86_64/secure": {{"edk2-x86_64-secure-code.fd", "edk2-i386-vars.fd"}, {"/usr/share/OVMF/OVMF_CODE_4M.ms.fd", "/usr/share/OVMF/OVMF_VARS_4M.ms.fd"}},
-	"arm64/uefi":    {{"edk2-aarch64-code.fd", "edk2-arm-vars.fd"}, {"/usr/share/AAVMF/AAVMF_CODE.fd", "/usr/share/AAVMF/AAVMF_VARS.fd"}},
-	"arm64/secure":  {{"edk2-aarch64-secure-code.fd", "edk2-arm-secure-vars.fd"}, {"/usr/share/AAVMF/AAVMF_CODE.ms.fd", "/usr/share/AAVMF/AAVMF_VARS.ms.fd"}},
+// Firmware starts a system. Code is the same for all systems, Vars is what each
+// one's own memory starts from.
+type Firmware struct {
+	Code, Vars string
+	Guarded    bool // keeps its keys behind the chip's guarded mode (SMM)
 }
 
-func (t Tools) Firmware(arch, kind string) (code, vars string, err error) {
+// The firmware's files: ours first, which has Secure Boot and works on every
+// computer, then QEMU's own, then Ubuntu's and Debian's.
+var firmware = map[string][]Firmware{
+	"x86_64/uefi":   {{"any-x86_64-code.fd", "any-x86_64-vars.fd", false}, {"edk2-x86_64-code.fd", "edk2-i386-vars.fd", false}, {"/usr/share/OVMF/OVMF_CODE_4M.fd", "/usr/share/OVMF/OVMF_VARS_4M.fd", false}},
+	"x86_64/secure": {{"any-x86_64-code.fd", "any-x86_64-vars.fd", false}, {"edk2-x86_64-secure-code.fd", "edk2-i386-vars.fd", true}, {"/usr/share/OVMF/OVMF_CODE_4M.ms.fd", "/usr/share/OVMF/OVMF_VARS_4M.ms.fd", true}},
+	"arm64/uefi":    {{"any-aarch64-code.fd", "any-aarch64-vars.fd", false}, {"edk2-aarch64-code.fd", "edk2-arm-vars.fd", false}, {"edk2-aarch64-code.fd", "edk2-aarch64-vars.fd", false}, {"/usr/share/AAVMF/AAVMF_CODE.fd", "/usr/share/AAVMF/AAVMF_VARS.fd", false}},
+	"arm64/secure":  {{"any-aarch64-code.fd", "any-aarch64-vars.fd", false}, {"/usr/share/AAVMF/AAVMF_CODE.ms.fd", "/usr/share/AAVMF/AAVMF_VARS.ms.fd", false}},
+}
+
+// Firmware finds the firmware for a kind of system. accel is how it will run:
+// only KVM and translation have the guarded mode.
+func (t Tools) Firmware(arch, kind, accel string) (Firmware, error) {
 	program, err := t.Program(SystemProgram(arch))
 	if err != nil {
-		return "", "", err
+		return Firmware{}, err
 	}
 	bin := filepath.Dir(program)
 	// QEMU keeps its firmware beside itself, or in share next to its own folder.
 	dirs := []string{filepath.Join(bin, "share"), filepath.Join(bin, "..", "share", "qemu"), filepath.Join(bin, "..", "share")}
-	for _, pair := range firmware[arch+"/"+kind] {
-		if filepath.IsAbs(pair[0]) {
-			if exists(pair[0]) && exists(pair[1]) {
-				return pair[0], pair[1], nil
+	for _, f := range firmware[arch+"/"+kind] {
+		if f.Guarded && accel != "kvm" && accel != "tcg" {
+			continue
+		}
+		if strings.HasPrefix(f.Code, "/") {
+			if exists(f.Code) && exists(f.Vars) {
+				return f, nil
 			}
 			continue
 		}
 		for _, d := range dirs {
-			if c, v := filepath.Join(d, pair[0]), filepath.Join(d, pair[1]); exists(c) && exists(v) {
-				return c, v, nil
+			if c, v := filepath.Join(d, f.Code), filepath.Join(d, f.Vars); exists(c) && exists(v) {
+				return Firmware{c, v, f.Guarded}, nil
 			}
 		}
 	}
-	return "", "", fmt.Errorf("the firmware for %s (%s) is missing", arch, kind)
+	return Firmware{}, fmt.Errorf("the firmware for %s (%s) is missing", arch, kind)
+}
+
+// PlaysTPM says whether this QEMU has the security chip inside, as ours does.
+// Others need swtpm beside them.
+func (t Tools) PlaysTPM(arch string) bool {
+	program, err := t.Program(SystemProgram(arch))
+	if err != nil {
+		return false
+	}
+	out, _ := exec.Command(program, "-tpmdev", "help").CombinedOutput()
+	return strings.Contains(string(out), "libtpms")
 }
 
 // Image runs qemu-img and gives back what it says when it fails.

@@ -19,21 +19,29 @@ type Run struct {
 	done    chan struct{}
 }
 
-// Start turns a system on. logs and tpm are folders of this system; ended is
-// called once when it is off again, however that came about.
-func Start(t Tools, p Plan, logs, tpm string, event func(string), ended func(error)) (*Run, error) {
+// Start turns a system on. logs is a folder of this system; ended is called
+// once when it is off again, however that came about.
+func Start(t Tools, p Plan, logs string, event func(string), ended func(error)) (*Run, error) {
 	program, err := t.Program(SystemProgram(p.Arch))
 	if err != nil {
 		return nil, err
 	}
 	r := &Run{Screen: p.Screen, done: make(chan struct{})}
-	for _, s := range []string{p.Control, p.Screen, p.TPM} {
+	if p.TPM == "" || t.PlaysTPM(p.Arch) {
+		p.TPMAt = ""
+	}
+	for _, s := range []string{p.Control, p.Screen, p.TPMAt} {
 		if s != "" {
 			_ = os.Remove(s) // left over from a crash
 		}
 	}
 	if p.TPM != "" {
-		if err := r.startTPM(t, p.TPM, tpm); err != nil {
+		if err := os.MkdirAll(p.TPM, 0o700); err != nil {
+			return nil, err
+		}
+	}
+	if p.TPMAt != "" {
+		if err := r.startTPM(t, p.TPMAt, p.TPM); err != nil {
 			return nil, err
 		}
 	}
@@ -89,9 +97,6 @@ func (r *Run) startTPM(t Tools, socket, dir string) error {
 	p, err := t.Program("swtpm")
 	if err != nil {
 		return errors.New("Windows 11 asks for a security chip (TPM), and the part that plays one is missing")
-	}
-	if err := os.MkdirAll(dir, 0o700); err != nil {
-		return err
 	}
 	r.tpm = exec.Command(p, "socket", "--tpm2", "--terminate", "--tpmstate", "dir="+dir, "--ctrl", "type=unixio,path="+socket)
 	quiet(r.tpm)

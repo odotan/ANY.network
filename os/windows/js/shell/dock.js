@@ -21,7 +21,7 @@ const made = new Map();
 let bar, row, tray, peek, wait, dragging = false;
 const pins = () => settings.get('pins').filter(getApp);
 const setPins = v => settings.set('pins', v);
-const windowsOf = id => wm.of(id).sort((a, b) => a.id - b.id);
+const windowsOf = id => wm.of(id).sort((a, b) => a.id > b.id ? 1 : -1);
 
 /* ---- An app on the taskbar ---- */
 function press(id) {

@@ -1,0 +1,533 @@
+diff --git a/backends/tpm/meson.build b/backends/tpm/meson.build
+index 0bfa6c4..fcc3f9d 100644
+--- a/backends/tpm/meson.build
++++ b/backends/tpm/meson.build
+@@ -2,5 +2,8 @@ if have_tpm
+   system_ss.add(files('tpm_backend.c'))
+   system_ss.add(files('tpm_util.c'))
+   system_ss.add(when: 'CONFIG_TPM_PASSTHROUGH', if_true: files('tpm_passthrough.c'))
+-  system_ss.add(when: 'CONFIG_TPM_EMULATOR', if_true: files('tpm_emulator.c'))
++  if host_os != 'windows'
++    system_ss.add(when: 'CONFIG_TPM_EMULATOR', if_true: files('tpm_emulator.c'))
++  endif
++  system_ss.add(when: ['CONFIG_TPM_BACKEND', libtpms], if_true: files('tpm_libtpms.c'))
+ endif
+diff --git a/backends/tpm/tpm_libtpms.c b/backends/tpm/tpm_libtpms.c
+new file mode 100644
+index 0000000..442b59b
+--- /dev/null
++++ b/backends/tpm/tpm_libtpms.c
+@@ -0,0 +1,412 @@
++/*
++ * TPM 2.0 inside QEMU, played by libtpms
++ *
++ * The emulator backend needs swtpm beside QEMU, and hands it a file
++ * descriptor, which only works on POSIX systems. This one calls libtpms
++ * directly, so it needs no second program and works on every host.
++ *
++ * Copyright (c) 2026 ANY network
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include "qemu/osdep.h"
++#include <glib/gstdio.h>
++#include <libtpms/tpm_library.h>
++#include <libtpms/tpm_nvfilename.h>
++#include <libtpms/tpm_tis.h>
++
++#include "qemu/error-report.h"
++#include "qemu/module.h"
++#include "qapi/error.h"
++#include "qapi/clone-visitor.h"
++#include "qapi/qapi-visit-tpm.h"
++#include "migration/vmstate.h"
++#include "system/tpm_backend.h"
++#include "system/tpm_util.h"
++#include "tpm_int.h"
++
++/*
++ * What libtpms gives back. Its own tpm_error.h defines the same names as
++ * tpm_int.h in another way, so the few that are used stand here.
++ */
++#define LIBTPMS_SUCCESS 0
++#define LIBTPMS_FAIL    9
++#define LIBTPMS_RETRY   0x800 /* from loaddata: there is no such state yet */
++
++#define TYPE_TPM_LIBTPMS "tpm-libtpms"
++OBJECT_DECLARE_SIMPLE_TYPE(TPMLibtpms, TPM_LIBTPMS)
++
++struct TPMLibtpms {
++    TPMBackend parent;
++
++    TPMLibtpmsOptions *options;
++    bool on;
++    uint8_t locty;
++    unsigned char *resp;     /* libtpms allocates it and uses it again */
++    uint32_t resp_alloc;
++    TPMSizedBuffer permanent;
++    TPMSizedBuffer volatil;
++};
++
++/* libtpms holds one TPM for the whole program, and so does QEMU. */
++static TPMLibtpms *the_tpm;
++
++static char *state_file(const char *name)
++{
++    return g_strdup_printf("%s/tpm2-%s", the_tpm->options->path, name);
++}
++
++static TPM_RESULT nvram_init(void)
++{
++    return LIBTPMS_SUCCESS;
++}
++
++static TPM_RESULT nvram_load(unsigned char **data, uint32_t *length,
++                             uint32_t tpm_number, const char *name)
++{
++    g_autofree char *file = state_file(name);
++    g_autofree char *contents = NULL;
++    g_autoptr(GError) err = NULL;
++    gsize size;
++
++    *data = NULL;
++    *length = 0;
++    if (!g_file_get_contents(file, &contents, &size, &err)) {
++        if (g_error_matches(err, G_FILE_ERROR, G_FILE_ERROR_NOENT)) {
++            return LIBTPMS_RETRY; /* a new TPM */
++        }
++        error_report("tpm-libtpms: %s", err->message);
++        return LIBTPMS_FAIL;
++    }
++    /* libtpms frees it with free() */
++    *data = malloc(size ? size : 1);
++    if (!*data) {
++        return LIBTPMS_FAIL;
++    }
++    memcpy(*data, contents, size);
++    *length = size;
++    return LIBTPMS_SUCCESS;
++}
++
++static TPM_RESULT nvram_store(const unsigned char *data, uint32_t length,
++                              uint32_t tpm_number, const char *name)
++{
++    g_autofree char *file = state_file(name);
++    g_autoptr(GError) err = NULL;
++
++    /* writes a new file and puts it in place, so a crash leaves the old one */
++    if (!g_file_set_contents(file, (const char *)data, length, &err)) {
++        error_report("tpm-libtpms: %s", err->message);
++        return LIBTPMS_FAIL;
++    }
++    return LIBTPMS_SUCCESS;
++}
++
++static TPM_RESULT nvram_delete(uint32_t tpm_number, const char *name,
++                               TPM_BOOL must_exist)
++{
++    g_autofree char *file = state_file(name);
++
++    if (g_unlink(file) < 0 && (must_exist || errno != ENOENT)) {
++        return LIBTPMS_FAIL;
++    }
++    return LIBTPMS_SUCCESS;
++}
++
++static TPM_RESULT io_init(void)
++{
++    return LIBTPMS_SUCCESS;
++}
++
++static TPM_RESULT io_get_locality(TPM_MODIFIER_INDICATOR *locality,
++                                  uint32_t tpm_number)
++{
++    *locality = the_tpm->locty;
++    return LIBTPMS_SUCCESS;
++}
++
++static TPM_RESULT io_get_presence(TPM_BOOL *presence, uint32_t tpm_number)
++{
++    *presence = false;
++    return LIBTPMS_SUCCESS;
++}
++
++static struct libtpms_callbacks callbacks = {
++    .sizeOfStruct = sizeof(callbacks),
++    .tpm_nvram_init = nvram_init,
++    .tpm_nvram_loaddata = nvram_load,
++    .tpm_nvram_storedata = nvram_store,
++    .tpm_nvram_deletename = nvram_delete,
++    .tpm_io_init = io_init,
++    .tpm_io_getlocality = io_get_locality,
++    .tpm_io_getphysicalpresence = io_get_presence,
++};
++
++static void turn_off(TPMLibtpms *s)
++{
++    if (s->on) {
++        TPMLIB_Terminate();
++        s->on = false;
++    }
++}
++
++static int turn_on(TPMLibtpms *s)
++{
++    TPM_RESULT res = TPMLIB_MainInit();
++
++    if (res != LIBTPMS_SUCCESS) {
++        error_report("tpm-libtpms: the TPM didn't start: 0x%x", res);
++        return -1;
++    }
++    s->on = true;
++    return 0;
++}
++
++static int tpm_libtpms_startup_tpm(TPMBackend *tb, size_t buffersize)
++{
++    TPMLibtpms *s = TPM_LIBTPMS(tb);
++
++    turn_off(s);
++    if (buffersize) {
++        TPMLIB_SetBufferSize(buffersize, NULL, NULL);
++    }
++    return turn_on(s);
++}
++
++static void tpm_libtpms_handle_request(TPMBackend *tb, TPMBackendCmd *cmd,
++                                       Error **errp)
++{
++    TPMLibtpms *s = TPM_LIBTPMS(tb);
++    uint32_t size = 0;
++    TPM_RESULT res;
++
++    if (!s->on) {
++        tpm_util_write_fatal_error_response(cmd->out, cmd->out_len,
++                                            TPM_VERSION_2_0);
++        error_setg(errp, "tpm-libtpms: a command came while the TPM is off");
++        return;
++    }
++
++    s->locty = cmd->locty;
++    res = TPMLIB_Process(&s->resp, &size, &s->resp_alloc,
++                         (unsigned char *)cmd->in, cmd->in_len);
++    if (res != LIBTPMS_SUCCESS || size > cmd->out_len) {
++        tpm_util_write_fatal_error_response(cmd->out, cmd->out_len,
++                                            TPM_VERSION_2_0);
++        error_setg(errp, "tpm-libtpms: a command failed: 0x%x", res);
++        return;
++    }
++    memcpy(cmd->out, s->resp, size);
++    cmd->selftest_done = tpm_util_is_selftest(cmd->in, cmd->in_len) &&
++                         size >= sizeof(struct tpm_resp_hdr) &&
++                         tpm_cmd_get_errcode(cmd->out) == 0;
++}
++
++static void tpm_libtpms_cancel_cmd(TPMBackend *tb)
++{
++    TPMLIB_CancelCommand();
++}
++
++static bool tpm_libtpms_get_established(TPMBackend *tb)
++{
++    TPM_BOOL established = false;
++
++    return TPM_LIBTPMS(tb)->on &&
++           TPM_IO_TpmEstablished_Get(&established) == LIBTPMS_SUCCESS &&
++           established;
++}
++
++static int tpm_libtpms_reset_established(TPMBackend *tb, uint8_t locty)
++{
++    TPMLibtpms *s = TPM_LIBTPMS(tb);
++
++    tpm_backend_finish_sync(tb);
++    if (!s->on) {
++        return 0;
++    }
++    s->locty = locty;
++    return TPM_IO_TpmEstablished_Reset() == LIBTPMS_SUCCESS ? 0 : -1;
++}
++
++static TPMVersion tpm_libtpms_get_version(TPMBackend *tb)
++{
++    return TPM_VERSION_2_0;
++}
++
++static size_t tpm_libtpms_get_buffer_size(TPMBackend *tb)
++{
++    return TPMLIB_SetBufferSize(0, NULL, NULL);
++}
++
++static TpmTypeOptions *tpm_libtpms_get_options(TPMBackend *tb)
++{
++    TpmTypeOptions *options = g_new0(TpmTypeOptions, 1);
++
++    options->type = TPM_TYPE_LIBTPMS;
++    options->u.libtpms.data = QAPI_CLONE(TPMLibtpmsOptions,
++                                         TPM_LIBTPMS(tb)->options);
++    return options;
++}
++
++/* A snapshot holds the whole TPM, because its state has to fit the system's. */
++
++static bool get_state(enum TPMLIB_StateType type, TPMSizedBuffer *to)
++{
++    unsigned char *buffer = NULL;
++    uint32_t size = 0;
++
++    tpm_sized_buffer_reset(to);
++    if (TPMLIB_GetState(type, &buffer, &size) != LIBTPMS_SUCCESS) {
++        return false;
++    }
++    to->buffer = g_memdup2(buffer, size);
++    to->size = size;
++    free(buffer);
++    return true;
++}
++
++static int tpm_libtpms_pre_save(void *opaque)
++{
++    TPMLibtpms *s = opaque;
++
++    tpm_backend_finish_sync(TPM_BACKEND(s));
++    if (!s->on) {
++        tpm_sized_buffer_reset(&s->permanent);
++        tpm_sized_buffer_reset(&s->volatil);
++        return 0;
++    }
++    if (!get_state(TPMLIB_STATE_PERMANENT, &s->permanent) ||
++        !get_state(TPMLIB_STATE_VOLATILE, &s->volatil)) {
++        error_report("tpm-libtpms: the TPM's state couldn't be read");
++        return -1;
++    }
++    return 0;
++}
++
++static bool tpm_libtpms_post_load(void *opaque, int version_id, Error **errp)
++{
++    TPMLibtpms *s = opaque;
++    bool ok = true;
++
++    tpm_backend_finish_sync(TPM_BACKEND(s));
++    turn_off(s);
++    if (s->permanent.size) {
++        ok = TPMLIB_SetState(TPMLIB_STATE_PERMANENT, s->permanent.buffer,
++                             s->permanent.size) == LIBTPMS_SUCCESS &&
++             TPMLIB_SetState(TPMLIB_STATE_VOLATILE, s->volatil.buffer,
++                             s->volatil.size) == LIBTPMS_SUCCESS &&
++             turn_on(s) == 0;
++    }
++    tpm_sized_buffer_reset(&s->permanent);
++    tpm_sized_buffer_reset(&s->volatil);
++    if (!ok) {
++        error_setg(errp, "tpm-libtpms: the TPM didn't take the saved state");
++    }
++    return ok;
++}
++
++static const VMStateDescription vmstate_tpm_libtpms = {
++    .name = "tpm-libtpms",
++    .version_id = 1,
++    .minimum_version_id = 1,
++    .pre_save = tpm_libtpms_pre_save,
++    .post_load_errp = tpm_libtpms_post_load,
++    .fields = (const VMStateField[]) {
++        VMSTATE_UINT32(permanent.size, TPMLibtpms),
++        VMSTATE_VBUFFER_ALLOC_UINT32(permanent.buffer, TPMLibtpms, 0, 0,
++                                     permanent.size),
++        VMSTATE_UINT32(volatil.size, TPMLibtpms),
++        VMSTATE_VBUFFER_ALLOC_UINT32(volatil.buffer, TPMLibtpms, 0, 0,
++                                     volatil.size),
++        VMSTATE_END_OF_LIST()
++    }
++};
++
++static TPMBackend *tpm_libtpms_create(QemuOpts *opts)
++{
++    const char *path = qemu_opt_get(opts, "path");
++    TPMLibtpms *s;
++
++    if (!path || !g_file_test(path, G_FILE_TEST_IS_DIR)) {
++        error_report("tpm-libtpms: 'path' has to be a folder");
++        return NULL;
++    }
++    if (TPMLIB_ChooseTPMVersion(TPMLIB_TPM_VERSION_2) != LIBTPMS_SUCCESS ||
++        TPMLIB_RegisterCallbacks(&callbacks) != LIBTPMS_SUCCESS) {
++        error_report("tpm-libtpms: this libtpms has no TPM 2.0");
++        return NULL;
++    }
++
++    s = TPM_LIBTPMS(object_new(TYPE_TPM_LIBTPMS));
++    s->options->path = g_strdup(path);
++    the_tpm = s;
++    return TPM_BACKEND(s);
++}
++
++static const QemuOptDesc tpm_libtpms_cmdline_opts[] = {
++    TPM_STANDARD_CMDLINE_OPTS,
++    {
++        .name = "path",
++        .type = QEMU_OPT_STRING,
++        .help = "Folder that keeps the TPM's state",
++    },
++    { /* end of list */ },
++};
++
++static void tpm_libtpms_inst_init(Object *obj)
++{
++    TPMLibtpms *s = TPM_LIBTPMS(obj);
++
++    s->options = g_new0(TPMLibtpmsOptions, 1);
++    vmstate_register_any(NULL, &vmstate_tpm_libtpms, obj);
++}
++
++static void tpm_libtpms_inst_finalize(Object *obj)
++{
++    TPMLibtpms *s = TPM_LIBTPMS(obj);
++
++    turn_off(s);
++    vmstate_unregister(NULL, &vmstate_tpm_libtpms, obj);
++    tpm_sized_buffer_reset(&s->permanent);
++    tpm_sized_buffer_reset(&s->volatil);
++    free(s->resp);
++    qapi_free_TPMLibtpmsOptions(s->options);
++    if (the_tpm == s) {
++        the_tpm = NULL;
++    }
++}
++
++static void tpm_libtpms_class_init(ObjectClass *klass, const void *data)
++{
++    TPMBackendClass *tbc = TPM_BACKEND_CLASS(klass);
++
++    tbc->type = TPM_TYPE_LIBTPMS;
++    tbc->opts = tpm_libtpms_cmdline_opts;
++    tbc->desc = "TPM 2.0 inside QEMU (libtpms)";
++    tbc->create = tpm_libtpms_create;
++    tbc->startup_tpm = tpm_libtpms_startup_tpm;
++    tbc->cancel_cmd = tpm_libtpms_cancel_cmd;
++    tbc->get_tpm_established_flag = tpm_libtpms_get_established;
++    tbc->reset_tpm_established_flag = tpm_libtpms_reset_established;
++    tbc->get_tpm_version = tpm_libtpms_get_version;
++    tbc->get_buffer_size = tpm_libtpms_get_buffer_size;
++    tbc->get_tpm_options = tpm_libtpms_get_options;
++    tbc->handle_request = tpm_libtpms_handle_request;
++}
++
++static const TypeInfo tpm_libtpms_info = {
++    .name = TYPE_TPM_LIBTPMS,
++    .parent = TYPE_TPM_BACKEND,
++    .instance_size = sizeof(TPMLibtpms),
++    .class_init = tpm_libtpms_class_init,
++    .instance_init = tpm_libtpms_inst_init,
++    .instance_finalize = tpm_libtpms_inst_finalize,
++};
++
++static void tpm_libtpms_register(void)
++{
++    type_register_static(&tpm_libtpms_info);
++}
++
++type_init(tpm_libtpms_register)
+diff --git a/meson.build b/meson.build
+index 35e10d8..e8f7ae4 100644
+--- a/meson.build
++++ b/meson.build
+@@ -221,8 +221,10 @@ vfio_user_server_allowed = get_option('vfio_user_server') \
+   .require(host_os == 'linux', error_message: 'vfio-user server is supported only on Linux') \
+   .allowed()
+ 
++libtpms = dependency('libtpms', version: '>=0.9.0', method: 'pkg-config', required: false)
+ have_tpm = get_option('tpm') \
+-  .require(host_os != 'windows', error_message: 'TPM emulation only available on POSIX systems') \
++  .require(host_os != 'windows' or libtpms.found(),
++           error_message: 'TPM emulation on Windows needs libtpms') \
+   .allowed()
+ 
+ # vhost
+diff --git a/qapi/tpm.json b/qapi/tpm.json
+index 6d94be6..5b30853 100644
+--- a/qapi/tpm.json
++++ b/qapi/tpm.json
+@@ -45,9 +45,11 @@
+ #
+ # @emulator: Software Emulator TPM type (since 2.11)
+ #
++# @libtpms: TPM 2.0 inside QEMU
++#
+ # Since: 1.5
+ ##
+-{ 'enum': 'TpmType', 'data': [ 'passthrough', 'emulator' ],
++{ 'enum': 'TpmType', 'data': [ 'passthrough', 'emulator', 'libtpms' ],
+   'if': 'CONFIG_TPM' }
+ 
+ ##
+@@ -91,6 +93,17 @@
+ { 'struct': 'TPMEmulatorOptions', 'data': { 'chardev' : 'str' },
+   'if': 'CONFIG_TPM' }
+ 
++##
++# @TPMLibtpmsOptions:
++#     Information about the TPM inside QEMU
++#
++# @path: Folder that keeps the TPM's state
++#
++# Since: 11.2
++##
++{ 'struct': 'TPMLibtpmsOptions', 'data': { 'path' : 'str' },
++  'if': 'CONFIG_TPM' }
++
+ ##
+ # @TPMPassthroughOptionsWrapper:
+ #
+@@ -113,6 +126,17 @@
+   'data': { 'data': 'TPMEmulatorOptions' },
+   'if': 'CONFIG_TPM' }
+ 
++##
++# @TPMLibtpmsOptionsWrapper:
++#
++# @data: Information about the TPM inside QEMU
++#
++# Since: 11.2
++##
++{ 'struct': 'TPMLibtpmsOptionsWrapper',
++  'data': { 'data': 'TPMLibtpmsOptions' },
++  'if': 'CONFIG_TPM' }
++
+ ##
+ # @TpmTypeOptions:
+ #     A union referencing different TPM backend types' configuration
+@@ -123,6 +147,7 @@
+ #       passthrough type
+ #     - 'emulator' The configuration options for TPM emulator backend
+ #       type
++#     - 'libtpms' The configuration options for the TPM inside QEMU
+ #
+ # Since: 1.5
+ ##
+@@ -130,7 +155,8 @@
+   'base': { 'type': 'TpmType' },
+   'discriminator': 'type',
+   'data': { 'passthrough' : 'TPMPassthroughOptionsWrapper',
+-            'emulator': 'TPMEmulatorOptionsWrapper' },
++            'emulator': 'TPMEmulatorOptionsWrapper',
++            'libtpms': 'TPMLibtpmsOptionsWrapper' },
+   'if': 'CONFIG_TPM' }
+ 
+ ##
+diff --git a/system/tpm-hmp-cmds.c b/system/tpm-hmp-cmds.c
+index 35406e2..4da72dd 100644
+--- a/system/tpm-hmp-cmds.c
++++ b/system/tpm-hmp-cmds.c
+@@ -52,6 +52,9 @@ void hmp_info_tpm(MonitorHMP *hmp, const QDict *qdict)
+             teo = ti->options->u.emulator.data;
+             monitor_hmp_printf(hmp, ",chardev=%s", teo->chardev);
+             break;
++        case TPM_TYPE_LIBTPMS:
++            monitor_hmp_printf(hmp, ",path=%s", ti->options->u.libtpms.data->path);
++            break;
+         case TPM_TYPE__MAX:
+             break;
+         }

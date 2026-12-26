@@ -321,14 +321,14 @@ func (s *Server) make(ctx context.Context, m *live, g catalog.Guest, src catalog
 	if err := s.Store.Save(m.Machine); err != nil {
 		return err
 	}
-	_, vars, err := s.Tools.Firmware(g.Arch, g.Firmware)
+	fw, err := s.Tools.Firmware(g.Arch, g.Firmware, qemu.Accel(s.Computer.Accel, g.Arch, s.Computer.Arch))
 	if err != nil {
 		return err
 	}
 	if err := s.Tools.Image("create", "-q", "-f", "qcow2", s.Store.DiskFile(m.System), fmt.Sprintf("%dG", m.Disk)); err != nil {
 		return err
 	}
-	if err := s.Tools.Image("convert", "-f", "raw", "-O", "qcow2", vars, s.Store.VarsFile(m.System)); err != nil {
+	if err := s.Tools.Image("convert", "-f", "raw", "-O", "qcow2", fw.Vars, s.Store.VarsFile(m.System)); err != nil {
 		return err
 	}
 	return ctx.Err()
@@ -373,16 +373,16 @@ func (s *Server) startFrom(system string, g catalog.Guest, moment string) error 
 	default:
 		return errors.New("it is not ready yet")
 	}
-	code, _, err := s.Tools.Firmware(g.Arch, g.Firmware)
+	fw, err := s.Tools.Firmware(g.Arch, g.Firmware, qemu.Accel(s.Computer.Accel, g.Arch, s.Computer.Arch))
 	if err == nil {
 		at := func(kind string) string { return filepath.Join(s.sockets, system+"."+kind) }
 		p := qemu.Plan{Guest: m.Guest, Arch: g.Arch, HostArch: s.Computer.Arch, HostOS: s.Computer.OS, Accel: s.Computer.Accel, Name: g.Name,
-			Memory: m.Memory, Cores: m.Cores, MAC: m.MAC, Code: code, Vars: s.Store.VarsFile(system), Disk: s.Store.DiskFile(system), Image: m.Image,
-			Control: at("ctl"), Screen: at("scr"), Clip: m.Clip, Sound: m.Sound && hasSound(), Secure: g.Firmware == "secure", Moment: moment}
+			Memory: m.Memory, Cores: m.Cores, MAC: m.MAC, Code: fw.Code, Guarded: fw.Guarded, Vars: s.Store.VarsFile(system), Disk: s.Store.DiskFile(system), Image: m.Image,
+			Control: at("ctl"), Screen: at("scr"), Clip: m.Clip, Sound: m.Sound && hasSound(), Moment: moment}
 		if g.TPM {
-			p.TPM = at("tpm")
+			p.TPM, p.TPMAt = filepath.Join(s.Store.Dir(system), "tpm"), at("tpm")
 		}
-		run, err = qemu.Start(s.Tools, p, s.Store.Dir(system), filepath.Join(s.Store.Dir(system), "tpm"), func(name string) { s.heard(m, name) }, func(e error) { s.ended(m, e) })
+		run, err = qemu.Start(s.Tools, p, s.Store.Dir(system), func(name string) { s.heard(m, name) }, func(e error) { s.ended(m, e) })
 	}
 	s.with(func() {
 		if err != nil {
