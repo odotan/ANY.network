@@ -1,0 +1,26 @@
+/* Every color, the font and the size unit. Change a value here and it changes everywhere. */
+:root {
+  /* colors, from the design's own swatches */
+  --night: #110D1C;
+  --paper: #F8F8F8;
+  --white: #FFFFFF;
+  --night-soft: #56535E;      /* night at 70% on paper */
+  --white-soft: rgb(255 255 255 / .6);
+  --green: #1CC580;
+  --violet: #6E4CD4;
+  --coral: #FF6162;
+  --amber: #F8BF4C;
+  --sky: #26B9FC;
+  --blue: #466CFF;
+  --pink: #FF64FE;
+  --deep-blue: #184667;
+  --aqua: #00F6FF;
+
+  --font: Nunito, "Avenir Next", "Segoe UI", sans-serif;
+
+  /* One design pixel. The wide design is 1920 across; the phone one is 390. */
+  --u: min(100vw / 1920, 100vh / 900);
+  --smallest-text: 14px;
+}
+@media (max-width: 1023px) { :root { --u: min(100vw / 390, 1.5px); } }
+@font-face { font-family: Nunito; src: url(../fonts/nunito.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
