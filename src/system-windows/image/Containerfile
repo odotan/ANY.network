@@ -20,5 +20,7 @@ COPY system/style /tmp/style/system/style
 # This style is the one that starts
 RUN bash /tmp/style/system/style/install.sh && sed -i 's#/usr/bin/any-session#/usr/bin/any-start-session#' /etc/greetd/config.toml && grep -c any-start-session /etc/greetd/config.toml \
  && sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="ANY OS (Start), test build"/' /usr/lib/os-release
+# A slow USB stick, or a computer played by another one, may take minutes to find its own disk. Without this it gives up after 90 seconds
+RUN mkdir -p /usr/lib/systemd/system.conf.d && printf '[Manager]\nDefaultDeviceTimeoutSec=600s\nDefaultTimeoutStartSec=600s\n' > /usr/lib/systemd/system.conf.d/10-any-patient.conf
 RUN rpm -qa --qf '%{NAME}\t%{VERSION}-%{RELEASE}\t%{LICENSE}\t%{URL}\t%{SOURCERPM}\n' | sort > /usr/share/any-os/parts.tsv && wc -l /usr/share/any-os/parts.tsv
 RUN rm -rf /tmp/style /tmp/windows-programs /var/log/* /var/cache/* /var/lib/dnf && bootc container lint

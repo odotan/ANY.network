@@ -3,8 +3,9 @@
 # types on the keyboard and takes the pictures that this asks for). It looks whether the desktop is there and
 # uses it the way a person would: Start, Files, a Windows program, an installer, and what the installer put in Start.
 say() { echo "ANY-CHECK $*" | tee /dev/console /dev/ttyS0 /dev/ttyAMA0 2>/dev/null; }
-# As the person, inside their running desktop: with everything the desktop itself was started with
-as() { mapfile -d '' -t env <"/proc/$(pgrep -x any-shell | head -1)/environ"; runuser -u any -- env -i "${env[@]}" "$@"; }
+# As the person, inside their running desktop: with everything the desktop itself was started with, and under the
+# guards (SELinux) that hold for it. A service's own are stricter, and 32-bit Windows programs don't open under those.
+as() { local p; p=$(pgrep -x any-shell | head -1); mapfile -d '' -t env <"/proc/$p/environ"; runcon "$(tr -d '\0' <"/proc/$p/attr/current")" runuser -u any -- env -i "${env[@]}" "$@"; }
 S=${SETTLE:-20}; home=/var/home/any; me=$0
 for i in $(seq 60); do pgrep -x any-shell >/dev/null && pgrep -x kwin_wayland >/dev/null && break; sleep 2; done
 . /usr/lib/os-release; say "system $PRETTY_NAME, Linux $(uname -r) on $(uname -m)"

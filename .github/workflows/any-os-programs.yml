@@ -54,4 +54,4 @@ jobs:
           sudo chown -R "$USER" out
       - run: |
           mkdir -p "$RUNNER_TEMP/test" && cp ../system-mac/system/test/start.py "$RUNNER_TEMP/test/" && { cat try/kernel/check.sh; tar cz -C try hello.exe hello32.exe setup.exe | base64; } > "$RUNNER_TEMP/test/check.sh"
-          python3 "$RUNNER_TEMP/test/start.py" out/image/disk.raw pictures --minutes 12
+          python3 "$RUNNER_TEMP/test/start.py" out/image/disk.raw pictures --show --minutes 12
