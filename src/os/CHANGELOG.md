@@ -10,6 +10,8 @@
 - **Share a folder.** Turn it on for a system, and open the address it shows in the browser inside: one folder, "ANY OS shared" in your home folder, that both can put files in and take them from. Windows, macOS and Linux can add it as a network folder too. Nobody outside your computer can reach it.
 - **Going back to a moment that was saved while a system was on** works again: it failed with "the system is off".
 - **Tested as a whole:** on each kind of computer GitHub now uses the finished app like a person would, from getting a small Linux to deleting it.
+- **Settings that work.** Pause the systems when the battery is low (10%), open the app when the computer starts, and show where the systems are kept.
+- **On Windows** no black windows flash by any more, and the window for choosing a file opens in front.
 - **It offers only what it can do by now.** A system that isn't ready says that it comes in a later version.
 
 ## 0.6.1 (Dec 27, 2026)

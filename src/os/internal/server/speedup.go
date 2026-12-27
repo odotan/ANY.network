@@ -41,9 +41,7 @@ func (s *Server) speedUp(w http.ResponseWriter, r *http.Request) {
 		err = errors.New("there is no such step")
 	}
 	if err != nil {
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusConflict)
-		_ = json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+		refuse(w, err)
 		return
 	}
 	s.with(func() {

@@ -8,7 +8,7 @@ permissions:
   contents: read
 concurrency:
   group: any-os-engine-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false # an engine that is being built is worth waiting for
 jobs:
   firmware:
     name: Firmware
@@ -49,7 +49,7 @@ jobs:
     name: Engine, ${{ matrix.name }}
     needs: firmware
     runs-on: ${{ matrix.on }}
-    timeout-minutes: 120
+    timeout-minutes: 300
     strategy:
       fail-fast: false
       matrix:

@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+
+	"any.network/anyos/internal/quiet"
 )
 
 // Tools finds QEMU and its firmware: first the ones that ship with the app,
@@ -121,7 +123,7 @@ func (t Tools) PlaysTPM(arch string) bool {
 	if err != nil {
 		return false
 	}
-	out, _ := exec.Command(program, "-tpmdev", "help").CombinedOutput()
+	out, _ := quiet.It(exec.Command(program, "-tpmdev", "help")).CombinedOutput()
 	return strings.Contains(string(out), "libtpms")
 }
 
@@ -131,7 +133,7 @@ func (t Tools) Image(args ...string) error {
 	if err != nil {
 		return err
 	}
-	if out, err := exec.Command(p, args...).CombinedOutput(); err != nil {
+	if out, err := quiet.It(exec.Command(p, args...)).CombinedOutput(); err != nil {
 		return fmt.Errorf("%s", strings.TrimSpace(string(out)))
 	}
 	return nil

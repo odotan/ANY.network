@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"any.network/anyos/internal/quiet"
 )
 
 // A Run is one system that is on.
@@ -61,7 +63,7 @@ func Start(t Tools, p Plan, logs string, event func(string), ended func(error)) 
 	fmt.Fprintf(log, "%s %s\n\n", program, strings.Join(args, " "))
 	r.cmd = exec.Command(program, args...)
 	r.cmd.Stdout, r.cmd.Stderr = log, log
-	quiet(r.cmd)
+	quiet.It(r.cmd)
 	if err := r.cmd.Start(); err != nil {
 		r.stopTPM()
 		log.Close()
@@ -112,7 +114,7 @@ func (r *Run) startTPM(t Tools, socket, dir string) error {
 		return errors.New("Windows 11 asks for a security chip (TPM), and the part that plays one is missing")
 	}
 	r.tpm = exec.Command(p, "socket", "--tpm2", "--terminate", "--tpmstate", "dir="+dir, "--ctrl", "type=unixio,path="+socket)
-	quiet(r.tpm)
+	quiet.It(r.tpm)
 	if err := r.tpm.Start(); err != nil {
 		return err
 	}

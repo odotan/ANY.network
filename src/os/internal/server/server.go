@@ -25,6 +25,7 @@ import (
 	"any.network/anyos/internal/catalog"
 	"any.network/anyos/internal/computer"
 	"any.network/anyos/internal/get"
+	"any.network/anyos/internal/habits"
 	"any.network/anyos/internal/qemu"
 	"any.network/anyos/internal/share"
 	"any.network/anyos/internal/store"
@@ -66,6 +67,8 @@ type Server struct {
 	sockets string
 	host    string
 	shared  *share.Folder
+	habits  habits.Habits
+	closed  chan struct{}
 }
 
 func token() string { b := make([]byte, 24); _, _ = rand.Read(b); return hex.EncodeToString(b) }
@@ -93,6 +96,8 @@ func (s *Server) Listen() (net.Listener, string, error) {
 	}
 	s.host = l.Addr().String()
 	s.lookAtSpeed()
+	s.habits, s.closed = habits.Load(s.Store.Root), make(chan struct{})
+	go s.watchBattery(habits.Battery, time.Minute, s.closed)
 	if err := s.lookAtFolder(); err != nil {
 		return nil, "", err
 	}
@@ -107,6 +112,8 @@ func (s *Server) Handler() http.Handler {
 	api.HandleFunc("POST /api/choose", s.choose)
 	api.HandleFunc("POST /api/computer/speed-up", s.speedUp)
 	api.HandleFunc("POST /api/computer/quit", s.quit)
+	api.HandleFunc("POST /api/computer/habits", s.setHabits)
+	api.HandleFunc("POST /api/computer/show-files", s.showFiles)
 	api.HandleFunc("POST /api/{system}/{act}", s.act)
 	api.Handle("/", page)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -153,7 +160,7 @@ func (s *Server) with(f func()) { s.mu.Lock(); f(); s.tell(); s.mu.Unlock() }
 func (s *Server) snapshot() []byte {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	all := map[string]any{"computer": s.Computer, "systems": s.systems, "able": s.able()}
+	all := map[string]any{"computer": s.Computer, "systems": s.systems, "able": s.able(), "habits": s.habits, "place": s.Store.Root}
 	if s.shared != nil {
 		all["folder"] = map[string]string{"name": filepath.Base(s.shared.Dir), "address": s.shared.Address()}
 	}
@@ -241,9 +248,7 @@ func (s *Server) act(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if err != nil {
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusConflict)
-		_ = json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+		refuse(w, err)
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
@@ -454,6 +459,9 @@ func (s *Server) heard(m *live, name string) {
 			if m.State != Ready {
 				m.State = state
 			}
+			if state == On && m.Step == lowBattery {
+				m.Step = ""
+			}
 		})
 	}
 }
@@ -660,6 +668,7 @@ func (s *Server) quit(w http.ResponseWriter, _ *http.Request) {
 // Close turns everything off before the app ends.
 func (s *Server) Close() {
 	var wg sync.WaitGroup
+	close(s.closed)
 	s.mu.Lock()
 	for _, m := range s.systems {
 		if m.stop != nil {

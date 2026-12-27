@@ -27,6 +27,10 @@ export function demoHost() {
     get computer() { const c = { kind, ...SAMPLES[kind], ...own }; return { ...c, offForMoments: c.accel === 'whpx' }; },
     get(system) { return list[system] || null; },
     get all() { return catalog.systems.map(s => list[s.id]).filter(Boolean); },
+    habits: { battery: true, login: false },
+    get place() { return { mac: '~/Library/Application Support/ANY OS', pc: 'AppData\\Roaming\\ANY OS' }[kind.slice(0, 3)] || 'AppData\\Roaming\\ANY OS'; },
+    habit(more) { Object.assign(host.habits, more); },
+    showFiles() {},
     get folder() { return { name: 'ANY OS shared', address: 'http://10.0.2.2:8123/k7tm2xqa/' }; },
     get inUse() { return host.all.filter(m => m.state === 'on').reduce((n, m) => n + m.memory, 0); },
 
