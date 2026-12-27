@@ -11,7 +11,7 @@ import { tinyLinux, forget } from './tiny.js';
 import { runTitle, runTools } from './screens/run.js';
 
 const root = document.documentElement, stage = $('#stage'), side = $('#side'), host = demoHost();
-const now = { kind: 'mac-intel', used: 'new', mode: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light' };
+const now = { kind: 'mac-intel', used: 'new', memory: 4, mode: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light' };
 let top = 1, tiny = null; const wins = new Map();
 
 /** A window on the pretend computer, with its buttons where that computer has them. */
@@ -71,13 +71,14 @@ host.changed.on(() => {
 function apply() {
   root.dataset.mode = now.mode; root.dataset.computer = now.kind;
   stage.style.backgroundImage = `url("${art('plain', now.mode === 'dark')}")`;
-  host.become(now.kind, now.used === 'used'); app.go('systems');
+  host.become(now.kind, now.used === 'used', now.memory); size.hidden = now.kind !== 'pc-arm'; app.go('systems');
 }
 const block = (label, el) => h('div.s-block', h('h2', label), el);
+const size = block('Its memory', seg([[4, '4 GB'], [8, '8 GB']], now.memory, v => { now.memory = v; apply(); }, 'Its memory'));
 const kinds = h('div.pickers', { role: 'radiogroup', 'aria-label': 'Computer' });
 const drawKinds = () => fill(kinds, Object.entries(catalog.computers).map(([id, c]) => h('button.picker', { type: 'button', role: 'radio', 'aria-checked': String(id === now.kind), onclick() { now.kind = id; drawKinds(); apply(); } }, glyph(id === 'pc' ? 'desk' : 'computer'), h('span', h('b', c.name), h('small', c.chip)))));
 drawKinds();
-fill(side, block('Computer', kinds),
+fill(side, block('Computer', kinds), size,
   block('Shown', seg([['new', 'First time'], ['used', 'In use']], now.used, v => { now.used = v; apply(); }, 'Shown')),
   block('Look', seg([['light', 'Day'], ['dark', 'Night']], now.mode, v => { now.mode = v; apply(); }, 'Look')),
   h('p.s-note', `Preview ${VERSION}. Nothing is installed.`));

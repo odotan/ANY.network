@@ -30,11 +30,20 @@ func (c *Computer) fill(dir string) {
 	}
 	c.Accel = "tcg"
 	if whp.Load() == nil {
-		var present, written uint32 // capability 0: is a hypervisor present?
-		if r, _, _ := whp.NewProc("WHvGetCapability").Call(0, uintptr(unsafe.Pointer(&present)), 4, uintptr(unsafe.Pointer(&written))); r == 0 && present != 0 {
+		// 0: is a hypervisor present? 1: what it can do, where bit 11 is ARM done right,
+		// which Windows 11 has since 24H2 with the updates of April 2025.
+		if capable(0, 4) != 0 && (c.Arch != "arm64" || capable(1, 8)>>11&1 == 1) {
 			c.Accel = "whpx"
 		}
 	}
+}
+
+func capable(code, size uintptr) (what uint64) {
+	var written uint32
+	if r, _, _ := whp.NewProc("WHvGetCapability").Call(code, uintptr(unsafe.Pointer(&what)), size, uintptr(unsafe.Pointer(&written))); r != 0 {
+		return 0
+	}
+	return what
 }
 
 func chipName() string {

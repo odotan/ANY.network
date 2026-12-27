@@ -40,7 +40,8 @@ jobs:
       matrix:
         include:
           - { name: Linux, id: linux, on: ubuntu-latest, guest: linux, alpine: x86_64 }
-          - { name: Windows, id: windows, on: windows-latest, guest: linux, alpine: x86_64 }
+          - { name: Windows, id: windows, on: windows-latest, msystem: UCRT64, guest: linux, alpine: x86_64 }
+          - { name: Windows on ARM, id: windows-arm, on: windows-11-arm, msystem: CLANGARM64, guest: linux-arm, alpine: aarch64 }
           - { name: Intel Mac, id: mac-intel, on: macos-15-intel, guest: linux, alpine: x86_64 }
           - { name: Apple Mac, id: mac-apple, on: macos-15, guest: linux-arm, alpine: aarch64 }
     env:
@@ -62,18 +63,17 @@ jobs:
       - name: What building needs, Mac
         if: runner.os == 'macOS'
         env: { HOMEBREW_NO_AUTO_UPDATE: 1, HOMEBREW_NO_INSTALL_CLEANUP: 1 }
-        run: brew install --quiet ninja autoconf automake libtool pkgconf gawk coreutils openssl@3 glib pixman libslirp spice-protocol jpeg-turbo libpng zstd
+        run: brew install --quiet --overwrite ninja autoconf automake libtool pkgconf gawk coreutils openssl@3 glib pixman libslirp spice-protocol jpeg-turbo libpng zstd
       - name: What building needs, Windows
         if: runner.os == 'Windows'
         id: msys
         uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2.35.0
         with:
-          msystem: UCRT64
+          msystem: ${{ matrix.msystem }}
           update: true
-          install: >-
-            git base-devel autotools bison flex mingw-w64-ucrt-x86_64-toolchain mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-python
-            mingw-w64-ucrt-x86_64-openssl mingw-w64-ucrt-x86_64-glib2 mingw-w64-ucrt-x86_64-pixman mingw-w64-ucrt-x86_64-libslirp
-            mingw-w64-ucrt-x86_64-spice-protocol mingw-w64-ucrt-x86_64-libjpeg-turbo mingw-w64-ucrt-x86_64-libpng mingw-w64-ucrt-x86_64-zstd
+          install: git base-devel autotools bison flex
+          pacboy: >-
+            toolchain:p ninja:p python:p openssl:p glib2:p pixman:p libslirp:p spice-protocol:p libjpeg-turbo:p libpng:p zstd:p libsystre:p
       - name: Build it
         if: runner.os != 'Windows'
         run: bash src/os/engine/qemu.sh qemu firmware

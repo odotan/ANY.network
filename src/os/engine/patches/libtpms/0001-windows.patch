@@ -1,0 +1,66 @@
+Lets libtpms be built for Windows, where it needs no sockets and has no endian.h.
+
+diff --git a/include/libtpms/tpm_types.h b/include/libtpms/tpm_types.h
+index 56c5782..2354e5e 100644
+--- a/include/libtpms/tpm_types.h
++++ b/include/libtpms/tpm_types.h
+@@ -42,7 +42,12 @@
+ 
+ #include <stdint.h>
+ 
+-#if defined (TPM_POSIX) || defined (TPM_SYSTEM_P)
++#if (defined (TPM_POSIX) || defined (TPM_SYSTEM_P)) && defined (_WIN32)
++#define htons(x) __builtin_bswap16(x)
++#define ntohs(x) __builtin_bswap16(x)
++#define htonl(x) __builtin_bswap32(x)
++#define ntohl(x) __builtin_bswap32(x)
++#elif defined (TPM_POSIX) || defined (TPM_SYSTEM_P)
+ #include <netinet/in.h>         /* for byte order conversions */
+ #endif
+ 
+diff --git a/src/tpm2/TpmProfile_Common.h b/src/tpm2/TpmProfile_Common.h
+index 15fb8f6..2bcedf8 100644
+--- a/src/tpm2/TpmProfile_Common.h
++++ b/src/tpm2/TpmProfile_Common.h
+@@ -86,6 +86,7 @@
+ # include <sys/endian.h>
+ #elif defined __APPLE__
+ # include <libkern/OSByteOrder.h>
++#elif defined _WIN32                             /* always little endian */
+ #else
+ # include <endian.h>
+ #endif
+@@ -104,7 +105,7 @@
+  #if _BYTE_ORDER == _BIG_ENDIAN
+   #define  BIG_ENDIAN_TPM       YES
+  #endif
+-#elif defined __APPLE__
++#elif defined __APPLE__ || defined _WIN32
+  #define  BIG_ENDIAN_TPM       NO
+ #else
+  #error Unsupported OS
+diff --git a/src/tpm2/Volatile.c b/src/tpm2/Volatile.c
+index cb45842..c62ffca 100644
+--- a/src/tpm2/Volatile.c
++++ b/src/tpm2/Volatile.c
+@@ -40,6 +40,7 @@
+ # include <sys/endian.h>
+ #elif defined __APPLE__
+ # include <libkern/OSByteOrder.h>
++#elif defined _WIN32
+ #else
+ # include <endian.h>
+ #endif
+diff --git a/src/tpm2/simulator_sysheaders.h b/src/tpm2/simulator_sysheaders.h
+index 1b2064c..c6eee36 100644
+--- a/src/tpm2/simulator_sysheaders.h
++++ b/src/tpm2/simulator_sysheaders.h
+@@ -103,6 +103,8 @@ typedef int socklen_t;
+ #  define INT_PTR             intptr_t
+ typedef int SOCKET;
+ #  define _strcmpi            strcasecmp
++#elif defined(_WIN32)
++#  include <unistd.h> // libtpms uses none of the simulator's sockets
+ #else
+ #  error "Unsupported platform."
+ #endif  // _MSC_VER

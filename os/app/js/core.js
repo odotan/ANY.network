@@ -19,10 +19,20 @@ export function fullName(o, v = o.versions[0][0]) {
   const n = versionName(o, v);
   return o.name === 'macOS' ? `macOS ${n}` : n;
 }
+/** The memory the computer keeps for itself, and what that leaves for other systems, in GB. */
+export const own = c => c.memory < 6 ? c.memory - 1 : 4;
+export const room = c => c.memory - own(c);
+/** The memory a version can't do without. The engine checks the same number. */
+export const least = (o, v) => Math.max(o.memory[0], o.needs?.[v] ?? 0);
+/** The version offered first: on a small computer a light one, and none when nothing fits. */
+export function firstVersion(o, computer) {
+  const all = o.versions.map(v => v[0]).filter(v => o.name !== 'Linux' || v !== 'any-os-mac');
+  return all.find(v => least(o, v) <= room(computer) / 2) ?? all.find(v => least(o, v) <= room(computer));
+}
 /** A fair share: enough to work well, and never more than half of the computer. */
-export function share(o, computer) {
+export function share(o, computer, v) {
   const half = Math.floor(computer.memory / 2);
-  return { memory: Math.max(o.memory[0], Math.min(o.memory[1], half)), disk: o.disk[1], cores: Math.max(2, Math.floor(computer.cores / 2)) };
+  return { memory: Math.max(least(o, v), Math.min(o.memory[1], half, room(computer))), disk: o.disk[1], cores: Math.max(2, Math.floor(computer.cores / 2)) };
 }
 /** How fast it is on this very computer: all the way only while its chip can be reached. */
 export const workLevel = (o, computer) => computer.accel === 'tcg' ? 1 : o.work;

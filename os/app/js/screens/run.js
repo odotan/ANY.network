@@ -14,7 +14,7 @@ export function runTools(app, system, { full }) {
   const { host } = app, m = host.get(system);
   if (m?.version === TINY) return tools(pause(host, system), tool('corners', 'Full screen', full), tool('more', 'More', () => { detailsSheet(app, system); app.front?.(); }));
   const more = e => openMenu([
-    { t: 'Save this moment', run: () => host.keep(system, 'Saved from the window') },
+    ...host.computer.offForMoments ? [] : [{ t: 'Save this moment', run: () => host.keep(system, 'Saved from the window') }],
     { t: 'Its settings', run() { detailsSheet(app, system); app.front?.(); } }, '-',
     { t: 'Restart', run() { host.off(system); host.start(system); } },
     { t: 'Turn off', run: () => host.off(system) },
