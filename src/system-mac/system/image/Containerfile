@@ -34,7 +34,7 @@ FROM quay.io/fedora/fedora-bootc:${FEDORA}
 ARG MACHINE=pc
 RUN dnf -y install --setopt=install_weak_deps=False \
       kwin kwin-wayland qt6-qtwayland xorg-x11-server-Xwayland layer-shell-qt qt6-qtwebengine qt6-qtwebchannel qt6-qtsvg kf6-kwindowsystem kf6-kglobalaccel kf6-kiconthemes kwayland kdecoration kglobalacceld \
-      mesa-dri-drivers mesa-vulkan-drivers pipewire pipewire-pulseaudio pipewire-alsa wireplumber alsa-sof-firmware NetworkManager-wifi wpa_supplicant bluez upower power-profiles-daemon \
+      mesa-dri-drivers mesa-vulkan-drivers mesa-libEGL mesa-libGL libglvnd-gles libglvnd-opengl libglvnd-glx libglvnd-egl pipewire pipewire-pulseaudio pipewire-alsa wireplumber alsa-sof-firmware NetworkManager-wifi wpa_supplicant bluez upower power-profiles-daemon \
       xdg-desktop-portal xdg-desktop-portal-gtk xdg-user-dirs xdg-utils polkit-kde plasma-integration plasma-breeze breeze-icon-theme breeze-cursor-theme adwaita-icon-theme gsettings-desktop-schemas dconf greetd flatpak zram-generator-defaults python3 \
       firefox konsole loupe papers showtime gnome-text-editor \
       rsms-inter-fonts google-noto-sans-vf-fonts google-noto-sans-hebrew-vf-fonts google-noto-sans-arabic-vf-fonts google-noto-color-emoji-fonts linux-firmware \

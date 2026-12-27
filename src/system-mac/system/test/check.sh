@@ -11,7 +11,7 @@ pgrep -x kwin_wayland >/dev/null && say "ok windows" || say "NO windows"
 pgrep -x any-shell >/dev/null && say "ok desktop" || say "NO desktop"
 if ! pgrep -x any-shell >/dev/null; then      # say why, as far as the system knows
   say "why versions $(rpm -q kwin kwin-libs qt6-qtbase qt6-qtwebengine layer-shell-qt mesa-dri-drivers plasma-integration | tr '\n' ' ')"
-  journalctl -b --no-pager -o short-monotonic _UID=1000 | grep -vE '#[0-9]+ |Stack trace|ELF object|Module /' | cut -c1-230 | head -60 | while read -r l; do say "why $l"; done
+  journalctl -b --no-pager -o short-monotonic _UID=1000 | grep -vE '#[0-9]+ |Stack trace|ELF object|Module |dbus|Listening|Reached|Created slice' | cut -c1-230 | head -60 | while read -r l; do say "why $l"; done
   coredumpctl --no-pager --no-legend list 2>/dev/null | head -5 | while read -r l; do say "why core $l"; done
   for x in kwin_wayland any-shell; do coredumpctl --no-pager info -1 "$x" 2>/dev/null | sed -n '/Stack trace of thread/,/^$/p' | head -34 | while read -r l; do say "why $x $l"; done; done
   ls -l /dev/dri /home/any /etc/skel/.config 2>&1 | head -20 | while read -r l; do say "why $l"; done
