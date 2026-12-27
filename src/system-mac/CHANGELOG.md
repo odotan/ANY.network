@@ -1,5 +1,16 @@
 # Change log
 
+## 0.6.1 (Dec 27, 2026)
+A file of its own for an ARM laptop: Samsung's Galaxy Book Go of 2021 with the Snapdragon 7c Gen 2.
+
+- **Its description:** a computer with an ARM chip needs one to start Linux, and Linux has none for this one yet. Ours joins the work of two people who own one, and stands in `system/image/bookgo/` with its source.
+- **Graphics and Wi-Fi:** they run on files that only the computer's own Windows has. "Files for ANY OS" on the stick, opened once in Windows, copies them to the stick.
+- Not for the 5G model (Snapdragon 8cx Gen 2): nobody has shown Linux starting on it.
+- Firefox has the same frame and three lights as every other window.
+- Fixed: the list of shortcuts could open by itself on top of Find.
+- Fixed: our own apps had a stand-in picture in the overview.
+- Fixed: the desktop stopped as soon as it started on Fedora. A graphics library was missing from the recipe.
+
 ## 0.6.0 (Dec 27, 2026)
 ANY OS on a USB stick, with a file of its own for two Macs: the MacBook Pro of 2018 and the 12-inch MacBook of 2017.
 

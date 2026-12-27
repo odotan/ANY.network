@@ -4,7 +4,9 @@
 #include "disk.h"
 #include "linux.h"
 #include "page.h"
+#include <QImage>
 #include <QJsonDocument>
+#include <QPixmap>
 
 class Host : public QObject
 {
@@ -29,6 +31,7 @@ public Q_SLOTS:
     void size(int w, int h) { page->resize(w, h); }
     void least(int w, int h) { page->setMinimumSize({w, h}); }
     void title(const QString &t) { page->setTitle(t); }
+    void icon(const QString &png) { page->setIcon(QPixmap::fromImage(QImage::fromData(QByteArray::fromBase64(png.section(',', 1).toLatin1())))); }
     void close() { page->canClose = true; page->close(); }
     void focusable(bool on);
     void reserve(const QString &side, int size);

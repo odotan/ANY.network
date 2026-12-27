@@ -8,6 +8,7 @@ import { system } from './system.js';
 /** Why Wi-Fi can't work yet on some computers, and the one step that changes it. */
 const STEPS = {
   mac: ['Wi-Fi needs one step in macOS', 'This Mac’s Wi-Fi chip runs on a file that only macOS has. Start macOS, open the stick called ANY OS and open “Wi-Fi for ANY OS”. It copies the file from your Mac to the stick, and nothing else. Then start from the stick again.'],
+  windows: ['Wi-Fi needs one step in Windows', 'This computer’s Wi-Fi and graphics run on files that only its Windows has. Start Windows, open the stick called ANY OS and open “Files for ANY OS”. It copies the files to the stick, and nothing else. Then start from the stick again.'],
 };
 const step = () => STEPS[system.machine.wifiStep];
 let tried = null;

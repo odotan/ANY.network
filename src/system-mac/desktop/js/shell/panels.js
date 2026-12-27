@@ -118,6 +118,7 @@ shell.switcher = dir => {
 
 /* ---- Shortcut sheet: hold ⌘ ---- */
 shell.hints = stay => {
+  if ($('.find, .dialog-back, #lock')) return;
   const groups = new Map([['Everywhere', []]]), seen = new Set();
   for (const c of [...GLOBAL, ...commands()]) if (c.k && !seen.has(c.k)) { seen.add(c.k); const g = c.path ? c.path[0] : 'Everywhere'; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(c); }
   const el = show('hints', glass(h('div.hints', { role: 'dialog', 'aria-label': 'Shortcuts' }, h('h2', `Shortcuts in ${getApp(wm.frontApp).name}`), h('div.cols', [...groups].filter(g => g[1].length).map(([g, list]) => h('section', h('h3', g), list.map(c => h('p', c.t, h('kbd', label(c.k))))))), h('p', { style: { color: 'var(--ink-2)' } }, 'When your browser takes a shortcut for itself, press ⌥ (Alt) in place of ⌘.'))));
@@ -126,7 +127,7 @@ shell.hints = stay => {
 let holding;
 addEventListener('keydown', e => { clearTimeout(holding); if (e.key === 'Meta' && !e.repeat && settings.get('keyHints')) holding = setTimeout(() => { if (!open && !$('.find, .dialog-back, #lock')) { shell.hints(); open && (open.held = true); } }, 1100); }, true);
 addEventListener('keyup', e => { clearTimeout(holding); if (e.key === 'Meta' && open?.held) shell.close(); }, true);
-addEventListener('pointerdown', () => clearTimeout(holding), true);
+for (const e of ['pointerdown', 'blur']) addEventListener(e, () => clearTimeout(holding), true);
 
 /* ---- Lock screen and sleep ---- */
 shell.lock = () => {

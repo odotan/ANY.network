@@ -1,0 +1,10 @@
+ANY OS on a stick, for the Samsung Galaxy Book Go (Snapdragon 7c Gen 2)
+
+It runs from this stick. It can read the computer's own disk, and never writes to it.
+
+1. In Windows, open "Files for ANY OS" once. It copies the files that the graphics and Wi-Fi need to this stick.
+2. Restart and press F2 a few times. Switch Secure Boot off, and save.
+3. Restart with the stick in, and press F10 a few times. Choose the stick.
+
+If the stick doesn't show, plug it in through a USB-C hub. This computer is picky about sticks.
+Taking the stick out while ANY OS runs stops it. Shut it down first, from the menu at the top left.
