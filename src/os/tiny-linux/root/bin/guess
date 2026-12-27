@@ -1,0 +1,9 @@
+#!/bin/sh
+# A small game. "cat /bin/guess" shows how it is made.
+n=$(( $(od -An -N2 -tu2 /dev/urandom) % 100 + 1 )) t=0
+echo "I have a number from 1 to 100. Which one?"
+while printf '> ' && read -r g; do
+  case $g in ''|*[!0-9]*) echo "A number, please."; continue ;; esac
+  t=$((t + 1))
+  if [ "$g" -lt "$n" ]; then echo "Higher."; elif [ "$g" -gt "$n" ]; then echo "Lower."; else echo "Yes! It took you $t."; exit; fi
+done

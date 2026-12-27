@@ -1,6 +1,6 @@
 // A pretend computer for the preview. It answers the same calls as live-host.js
 // and downloads, installs and changes nothing.
-import { catalog, emitter, offer, share } from './core.js';
+import { catalog, emitter, offer, share, TINY } from './core.js';
 
 const SAMPLES = {
   pc: { model: 'Desktop PC', chip: 'Intel Core i7', memory: 32, cores: 16, disk: 610 },
@@ -48,16 +48,19 @@ export function demoHost() {
     change(system, more) { set(system, more); },
     keep(system, name) { set(system, { moments: [{ name, at: Date.now() }, ...list[system].moments] }); },
     goBack(system, i) { set(system, { state: 'ready', moments: list[system].moments.slice(i) }); host.onclose?.(system); },
+    /** Preview only: the Linux that runs in the page. */
+    setTiny() { list.linux = machine('linux', { version: TINY, memory: 0 }); },
+    fresh() { host.onfresh?.(); },
     remove(system) { delete list[system]; host.onclose?.(system); changed.emit(); },
 
     /** Preview only: another computer, empty or already in use. */
     become(k, used) {
       stop(); catalog.systems.forEach(s => list[s.id] && host.onclose?.(s.id));
       kind = k; list = {};
+      host.setTiny();
       if (used) {
         list.mac = machine('mac', { state: 'paused' });
         list.windows = machine('windows', { state: 'on', moments: [{ name: 'Fresh install', at: Date.now() - 864e5 * 6 }] });
-        list.linux = machine('linux');
       }
       changed.emit();
     },

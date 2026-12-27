@@ -1,5 +1,14 @@
 # Change log
 
+## 0.5.0 (Dec 27, 2026)
+A real Linux runs inside the page now, in "Run any system".
+
+- **Open Linux and type.** It is as small as Linux gets: words only, no internet, and about 400 commands. `try` shows a few to start with. It is fetched only when you open it, about 4 MB, and starts where it was already awake.
+- **Your files stay.** What you save in its home folder is kept in your own browser, on your device, and is there on your next visit. Nothing is sent anywhere. **Start fresh** in the window's menu deletes it.
+- **On a phone** there is a row with the keys that its keyboard lacks: Esc, Tab, Ctrl and arrows.
+- Windows and macOS can't run in a browser, so their windows still say that they are only pictures.
+- **All ours to build:** Linux 6.12.123, BusyBox 1.36.1 and musl 1.2.6 from their makers' source, with `tiny-linux/build.sh`. It runs on v86, and xterm.js draws the text.
+
 ## 0.4.3 (Dec 27, 2026)
 - The logo's picture files hold only the picture now. They look exactly the same.
 

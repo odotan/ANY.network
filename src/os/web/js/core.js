@@ -10,7 +10,9 @@ export function offer(kind, system) {
   const guest = catalog.offers[kind][system];
   return { system, guest, ...catalog.guests[guest] };
 }
-export const versionName = (o, v) => o.versions.find(x => x[0] === v)?.[1].split(',')[0] ?? o.name;
+/** The small Linux that runs in the page itself. Only the preview has it. */
+export const TINY = 'tiny';
+export const versionName = (o, v) => v === TINY ? 'Tiny Linux' : o.versions.find(x => x[0] === v)?.[1].split(',')[0] ?? o.name;
 /** Its full name, such as macOS Tahoe 26. */
 export function fullName(o, v = o.versions[0][0]) {
   if (v === 'file') return o.name;

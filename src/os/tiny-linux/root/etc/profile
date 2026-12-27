@@ -1,0 +1,4 @@
+export HOME=/home/you USER=you TERM=xterm-256color PATH=/bin PAGER=less LESS=-R EDITOR=vi
+export PS1='\[\e[1;38;5;111m\]you@any\[\e[0m\]:\w\$ '
+alias ls='ls --color=auto' ll='ls -l'
+cd

@@ -21,6 +21,7 @@ It opens a page in your browser. Everything it makes stays in one folder on your
 - `web/run.html`: the window of a system that is on.
 - `cmd/anyos` starts the engine. `internal/computer` looks at the computer, `internal/qemu` turns a system into QEMU's arguments and talks to it, `internal/get` downloads and checks, `internal/store` keeps settings, `internal/server` answers the screens, `internal/ws` carries a screen into the page. Go's own library only.
 - `web/any-os/` and `desktops/windows/`: our two desktops, Mac style and Windows style, as they run in the browser.
+- `web/js/tiny.js` and `tiny-linux/`: the small Linux that runs inside the page, and how it is built.
 - `site/`: the page at any.network/os. `sh tools/make-site.sh NEW-FOLDER` puts it together; what it makes is the folder `os/` of this project.
 
 `go test ./...` starts every system in the list with the QEMU that is installed. On GitHub this runs on Linux, Windows, an Intel Mac and an Apple Mac.

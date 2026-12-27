@@ -1,0 +1,10 @@
+#!/bin/sh
+# Gives the page a copy of /home/you whenever something in it changed.
+touch /tmp/.kept
+while sleep 2; do
+  [ -n "$(find /home/you -newer /tmp/.kept 2>/dev/null | head -n 1)" ] || continue
+  touch /tmp/.kept
+  tar czf /tmp/.home -C /home/you . 2>/dev/null
+  if [ "$(stat -c %s /tmp/.home)" -gt 4000000 ]; then echo BIG; else base64 /tmp/.home; echo END; fi >&3
+  rm /tmp/.home
+done
