@@ -1,5 +1,9 @@
 # Change log
 
+## 0.1.1 (2026-12-27)
+
+- ANY OS has a single hexagon as its sign on the front page. The flower of seven hexagons belongs to ANY network.
+
 ## 0.1.0 (2026-12-26)
 
 - The first any.network site: a front page in the original design's look, with ANY OS, hiu.sh and Jonemo as three hexagons to open.
