@@ -1,5 +1,8 @@
 # Change log
 
+## 0.4.3 (Dec 27, 2026)
+- The logo's picture files hold only the picture now. They look exactly the same.
+
 ## 0.4.2 (Dec 27, 2026)
 - **A new sign: one hexagon.** The flower of seven belongs to ANY network, and ANY OS is one cell of it. It is on the page, in the app, in both desktops, and in a new icon for the browser's tab and the phone's home screen.
 - The link has a picture now when someone sends it.
