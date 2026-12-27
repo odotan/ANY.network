@@ -1,0 +1,36 @@
+# Windows programs alone, on a plain Fedora: a few minutes, before the whole system is made with them.
+name: Windows programs
+on:
+  push:
+    paths: [src/system-windows/system/windows-programs/**, src/system-windows/try/**, .github/workflows/any-os-programs.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: any-os-programs-${{ github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    working-directory: src/system-windows
+jobs:
+  open:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Intel and AMD, on: ubuntu-24.04 }
+          - { name: ARM, on: ubuntu-24.04-arm }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: node build.mjs
+      - name: Two small Windows programs, our own
+        working-directory: src/system-windows/try
+        run: |
+          sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends g++-mingw-w64-x86-64-win32 g++-mingw-w64-i686-win32 nsis
+          i686-w64-mingw32-g++ -municode -mwindows -static -O2 hello.cpp -o hello32.exe && x86_64-w64-mingw32-g++ -municode -mwindows -static -O2 hello.cpp -o hello.exe && makensis -V2 setup.nsi
+      - name: Put the part in and open them
+        run: sudo podman run --rm --privileged -v ./system/windows-programs:/part:ro -v ./try:/try:ro quay.io/fedora/fedora:44 bash -c 'bash /part/setup.sh && bash /try/programs.sh /try && { [ $(uname -m) = aarch64 ] || bash /try/mono.sh; }'

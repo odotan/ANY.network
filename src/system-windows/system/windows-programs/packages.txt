@@ -4,6 +4,7 @@
 wine    # not on ARM: see arm.sh
 # notices when something goes wrong
 libnotify
+zenity
 # free fonts with the same widths as Arial, Times, Courier, Calibri and Cambria
 liberation-fonts-all
 google-carlito-fonts
