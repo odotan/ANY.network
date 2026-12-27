@@ -103,9 +103,14 @@ func (c *Control) Do(cmd string, args, into any) error {
 }
 
 // Save keeps a moment of a running system: its disk, its firmware and its memory.
-func (c *Control) Save(tag string) error {
-	job := "save-" + tag
-	if err := c.Do("snapshot-save", map[string]any{"job-id": job, "tag": tag, "vmstate": "disk", "devices": []string{"disk", "vars"}}, nil); err != nil {
+func (c *Control) Save(tag string) error { return c.moment("snapshot-save", tag) }
+
+// Load goes back to one. The system waits after it, until it is told to go on.
+func (c *Control) Load(tag string) error { return c.moment("snapshot-load", tag) }
+
+func (c *Control) moment(what, tag string) error {
+	job := what + "-" + tag
+	if err := c.Do(what, map[string]any{"job-id": job, "tag": tag, "vmstate": "disk", "devices": []string{"disk", "vars"}}, nil); err != nil {
 		return err
 	}
 	for {

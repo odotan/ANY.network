@@ -23,7 +23,7 @@ export function setUpSheet(app, system) {
   const needs = () => o.get === 'file' || plan.version === 'file';
   const source = () => {
     go.disabled = needs() && !plan.file;
-    if (!needs()) return fill(src, line(`From ${o.from}`, 'It is downloaded for you, and checked.', glyph('check')));
+    if (!needs()) return fill(src, line(`From ${o.from}`, `It is downloaded for you, and checked.${o.first ? ` ${o.first}` : ''}`, glyph('check')));
     fill(src,
       o.page && line(`1. Get it from ${o.from}`, 'Free to download. It is one large file.', h('a.btn', { href: o.page, target: '_blank', rel: 'noopener' }, `Open ${o.from}`)),
       line(o.page ? '2. Give me the file' : 'Your file', plan.file ? `${plan.file.name}, ${plan.file.size}` : 'Its name ends in .iso.', button(plan.file ? 'Change' : 'Choose', async () => { plan.file = await host.chooseFile(system) || plan.file; source(); }, plan.file ? '' : 'main')));

@@ -27,6 +27,7 @@ export function demoHost() {
     get computer() { const c = { kind, ...SAMPLES[kind], ...own }; return { ...c, offForMoments: c.accel === 'whpx' }; },
     get(system) { return list[system] || null; },
     get all() { return catalog.systems.map(s => list[s.id]).filter(Boolean); },
+    get folder() { return { name: 'ANY OS shared', address: 'http://10.0.2.2:8123/k7tm2xqa/' }; },
     get inUse() { return host.all.filter(m => m.state === 'on').reduce((n, m) => n + m.memory, 0); },
 
     async chooseFile(system) { const o = offer(kind, system); return { name: o.file || 'linux.iso', size: 'sample file' }; },

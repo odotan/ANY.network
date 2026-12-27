@@ -90,6 +90,16 @@ func Start(t Tools, p Plan, logs string, event func(string), ended func(error)) 
 			return nil, h.err
 		}
 		r.Control = h.c
+		if p.Moment != "" {
+			err := r.Control.Load(p.Moment)
+			if err == nil {
+				err = r.Control.Do("cont", nil, nil)
+			}
+			if err != nil {
+				r.Kill()
+				return nil, fmt.Errorf("that moment can't be opened: %w", err)
+			}
+		}
 		return r, nil
 	case <-r.done:
 		return nil, errors.New(lastLine(log.Name()))

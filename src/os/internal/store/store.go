@@ -28,6 +28,7 @@ type Machine struct {
 	Cores   int      `json:"cores"`
 	Clip    bool     `json:"clip"`
 	Sound   bool     `json:"sound"`
+	Folder  bool     `json:"folder"`          // shares the one folder with the computer
 	Image   string   `json:"image,omitempty"` // the installer, while it is attached
 	MAC     string   `json:"mac"`
 	Moments []Moment `json:"moments"`

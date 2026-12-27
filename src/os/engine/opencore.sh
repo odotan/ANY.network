@@ -14,9 +14,11 @@ export WORKSPACE=$PWD PACKAGES_PATH=$PWD PYTHON_COMMAND=python3
 say() { "$@" > ../log.txt 2>&1 || { tail -40 ../log.txt; return 1; }; }
 say make -C BaseTools -j"$(nproc)"
 set +u; . ./edksetup.sh BaseTools > /dev/null; set -u
+sed -i '/-std=gnu17/! s/^\(DEFINE GCC_ALL_CC_FLAGS *= *\)\(.*\)-Werror/\1-std=gnu17 \2-Wno-error/' Conf/tools_def.txt # it isn't ready for the C of 2023, which new compilers start with
+grep -q '^DEFINE GCC_ALL_CC_FLAGS *= *-std=gnu17' Conf/tools_def.txt
 export PATH=$PATH:$PWD/BaseTools/ImageTool:$PWD/BaseTools/MicroTool
 say build -a X64 -b RELEASE -t GCC -p OpenCorePkg/OpenCorePkg.dsc -n "$(nproc)"
-say env UDK_PATH="$PWD" make -C OpenCorePkg/Utilities/ocvalidate
+say env UDK_PATH="$PWD" CC='gcc -std=gnu17' make -C OpenCorePkg/Utilities/ocvalidate
 made=$PWD/Build/OpenCorePkg/RELEASE_GCC/X64; check=$PWD/OpenCorePkg/Utilities/ocvalidate/ocvalidate
 say iasl -p "$work/any-ec" "$here/any-ec.dsl"
 

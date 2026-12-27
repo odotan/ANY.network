@@ -6,6 +6,10 @@
 - **Our engine is QEMU 11.2.0**, built from its makers' source with two things added: a security chip (TPM 2.0) inside it, which Windows 11 asks for, and a start-up program with Secure Boot that works on every computer. It is built on GitHub for Windows, Windows on ARM, Intel Macs, Apple Macs and Linux, and every system in the list is started with it there.
 - **A window of its own.** The app opens without tabs or an address, in Edge on Windows and in Chrome, Edge or Brave elsewhere, and in your browser when there is none of them.
 - **Opened twice, it shows the one that runs.** Quit is in Settings, and turns your systems off first.
+- **macOS on Intel Macs.** Tahoe 26, Sequoia 15, Sonoma 14 and Mojave 10.14 come from Apple's own server, and the app uses them only when Apple's signature fits. macOS itself is not changed.
+- **Share a folder.** Turn it on for a system, and open the address it shows in the browser inside: one folder, "ANY OS shared" in your home folder, that both can put files in and take them from. Windows, macOS and Linux can add it as a network folder too. Nobody outside your computer can reach it.
+- **Going back to a moment that was saved while a system was on** works again: it failed with "the system is off".
+- **Tested as a whole:** on each kind of computer GitHub now uses the finished app like a person would, from getting a small Linux to deleting it.
 - **It offers only what it can do by now.** A system that isn't ready says that it comes in a later version.
 
 ## 0.6.1 (Dec 27, 2026)

@@ -26,6 +26,7 @@ import (
 	"any.network/anyos/internal/computer"
 	"any.network/anyos/internal/get"
 	"any.network/anyos/internal/qemu"
+	"any.network/anyos/internal/share"
 	"any.network/anyos/internal/store"
 	"any.network/anyos/internal/ws"
 )
@@ -56,6 +57,7 @@ type Server struct {
 	Tools    qemu.Tools
 	Files    fs.FS
 	Quit     func() // ends the app
+	Folder   string // the folder that systems may share, or "" for the usual one
 
 	mu      sync.Mutex
 	systems map[string]*live
@@ -63,6 +65,7 @@ type Server struct {
 	key     string
 	sockets string
 	host    string
+	shared  *share.Folder
 }
 
 func token() string { b := make([]byte, 24); _, _ = rand.Read(b); return hex.EncodeToString(b) }
@@ -90,6 +93,9 @@ func (s *Server) Listen() (net.Listener, string, error) {
 	}
 	s.host = l.Addr().String()
 	s.lookAtSpeed()
+	if err := s.lookAtFolder(); err != nil {
+		return nil, "", err
+	}
 	return l, "http://" + s.host + "/?key=" + s.key, nil
 }
 
@@ -147,7 +153,11 @@ func (s *Server) with(f func()) { s.mu.Lock(); f(); s.tell(); s.mu.Unlock() }
 func (s *Server) snapshot() []byte {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	b, _ := json.Marshal(map[string]any{"computer": s.Computer, "systems": s.systems, "able": s.able()})
+	all := map[string]any{"computer": s.Computer, "systems": s.systems, "able": s.able()}
+	if s.shared != nil {
+		all["folder"] = map[string]string{"name": filepath.Base(s.shared.Dir), "address": s.shared.Address()}
+	}
+	b, _ := json.Marshal(all)
 	return b
 }
 
@@ -205,6 +215,7 @@ type request struct {
 	Cores   int    `json:"cores"`
 	Image   string `json:"image"`
 	Clip    *bool  `json:"clip"`
+	Folder  *bool  `json:"folder"`
 	Sound   *bool  `json:"sound"`
 	Name    string `json:"name"`
 	At      int    `json:"at"`
@@ -534,7 +545,13 @@ func (s *Server) change(system string, g catalog.Guest, q request) error {
 	if q.Sound != nil {
 		n.Sound = *q.Sound
 	}
-	return s.write(m, n)
+	if q.Folder != nil {
+		n.Folder = *q.Folder
+	}
+	if err := s.write(m, n); err != nil {
+		return err
+	}
+	return s.lookAtFolder()
 }
 
 // write keeps the new settings on disk first, and only then uses them.
@@ -632,7 +649,7 @@ func (s *Server) remove(system string, _ catalog.Guest, _ request) error {
 		return err
 	}
 	s.with(func() { delete(s.systems, system) })
-	return nil
+	return s.lookAtFolder()
 }
 
 func (s *Server) quit(w http.ResponseWriter, _ *http.Request) {

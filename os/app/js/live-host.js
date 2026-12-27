@@ -21,6 +21,7 @@ export async function liveHost() {
     get computer() { return now.computer; },
     get: system => list()[system] || null,
     get all() { return catalog.systems.map(s => list()[s.id]).filter(Boolean); },
+    get folder() { return now.folder; },
     get inUse() { return this.all.filter(m => m.state === 'on').reduce((n, m) => n + m.memory, 0); },
     async chooseFile() {
       const f = await (await fetch('/api/choose', { method: 'POST' })).json();

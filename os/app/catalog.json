@@ -37,6 +37,7 @@
       "name": "macOS", "short": "macOS Tahoe 26 and older", "engine": "qemu", "arch": "x86_64", "firmware": "opencore",
       "why": "Tahoe 26 is the last macOS for Intel. Golden Gate needs an Apple chip.",
       "versions": [["26", "Tahoe 26"], ["15", "Sequoia 15"], ["14", "Sonoma 14"], ["10.14", "Mojave 10.14, for old 32-bit apps"]],
+      "first": "In its window, open Disk Utility and erase the disk, then choose Reinstall macOS.",
       "get": "auto", "from": "Apple",
       "offForMoments": true, "memory": [4, 8], "disk": [40, 80], "work": 3, "games": 2
     },

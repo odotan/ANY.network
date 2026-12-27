@@ -17,17 +17,31 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
-      - id: had
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - id: start
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: firmware
-          key: firmware-${{ hashFiles('src/os/engine/firmware.sh', 'src/os/engine/opencore*', 'src/os/engine/any-ec.dsl', 'src/os/engine/versions.sh') }}
-      - if: steps.had.outputs.cache-hit != 'true'
+          key: firmware-${{ hashFiles('src/os/engine/firmware.sh', 'src/os/engine/versions.sh') }}
+      - id: opencore
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: opencore
+          key: opencore-${{ hashFiles('src/os/engine/opencore*', 'src/os/engine/any-ec.dsl', 'src/os/engine/versions.sh') }}
+      - if: steps.start.outputs.cache-hit != 'true' || steps.opencore.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update -q
           sudo apt-get install -qy --no-install-recommends nasm acpica-tools uuid-dev gcc-aarch64-linux-gnu mtools
-          bash src/os/engine/firmware.sh firmware
-          bash src/os/engine/opencore.sh firmware
+      - if: steps.start.outputs.cache-hit != 'true'
+        run: bash src/os/engine/firmware.sh firmware
+      - if: steps.start.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: { path: firmware, key: "${{ steps.start.outputs.cache-primary-key }}" }
+      - if: steps.opencore.outputs.cache-hit != 'true'
+        run: bash src/os/engine/opencore.sh opencore
+      - if: steps.opencore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: { path: opencore, key: "${{ steps.opencore.outputs.cache-primary-key }}" }
+      - run: cp opencore/any-* firmware/
       - run: sha256sum firmware/*
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: firmware, path: firmware, retention-days: 7 }
@@ -132,6 +146,16 @@ jobs:
         if: runner.os == 'Windows'
         shell: msys2 {0}
         run: export PATH="$PATH:$(cygpath "$GO_AT")/bin"; bash src/os/pack/pack.sh qemu app
+      - name: Use the finished app as a person would
+        shell: bash
+        run: |
+          mkdir try && cd try
+          case ${{ runner.os }} in
+            Linux) tar xzf ../app/ANY-OS-*.tar.gz; app="$PWD/any-os/any-os" ;;
+            macOS) ditto -x -k ../app/ANY-OS-*.zip .; app="$PWD/ANY OS.app/Contents/MacOS/anyos" ;;
+            Windows) 7z x -y ../app/ANY-OS-*.zip > /dev/null; app="$(cygpath -w "$PWD/ANY OS/ANY OS.exe")" ;;
+          esac
+          cd ../src/os && ANY_APP="$app" go test -v -run TestTheApp ./cmd/anyos
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: "app-${{ matrix.id }}", path: app, retention-days: 14 }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -183,7 +183,7 @@ func Args(p Plan) ([]string, error) {
 	add("-display", "none", "-vnc", "unix:"+esc(p.Screen)+",power-control=off",
 		"-qmp", "unix:"+esc(p.Control)+",server=on,wait=off")
 	if p.Moment != "" {
-		add("-loadvm", p.Moment)
+		add("-S") // Start loads it, and then lets it go on
 	}
 	return a, nil
 }
