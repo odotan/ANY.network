@@ -2,7 +2,7 @@
 # Builds the engine for the computer it runs on (Windows in MSYS2, UCRT64 or on ARM CLANGARM64, a Mac, or
 # Linux): QEMU with our changes in patches/, and libtpms inside it.
 #   bash qemu.sh OUT : OUT becomes the folder qemu/ that goes beside the program.
-set -euo pipefail
+set -euo pipefail; trap 'echo "$0 stopped at line $LINENO"' ERR
 here=$(cd "$(dirname "$0")" && pwd); . "$here/versions.sh"
 out=$(mkdir -p "${1:?Say where to put it}" && cd "$1" && pwd)
 work=${WORK:-$PWD/engine-build}; mkdir -p "$work"; cd "$work"; work=$PWD

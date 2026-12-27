@@ -3,7 +3,7 @@
 # Secure Boot and the security chip are in, and it needs nothing that only some
 # computers give, so the same files work on Windows, Mac and Linux.
 # On Ubuntu: build-essential nasm acpica-tools uuid-dev gcc-aarch64-linux-gnu python3
-set -euo pipefail
+set -euo pipefail; trap 'echo "$0 stopped at line $LINENO"' ERR
 here=$(cd "$(dirname "$0")" && pwd); . "$here/versions.sh"
 out=$(mkdir -p "${1:?Say where to put it}" && cd "$1" && pwd); src=${2:-$PWD/edk2}
 if [ ! -e "$src" ]; then

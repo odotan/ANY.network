@@ -2,7 +2,7 @@
 # Builds OpenCore, which starts macOS for Intel in our engine, from its makers' source.
 # Only the app for Intel Macs carries it. On Ubuntu: what firmware.sh needs, and mtools.
 #   bash opencore.sh OUT
-set -euo pipefail
+set -euo pipefail; trap 'echo "$0 stopped at line $LINENO"' ERR
 here=$(cd "$(dirname "$0")" && pwd); . "$here/versions.sh"
 out=$(mkdir -p "${1:?Say where to put it}" && cd "$1" && pwd)
 work=${WORK:-$PWD/opencore-build}; mkdir -p "$work"; cd "$work"
