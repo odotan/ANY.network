@@ -27,7 +27,7 @@ export async function liveHost() {
     setUp: (system, plan) => post(system, 'set-up', { version: plan.version, memory: plan.memory, disk: plan.disk, cores: plan.cores, image: plan.file?.path || '' }),
     cancel: system => post(system, 'cancel'),
     start: system => post(system, 'start'),
-    speedUp: () => post('computer', 'speed-up'),
+    speedUp: step => post('computer', 'speed-up', { step }),
     show: system => open(`run.html?${system}`, `any-${system}`),
     pause: system => post(system, 'pause'),
     off: system => post(system, 'off'),

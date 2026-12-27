@@ -18,7 +18,7 @@ type Guest struct {
 	Memory   [2]int      `json:"memory"`
 	// Needs is the memory that a version asks for when it is more than Memory[0].
 	Needs map[string]int `json:"needs"`
-	Disk     [2]int      `json:"disk"`
+	Disk  [2]int         `json:"disk"`
 }
 
 type Catalog struct {

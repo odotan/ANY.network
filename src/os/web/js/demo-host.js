@@ -5,7 +5,7 @@ import { catalog, emitter, offer, share, firstVersion, TINY } from './core.js';
 const SAMPLES = {
   pc: { model: 'Desktop PC', chip: 'Intel Core i7', memory: 32, cores: 16, disk: 610 },
   // The one with 8 GB is sold too, so the preview shows both.
-  'pc-arm': { model: 'Galaxy Book Go', chip: 'Snapdragon 7c Gen 2', memory: 4, cores: 8, disk: 60, os: 'windows', accel: 'tcg' },
+  'pc-arm': { model: 'Galaxy Book Go', chip: 'Snapdragon 7c Gen 2', memory: 4, cores: 8, disk: 60, os: 'windows', accel: 'tcg', careful: true },
   'mac-intel': { model: 'MacBook Pro 2018', chip: 'Intel Core i7', memory: 16, cores: 12, disk: 214 },
   'mac-apple': { model: 'MacBook Air', chip: 'M4', memory: 24, cores: 10, disk: 380 },
 };
@@ -53,7 +53,8 @@ export function demoHost() {
     /** Preview only: the Linux that runs in the page. */
     setTiny() { list.linux = machine('linux', { version: TINY, memory: 0 }); },
     fresh() { host.onfresh?.(); },
-    speedUp() { own.accel = 'whpx'; changed.emit(); },
+    /** Each press does what the start of Windows would have done. */
+    speedUp(step) { Object.assign(own, { prepare: { speed: 'restart' }, restart: { speed: 'ready' }, try: { speed: 'works', accel: 'whpx' }, keep: { speed: '' } }[step]); changed.emit(); },
     remove(system) { delete list[system]; host.onclose?.(system); changed.emit(); },
 
     /** Preview only: another computer, empty or already in use. */

@@ -60,7 +60,11 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: Add-Content $env:GITHUB_PATH "${{ steps.msys.outputs.msys2-location }}\${{ matrix.msystem }}\bin"
-      - run: qemu-system-x86_64 --version
       - run: go vet ./...
+      - name: Full speed for one start only, on a real start list
+        if: runner.os == 'Windows'
+        env: { ANY_THROWAWAY: 1 }
+        run: go test -v -run TestRealWindows ./internal/speed
+      - run: qemu-system-x86_64 --version
       - run: go test -v ./...
       - run: go build -o "${{ runner.temp }}/anyos" ./cmd/anyos

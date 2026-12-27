@@ -16,11 +16,15 @@ import (
 	"any.network/anyos/internal/computer"
 	"any.network/anyos/internal/qemu"
 	"any.network/anyos/internal/server"
+	"any.network/anyos/internal/speed"
 	"any.network/anyos/internal/store"
 	"any.network/anyos/web"
 )
 
 func main() {
+	if len(os.Args) == 4 && os.Args[1] == "speed" { // the app itself, asked with the administrator's rights
+		os.Exit(speed.Main(os.Args[2], os.Args[3]))
+	}
 	home, err := os.UserConfigDir()
 	if err != nil {
 		log.Fatal(err)

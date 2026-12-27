@@ -1,10 +1,9 @@
 {
   "name": "ANY OS",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "computers": {
     "pc": { "name": "Windows PC", "chip": "Intel or AMD chip", "arch": "x86_64" },
-    "pc-arm": { "name": "ARM PC", "chip": "Snapdragon chip", "arch": "arm64",
-      "care": ["Before you turn on full speed", "On one laptop with a small Snapdragon chip, a Galaxy Book Go, Windows did not start again after this (its owner wrote that in 2022). Others use it on that chip without trouble. Have a Windows recovery drive ready first, which can turn it off again."] },
+    "pc-arm": { "name": "ARM PC", "chip": "Snapdragon chip", "arch": "arm64" },
     "mac-intel": { "name": "Intel Mac", "chip": "Intel chip", "arch": "x86_64" },
     "mac-apple": { "name": "Apple Mac", "chip": "M chip", "arch": "arm64" }
   },

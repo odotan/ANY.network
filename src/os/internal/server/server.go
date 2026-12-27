@@ -87,6 +87,7 @@ func (s *Server) Listen() (net.Listener, string, error) {
 		return nil, "", err
 	}
 	s.host = l.Addr().String()
+	s.lookAtSpeed()
 	return l, "http://" + s.host + "/?key=" + s.key, nil
 }
 

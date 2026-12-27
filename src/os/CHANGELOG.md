@@ -1,5 +1,12 @@
 # Change log
 
+## 0.6.1 (Dec 27, 2026)
+**Full speed on an ARM PC is tried once first.** The app adds a second entry to Windows's start list, turns full speed on in that one only, and has Windows use it for a single start. If the computer hangs, turn it off and on again, and everything is as it was. If it works, the app asks whether to keep it, and takes the extra entry away.
+
+- The preview goes through all the steps: pick ARM PC and press **Turn on full speed**.
+- Where Windows runs on its hypervisor already, nothing new can go wrong, so there it is turned on right away.
+- Windows's start list is changed and put back for real in each test on GitHub's Windows computers, with Intel and ARM chips.
+
 ## 0.6.0 (Dec 27, 2026)
 PCs with an ARM chip, such as a Samsung Galaxy Book Go with its Snapdragon.
 
