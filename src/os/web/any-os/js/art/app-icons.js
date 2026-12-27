@@ -7,7 +7,7 @@
 //   Drawing   one idea, two or three big shapes, nothing thinner than 5 units.
 //   Night     the same drawing on a deeper tile, so it glows and doesn't glare.
 import { h } from '../core/dom.js';
-import { hexagon, around } from './glyphs.js';
+import { sign } from './glyphs.js';
 import { LETTERS } from './letters.js';
 
 const TILE = 'M64 6c35 0 46.4 2.6 52 10.4C120.6 23 122 37 122 64s-1.4 41-6 47.6C110.4 119.4 99 122 64 122s-46.4-2.6-52-10.4C7.4 105 6 91 6 64s1.4-41 6-47.6C17.6 8.6 29 6 64 6z';
@@ -121,10 +121,9 @@ const ICONS = {
     const rows = [[38, 76, '#5b9bff', '#2466ea'], [64, 45, '#ffc15c', '#f0871e'], [90, 66, '#6fdf9a', '#1fa35c']], track = rows.map(([y, x, a, b]) => fill(rr(22, y - 5.5, 84, 11, 5.5), night ? '#0a0f18' : '#3a475c', `fill-opacity="${night ? .5 : .3}"`) + solid(rr(22, y - 5.5, x - 22 + 6, 11, 5.5), a, b, { drop: 0, rim: .5 })).join('');
     return tile(night ? ['#55637a', '#1b2230'] : ['#f1f5fb', '#98a7bd'], track + rows.map(([y, x]) => plate(disc(x, y, 12.5), track, { top: .98, low: .7, blur: 3, drop: .36 })).join(''), { lift: night ? .22 : .5 });
   },
-  /* ANY OS: the six bright cells of the ANY family, and one of glass that holds them together */
+  /* ANY OS: its sign, one hexagon, in our two blues */
   welcome(night) {
-    const cells = around(64, 64, 33).map(([x, y], k) => solid(hexagon(x, y, 18.4), ...ANY[k], { rim: .7, drop: night ? .5 : .24 })).join('') + fill(hexagon(64, 64, 22), '#7a4dff');
-    return tile(night ? ['#2c2348', '#0b0814', '#8f7bff'] : ['#ffffff', '#dfe3f2'], cells + plate(hexagon(64, 64, 25.5), cells, { tint: '#ffffff', top: night ? .74 : .8, low: night ? .16 : .24, blur: 5, drop: night ? .5 : .34 }), { lift: night ? .22 : .6 });
+    return tile(night ? ['#eef3ff', '#c8d3ea'] : ['#35497a', '#1c2840'], solid(sign(64, 64, 41), ...(night ? ['#46608f', '#1c2840'] : ['#eef3ff', '#c8d3ea']), { drop: .34 }), { lift: night ? .5 : .22 });
   },
   /* A lens over a line of words */
   find(night) {
