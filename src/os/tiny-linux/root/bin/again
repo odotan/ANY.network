@@ -1,0 +1,5 @@
+#!/bin/sh
+# Opens a new shell when someone leaves the one before.
+trap : INT
+cat /etc/welcome
+while :; do (trap - INT; cd /home/you; HOME=/home/you USER=you exec sh -l); echo; done

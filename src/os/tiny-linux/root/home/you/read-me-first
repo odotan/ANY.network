@@ -1,0 +1,10 @@
+This is a real Linux. It runs inside this page, on your own device.
+Nothing you do here can harm anything.
+
+Your files in this folder stay in this browser, on this device only,
+so they're here again next time. The page's menu can start it fresh.
+
+It is as small as Linux gets: words only, no internet, and one
+program, BusyBox, that plays about 400 commands.
+
+Its source: github.com/ODOTAN/ANY.network, folder src/os/tiny-linux

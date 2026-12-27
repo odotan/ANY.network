@@ -3,15 +3,16 @@ import { h, fill, drag, clamp, px, $ } from '../any-os/js/core/dom.js';
 import { seg, button } from '../any-os/js/ui/parts.js';
 import { glyph } from '../any-os/js/art/glyphs.js';
 import { art } from '../any-os/js/art/wallpapers.js';
-import { catalog, VERSION } from './core.js';
+import { catalog, VERSION, TINY } from './core.js';
 import { demoHost } from './demo-host.js';
 import { makeApp } from './app.js';
 import { mini } from './mini.js';
+import { tinyLinux, forget } from './tiny.js';
 import { runTitle, runTools } from './screens/run.js';
 
 const root = document.documentElement, stage = $('#stage'), side = $('#side'), host = demoHost();
 const now = { kind: 'mac-intel', used: 'new', mode: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light' };
-let top = 1; const wins = new Map();
+let top = 1, tiny = null; const wins = new Map();
 
 /** A window on the pretend computer, with its buttons where that computer has them. */
 function makeWindow({ title, body, bar, onclose, cls, at }) {
@@ -43,13 +44,14 @@ function use(style) {
 /** ANY OS Mac style is real here: the desktop itself. Other systems are drawn, and the window says so. */
 function screen(system) {
   const m = host.get(system), any = m.version === 'any-os-mac';
+  if (m.version === TINY) return (tiny = tinyLinux()).el;
   if (any) return h('iframe.any', { src: 'any-os/index.html', title: 'ANY OS Mac style' });
   const name = runTitle(host, system);
   return h('div.guest', mini(system), h('div.only', h('section',
     h('h3', 'This is only a picture'),
     h('p', `Nothing runs in this window, so there is nothing to press. In the app, ${name} ${m.installer ? 'starts with its own installer here' : 'runs here'}.`),
-    h('p', 'These two you can use right now:'),
-    h('div', button('Mac style', () => use('mac'), 'main'), button('Windows style', () => use('windows'), 'main')))));
+    h('p', 'These you can use right now:'),
+    h('div', button('Mac style', () => use('mac'), 'main'), button('Windows style', () => use('windows'), 'main'), button('Tiny Linux', () => { host.off(system); if (host.get('linux')?.version !== TINY) host.setTiny(); host.start('linux'); }, 'main')))));
 }
 function open(system) {
   const old = wins.get(system); if (old) { old.classList.remove('asleep'); old.style.zIndex = ++top; return; }
@@ -59,8 +61,12 @@ function open(system) {
   wins.set(system, el);
 }
 host.onopen = open;
-host.onclose = system => { wins.get(system)?.remove(); wins.delete(system); };
-host.changed.on(() => { for (const [id, el] of wins) el.classList.toggle('asleep', host.get(id)?.state === 'paused'); });
+host.onfresh = () => tiny ? tiny.fresh() : forget();
+host.onclose = system => { if (tiny && system === 'linux') { tiny.off(); tiny = null; } wins.get(system)?.remove(); wins.delete(system); };
+host.changed.on(() => {
+  for (const [id, el] of wins) el.classList.toggle('asleep', host.get(id)?.state === 'paused');
+  if (tiny) { const asleep = host.get('linux')?.state === 'paused'; if (asleep !== tiny.asleep) { tiny.asleep = asleep; if (asleep) tiny.pause(); else tiny.goOn(); } }
+});
 
 function apply() {
   root.dataset.mode = now.mode; root.dataset.computer = now.kind;
@@ -74,5 +80,5 @@ drawKinds();
 fill(side, block('Computer', kinds),
   block('Shown', seg([['new', 'First time'], ['used', 'In use']], now.used, v => { now.used = v; apply(); }, 'Shown')),
   block('Look', seg([['light', 'Day'], ['dark', 'Night']], now.mode, v => { now.mode = v; apply(); }, 'Look')),
-  h('p.s-note', `Preview ${VERSION}. Nothing is downloaded or installed.`));
+  h('p.s-note', `Preview ${VERSION}. Nothing is installed.`));
 apply();

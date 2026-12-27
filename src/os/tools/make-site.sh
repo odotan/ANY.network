@@ -8,6 +8,7 @@ out=${1:?"Say where to put it, for example: tools/make-site.sh /tmp/any-os-site"
 cp -r "$here/site" "$out"
 mkdir "$out/app"
 cp "$here/web/preview.html" "$out/app/index.html"
-cp -r "$here/web/catalog.json" "$here/web/css" "$here/web/js" "$here/web/any-os" "$out/app/" # any-os is the Mac-style desktop
+cp -r "$here/web/catalog.json" "$here/web/css" "$here/web/js" "$here/web/any-os" "$here/web/tiny" "$out/app/" # any-os is the Mac-style desktop
+mkdir "$out/app/vendor" && cp -r "$here/web/vendor/v86" "$here/web/vendor/xterm" "$out/app/vendor/" # they run the tiny Linux
 cp -r "${WINDOWS_STYLE:-$here/desktops/windows}" "$out/windows"
 echo "Ready in $out"

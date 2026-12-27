@@ -1,0 +1,19 @@
+#!/bin/sh
+# Gets the system ready, then waits for the page to say the time, the place, and
+# how much it kept of the files from last time. Those come in through the second line, hvc1.
+mount -t proc proc /proc; mount -t sysfs sys /sys; mount -t devtmpfs dev /dev; mkdir -p /dev/pts /dev/shm; mount -t devpts pts /dev/pts; mount -t tmpfs tmp /tmp
+hostname any
+exec </dev/hvc0 >/dev/hvc0 2>&1
+exec 3<>/dev/hvc1; stty raw -echo <&3
+stty -echo; echo READY
+read -r now zone blocks
+stty sane
+date -s "@$now" >/dev/null
+echo "export TZ='$zone'" >> /etc/profile
+if [ "$blocks" -gt 0 ]; then
+  rm -rf /home/you; mkdir /home/you
+  # A dot asks for the next piece, because this line has no room to hold more.
+  while [ "$blocks" -gt 0 ]; do echo . >&3; head -c 3000 <&3; blocks=$((blocks - 1)); done | base64 -d | tar xzf - -C /home/you
+fi
+keep &
+exec setsid cttyhack again 3>&-

@@ -1,0 +1,15 @@
+#!/bin/sh
+b=$(printf "\033[1;38;5;111m") n=$(printf "\033[0m")
+while IFS='|' read -r c t; do printf ' %s%-18s%s %s\n' "$b" "$c" "$n" "$t"; done <<L
+ls|what is in here
+cat read-me-first|read a file
+echo hi > note|write a file
+vi note|change it
+|(leave: Esc, :wq)
+uname -a|which Linux it is
+top|what is running
+|(leave: q)
+cal|a calendar
+guess|a small game
+busybox|every command
+L

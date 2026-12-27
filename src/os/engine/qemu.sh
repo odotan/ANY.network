@@ -17,7 +17,7 @@ esac
 
 [ -e libtpms ] || take $LIBTPMS $LIBTPMS_COMMIT libtpms
 [ -e deps/lib/libtpms.a ] || (cd libtpms
-  ./autogen.sh --prefix="$work/deps" --with-openssl --without-tpm1 --disable-shared --enable-static >/dev/null
+  ./autogen.sh --prefix="$work/deps" --with-openssl --without-tpm1 --disable-shared --enable-static CFLAGS="-O2 -Wno-error" >/dev/null
   make -s -C src -j"$jobs" && make -s install)
 
 [ -e qemu ] || { take $QEMU $QEMU_COMMIT qemu; git -C qemu apply "$here"/patches/*.patch; }
