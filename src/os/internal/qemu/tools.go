@@ -1,7 +1,10 @@
 package qemu
 
 import (
+	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -135,6 +138,51 @@ func (t Tools) Image(args ...string) error {
 	}
 	if out, err := quiet.It(exec.Command(p, args...)).CombinedOutput(); err != nil {
 		return fmt.Errorf("%s", strings.TrimSpace(string(out)))
+	}
+	return nil
+}
+
+// DiskKind says what a file is when it holds a whole disk with a system on it,
+// as "qcow2" or "raw", and "" when it is an installer.
+func DiskKind(path string) string {
+	f, err := os.Open(path)
+	if err != nil {
+		return ""
+	}
+	defer f.Close()
+	var first [4]byte
+	if _, err := io.ReadFull(f, first[:]); err == nil && string(first[:]) == "QFI\xfb" {
+		return "qcow2"
+	}
+	if e := strings.ToLower(filepath.Ext(path)); e == ".img" || e == ".raw" {
+		return "raw"
+	}
+	return ""
+}
+
+// CopyDisk makes a disk of a system's own out of a file, of size GB at least.
+// The file stays as it is.
+func (t Tools) CopyDisk(kind, from, to string, size int) error {
+	p, err := t.Program("qemu-img")
+	if err != nil {
+		return err
+	}
+	out, err := quiet.It(exec.Command(p, "info", "--output=json", "-f", kind, from)).Output()
+	if err != nil {
+		return errors.New("that file can't be read as a disk")
+	}
+	var is struct {
+		Size    int64  `json:"virtual-size"`
+		Backing string `json:"backing-filename"`
+	}
+	if json.Unmarshal(out, &is) != nil || is.Backing != "" { // it would pull in another file of the computer
+		return errors.New("that disk is only a part of another one")
+	}
+	if err := t.Image("convert", "-f", kind, "-O", "qcow2", from, to); err != nil {
+		return err
+	}
+	if is.Size < int64(size)<<30 {
+		return t.Image("resize", "-q", to, fmt.Sprintf("%dG", size))
 	}
 	return nil
 }

@@ -13,6 +13,7 @@ export function start(app, m) {
   const c = app.host.computer, left = room(c) - app.host.inUse;
   if (m.state !== 'paused' && m.memory > left) return app.open('Too little memory left', h('div.stack', h('p', `This system uses ${m.memory} GB, and ${Math.max(0, left)} GB is free now. Turn another one off first, or give this one less.`), h('div.row', button('Give it less', () => detailsSheet(app, m.system), 'main'))));
   app.host.start(m.system);
+  if (!app.host.demo && !offer(c.kind, m.system).own) app.host.show(m.system);   // its window, which waits until it is on
 }
 
 function card(app, s) {

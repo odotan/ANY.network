@@ -7,9 +7,11 @@
 - **A window of its own.** The app opens without tabs or an address, in Edge on Windows and in Chrome, Edge or Brave elsewhere, and in your browser when there is none of them.
 - **Opened twice, it shows the one that runs.** Quit is in Settings, and turns your systems off first.
 - **macOS on Intel Macs.** Tahoe 26, Sequoia 15, Sonoma 14 and Mojave 10.14 come from Apple's own server, and the app uses them only when Apple's signature fits. macOS itself is not changed.
+- **macOS on Apple Macs** with Apple's own part: the newest that your Mac can run, installed from start to end by the app, in a window of its own.
 - **Share a folder.** Turn it on for a system, and open the address it shows in the browser inside: one folder, "ANY OS shared" in your home folder, that both can put files in and take them from. Windows, macOS and Linux can add it as a network folder too. Nobody outside your computer can reach it.
 - **Going back to a moment that was saved while a system was on** works again: it failed with "the system is off".
 - **Tested as a whole:** on each kind of computer GitHub now uses the finished app like a person would, from getting a small Linux to deleting it.
+- **A whole system from a file.** "Another one, from a file" takes a ready disk (.img or .qcow2) too, not only an installer. It is copied, and your file stays as it is.
 - **Settings that work.** Pause the systems when the battery is low (10%), open the app when the computer starts, and show where the systems are kept.
 - **On Windows** no black windows flash by any more, and the window for choosing a file opens in front.
 - **It offers only what it can do by now.** A system that isn't ready says that it comes in a later version.

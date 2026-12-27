@@ -42,10 +42,10 @@
       "offForMoments": true, "memory": [4, 8], "disk": [40, 80], "work": 3, "games": 2
     },
     "macos-apple": {
-      "name": "macOS", "short": "macOS Golden Gate 27 and older", "engine": "apple", "arch": "arm64", "firmware": "apple",
+      "name": "macOS", "short": "macOS, the newest for your Mac", "engine": "apple", "arch": "arm64", "firmware": "apple",
       "why": "Apple lets you run two copies of macOS at a time inside a Mac, for your own use.",
-      "versions": [["27", "Golden Gate 27"], ["26", "Tahoe 26"], ["15", "Sequoia 15"]],
-      "get": "auto", "from": "Apple", "most": 2,
+      "versions": [["newest", "The newest for this Mac"], ["file", "Another one, from a file"]], "ends": ".ipsw, from Apple",
+      "get": "auto", "from": "Apple", "most": 2, "own": true, "offForMoments": true,
       "memory": [4, 8], "disk": [40, 80], "work": 3, "games": 2
     },
     "windows": {

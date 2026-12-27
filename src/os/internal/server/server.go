@@ -22,6 +22,7 @@ import (
 	"sync"
 	"time"
 
+	"any.network/anyos/internal/apple"
 	"any.network/anyos/internal/catalog"
 	"any.network/anyos/internal/computer"
 	"any.network/anyos/internal/get"
@@ -69,6 +70,9 @@ type Server struct {
 	shared  *share.Folder
 	habits  habits.Habits
 	closed  chan struct{}
+
+	appleOnce sync.Once
+	appleIs   apple.Program
 }
 
 func token() string { b := make([]byte, 24); _, _ = rand.Read(b); return hex.EncodeToString(b) }
@@ -239,7 +243,7 @@ func (s *Server) act(w http.ResponseWriter, r *http.Request) {
 	if err == nil {
 		do := map[string]func(string, catalog.Guest, request) error{
 			"set-up": s.setUp, "cancel": s.cancel, "start": s.start, "pause": s.pause, "off": s.off,
-			"change": s.change, "keep": s.keep, "go-back": s.goBack, "remove": s.remove, "eject": s.eject,
+			"change": s.change, "keep": s.keep, "go-back": s.goBack, "remove": s.remove, "eject": s.eject, "show": s.show,
 		}[act]
 		if do == nil {
 			err = errors.New("there is no such button")
@@ -269,10 +273,14 @@ func (s *Server) able() map[string][]string {
 	for _, x := range s.Catalog.Systems {
 		all[x.ID] = []string{}
 		g, err := s.Catalog.Offer(s.Computer.Kind, x.ID)
-		if err != nil || g.Engine != "qemu" {
+		if err != nil || g.Engine == "apple" && s.apple() == "" {
 			continue
 		}
 		for _, v := range g.Versions {
+			if g.Engine == "apple" {
+				all[x.ID] = append(all[x.ID], v[0])
+				continue
+			}
 			if g.Firmware == "opencore" {
 				if _, err := s.Tools.Starter(v[0]); err != nil {
 					continue
@@ -316,7 +324,7 @@ func (s *Server) setUp(system string, g catalog.Guest, q request) error {
 		if st, err := os.Stat(q.Image); err != nil || st.IsDir() || !filepath.IsAbs(q.Image) {
 			return errors.New("that file can't be opened")
 		}
-	} else if !auto {
+	} else if !auto && (g.Engine != "apple" || q.Version == "file") {
 		return errors.New("it needs a file")
 	}
 	mac := make([]byte, 3)
@@ -346,6 +354,7 @@ func (s *Server) setUp(system string, g catalog.Guest, q request) error {
 				if ctx.Err() == nil || !errors.Is(err, context.Canceled) {
 					s.systems[system] = &live{Machine: m.Machine, State: "failed", Error: err.Error()}
 				}
+				_ = s.disks(system, g).Remove()
 				_ = s.Store.Remove(system)
 				return
 			}
@@ -356,6 +365,9 @@ func (s *Server) setUp(system string, g catalog.Guest, q request) error {
 }
 
 func (s *Server) make(ctx context.Context, m *live, g catalog.Guest, src catalog.Source) error {
+	if g.Engine == "apple" {
+		return s.makeApple(ctx, m)
+	}
 	if m.Image == "" {
 		path, err := get.Fetch(ctx, src, s.Store.Images(), func(done, all int64) {
 			s.with(func() { m.Done = 95 * float64(done) / float64(max(all, 1)) })
@@ -373,7 +385,16 @@ func (s *Server) make(ctx context.Context, m *live, g catalog.Guest, src catalog
 	if err != nil {
 		return err
 	}
-	if err := s.Tools.Image("create", "-q", "-f", "qcow2", s.Store.DiskFile(m.System), fmt.Sprintf("%dG", m.Disk)); err != nil {
+	if kind := qemu.DiskKind(m.Image); kind != "" { // a whole system, ready to start
+		if err := s.Tools.CopyDisk(kind, m.Image, s.Store.DiskFile(m.System), m.Disk); err != nil {
+			return err
+		}
+		n := *m.Machine
+		n.Image = ""
+		if err := s.write(m, n); err != nil {
+			return err
+		}
+	} else if err := s.Tools.Image("create", "-q", "-f", "qcow2", s.Store.DiskFile(m.System), fmt.Sprintf("%dG", m.Disk)); err != nil {
 		return err
 	}
 	if err := s.Tools.Image("convert", "-f", "raw", "-O", "qcow2", fw.Vars, s.Store.VarsFile(m.System)); err != nil {
@@ -421,9 +442,11 @@ func (s *Server) startFrom(system string, g catalog.Guest, moment string) error 
 	default:
 		return errors.New("it is not ready yet")
 	}
-	fw, err := s.Tools.Firmware(g.Arch, g.Firmware, qemu.Accel(s.Computer.Accel, g.Arch, s.Computer.Arch))
-	if err == nil {
-		at := func(kind string) string { return filepath.Join(s.sockets, system+"."+kind) }
+	at := func(kind string) string { return filepath.Join(s.sockets, system+"."+kind) }
+	var fw qemu.Firmware
+	if g.Engine == "apple" {
+		run, err = s.startApple(m, g, at("ctl"))
+	} else if fw, err = s.Tools.Firmware(g.Arch, g.Firmware, qemu.Accel(s.Computer.Accel, g.Arch, s.Computer.Arch)); err == nil {
 		p := qemu.Plan{Guest: m.Guest, Arch: g.Arch, HostArch: s.Computer.Arch, HostOS: s.Computer.OS, Accel: s.Computer.Accel, Name: g.Name,
 			Memory: m.Memory, Cores: m.Cores, MAC: m.MAC, Code: fw.Code, Guarded: fw.Guarded, Vars: s.Store.VarsFile(system), Disk: s.Store.DiskFile(system), Image: m.Image,
 			Control: at("ctl"), Screen: at("scr"), Clip: m.Clip, Sound: m.Sound && hasSound(), Moment: moment}
@@ -543,7 +566,7 @@ func (s *Server) change(system string, g catalog.Guest, q request) error {
 		return err
 	}
 	if n.Disk != m.Disk {
-		if err := s.Tools.Image("resize", "-q", s.Store.DiskFile(system), fmt.Sprintf("%dG", n.Disk)); err != nil {
+		if err := s.disks(system, g).Resize(n.Disk); err != nil {
 			return err
 		}
 	}
@@ -600,8 +623,8 @@ func (s *Server) keep(system string, g catalog.Guest, q request) error {
 	if run != nil {
 		x.Live = true
 		err = run.Control.Save(x.Tag)
-	} else if err = s.Tools.Image("snapshot", "-c", x.Tag, s.Store.DiskFile(system)); err == nil {
-		err = s.Tools.Image("snapshot", "-c", x.Tag, s.Store.VarsFile(system))
+	} else {
+		err = s.disks(system, g).Keep(x.Tag)
 	}
 	if err != nil {
 		return err
@@ -639,19 +662,19 @@ func (s *Server) goBack(system string, g catalog.Guest, q request) error {
 		}
 		return s.startFrom(system, g, x.Tag)
 	}
-	if err := s.Tools.Image("snapshot", "-a", x.Tag, s.Store.DiskFile(system)); err != nil {
-		return err
-	}
-	return s.Tools.Image("snapshot", "-a", x.Tag, s.Store.VarsFile(system))
+	return s.disks(system, g).Back(x.Tag)
 }
 
-func (s *Server) remove(system string, _ catalog.Guest, _ request) error {
+func (s *Server) remove(system string, g catalog.Guest, _ request) error {
 	m, err := s.find(system)
 	if err != nil {
 		return err
 	}
 	if s.stateOf(m) != Ready {
 		return errors.New("turn it off first")
+	}
+	if err := s.disks(system, g).Remove(); err != nil {
+		return err
 	}
 	if err := s.Store.Remove(system); err != nil {
 		return err

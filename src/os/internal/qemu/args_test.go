@@ -231,3 +231,31 @@ func TestShowsMacOS(t *testing.T) {
 	t.Logf("%s", said)
 	off()
 }
+
+func TestCopiesAWholeDisk(t *testing.T) {
+	tools := Tools{Dir: os.Getenv("ANY_QEMU")}
+	if _, err := tools.Program("qemu-img"); err != nil {
+		t.Skip(err)
+	}
+	at := func(name string) string { return filepath.Join(t.TempDir(), name) }
+	raw, iso, layered, base := at("a.IMG"), at("b.iso"), at("c.qcow2"), at("base.qcow2")
+	_ = os.WriteFile(raw, make([]byte, 1<<20), 0o600)
+	_ = os.WriteFile(iso, make([]byte, 1<<20), 0o600)
+	for _, args := range [][]string{{"create", "-q", "-f", "qcow2", base, "1M"}, {"create", "-q", "-f", "qcow2", "-F", "qcow2", "-b", base, layered}} {
+		if err := tools.Image(args...); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for file, want := range map[string]string{raw: "raw", iso: "", layered: "qcow2", at("none"): ""} {
+		if got := DiskKind(file); got != want {
+			t.Errorf("%s is %q, not %q", file, got, want)
+		}
+	}
+	to := at("disk.qcow2")
+	if err := tools.CopyDisk("raw", raw, to, 1); err != nil || DiskKind(to) != "qcow2" {
+		t.Error(err)
+	}
+	if err := tools.CopyDisk("qcow2", layered, at("x"), 1); err == nil {
+		t.Error("took a disk that needs another file")
+	}
+}

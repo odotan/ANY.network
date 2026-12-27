@@ -15,7 +15,7 @@ export const TINY = 'tiny';
 export const versionName = (o, v) => v === TINY ? 'Tiny Linux' : o.versions.find(x => x[0] === v)?.[1].split(',')[0] ?? o.name;
 /** Its full name, such as macOS Tahoe 26. */
 export function fullName(o, v = o.versions[0]?.[0]) {
-  if (v === 'file') return o.name;
+  if (v === 'file' || v === 'newest') return o.name;
   const n = versionName(o, v);
   return o.name === 'macOS' ? `macOS ${n}` : n;
 }

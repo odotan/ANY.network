@@ -26,7 +26,7 @@ export function setUpSheet(app, system) {
     if (!needs()) return fill(src, line(`From ${o.from}`, `It is downloaded for you, and checked.${o.first ? ` ${o.first}` : ''}`, glyph('check')));
     fill(src,
       o.page && line(`1. Get it from ${o.from}`, 'Free to download. It is one large file.', h('a.btn', { href: o.page, target: '_blank', rel: 'noopener' }, `Open ${o.from}`)),
-      line(o.page ? '2. Give me the file' : 'Your file', plan.file ? `${plan.file.name}, ${plan.file.size}` : 'Its name ends in .iso.', button(plan.file ? 'Change' : 'Choose', async () => { plan.file = await host.chooseFile(system) || plan.file; source(); }, plan.file ? '' : 'main')));
+      line(o.page ? '2. Give me the file' : 'Your file', plan.file ? `${plan.file.name}, ${plan.file.size}` : o.page ? 'Its name ends in .iso.' : o.ends ? `Its name ends in ${o.ends}.` : 'An installer (.iso), or a whole disk (.img or .qcow2).', button(plan.file ? 'Change' : 'Choose', async () => { plan.file = await host.chooseFile(system) || plan.file; source(); }, plan.file ? '' : 'main')));
   };
   const versions = o.versions.length > 1 && h('div.vers', { role: 'radiogroup', 'aria-label': 'Version' });
   const paint = () => { fill(group, sizes(o, c, plan, more => Object.assign(plan, more))); if (versions) fill(versions, o.versions.map(([id, t]) => {

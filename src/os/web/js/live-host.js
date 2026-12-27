@@ -36,7 +36,8 @@ export async function liveHost() {
     start: system => post(system, 'start'),
     quit: async () => { const ok = await post('computer', 'quit'); if (ok) feed.close(); return ok; },
     speedUp: step => post('computer', 'speed-up', { step }),
-    show: system => open(`run.html?${system}`, `any-${system}`, 'popup,width=1240,height=840'),
+    /** macOS on an Apple chip has a window of its own, which Apple's part draws. */
+    show: system => catalog.guests[catalog.offers[now.computer.kind][system]].own ? post(system, 'show') : open(`run.html?${system}`, `any-${system}`, 'popup,width=1240,height=840'),
     pause: system => post(system, 'pause'),
     off: system => post(system, 'off'),
     change: (system, more) => post(system, 'change', more),

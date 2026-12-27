@@ -111,6 +111,11 @@ jobs:
           cp firmware/any-* qemu/share/
           [ ${{ matrix.id }} = mac-intel ] || rm qemu/share/any-opencore* # macOS starts through it, on Intel Macs only
           [ ${{ runner.os }} != Linux ] || sudo chmod 666 /dev/kvm || echo "no KVM here"
+      - name: Apple's own part, on an Apple chip
+        if: matrix.id == 'mac-apple'
+        run: |
+          bash src/os/engine/apple/build.sh qemu
+          cd src/os && ANY_QEMU="$GITHUB_WORKSPACE/qemu" go test -v -run TestAppleChip ./internal/apple
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: "engine-${{ matrix.id }}", path: qemu, retention-days: 14 }
       - name: Start every system with it

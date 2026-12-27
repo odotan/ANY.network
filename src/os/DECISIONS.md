@@ -18,6 +18,12 @@ A system made for the computer's own kind of chip runs on the chip directly. The
 - **macOS itself is not changed.** No patches, no added parts, and its own protection stays on. Each system gets a number and serial of its own that Apple doesn't know, so iMessage and FaceTime may not sign in.
 - **Pictures** go through Apple's own graphics for virtual Macs (`apple-gfx-pci`), and for Mojave through a plain screen. A moment can only be saved while macOS is off.
 
+## macOS on an Apple Mac (Dec 27, 2026)
+- **Apple's own part does it** (the Virtualization framework): `engine/apple/any-mac.swift` opens it and answers the same few words as QEMU, so the app treats both alike. It has a window of its own, because Apple draws it there at full speed.
+- **The newest macOS that the Mac can run** comes from Apple, and Apple's installer checks its signature. An older one comes from a file (.ipsw).
+- **Saved moments** are copies that take no room until something changes, and are made while macOS is off. The shared folder is among its disks in Finder.
+- **GitHub's Apple Macs can build it but not run it:** they are systems inside a Mac themselves.
+
 ## PCs with an ARM chip (checked Dec 27, 2026)
 The sample is Samsung's Galaxy Book Go of 2021: a Snapdragon 7c Gen 2 with 4 or 8 GB of memory and Windows 11 Home or Pro (Samsung's data sheet of the NP340XLA).
 

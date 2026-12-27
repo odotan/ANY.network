@@ -55,10 +55,35 @@ func Start(t Tools, p Plan, logs string, event func(string), ended func(error)) 
 	if own := filepath.Join(filepath.Dir(program), "share"); exists(own) {
 		args = append(args, "-L", own) // where our own keeps the small programs of its parts
 	}
+	if err := r.launch(program, args, p.Control, logs, event, ended); err != nil {
+		return nil, err
+	}
+	if p.Moment != "" {
+		err := r.Control.Load(p.Moment)
+		if err == nil {
+			err = r.Control.Do("cont", nil, nil)
+		}
+		if err != nil {
+			r.Kill()
+			return nil, fmt.Errorf("that moment can't be opened: %w", err)
+		}
+	}
+	return r, nil
+}
+
+// StartOther turns on a system that another program than QEMU runs, which
+// understands the same words at control. It shows its own window.
+func StartOther(program string, args []string, control, logs string, event func(string), ended func(error)) (*Run, error) {
+	_ = os.Remove(control)
+	r := &Run{done: make(chan struct{})}
+	return r, r.launch(program, args, control, logs, event, ended)
+}
+
+func (r *Run) launch(program string, args []string, control, logs string, event func(string), ended func(error)) error {
 	log, err := os.Create(filepath.Join(logs, "qemu.log"))
 	if err != nil {
 		r.stopTPM()
-		return nil, err
+		return err
 	}
 	fmt.Fprintf(log, "%s %s\n\n", program, strings.Join(args, " "))
 	r.cmd = exec.Command(program, args...)
@@ -67,7 +92,7 @@ func Start(t Tools, p Plan, logs string, event func(string), ended func(error)) 
 	if err := r.cmd.Start(); err != nil {
 		r.stopTPM()
 		log.Close()
-		return nil, err
+		return err
 	}
 	go func() {
 		err := r.cmd.Wait()
@@ -84,27 +109,17 @@ func Start(t Tools, p Plan, logs string, event func(string), ended func(error)) 
 		err error
 	}
 	ready := make(chan hello, 1)
-	go func() { c, err := Dial(p.Control, 20*time.Second, event); ready <- hello{c, err} }()
+	go func() { c, err := Dial(control, 20*time.Second, event); ready <- hello{c, err} }()
 	select {
 	case h := <-ready:
 		if h.err != nil {
 			r.Kill()
-			return nil, h.err
+			return h.err
 		}
 		r.Control = h.c
-		if p.Moment != "" {
-			err := r.Control.Load(p.Moment)
-			if err == nil {
-				err = r.Control.Do("cont", nil, nil)
-			}
-			if err != nil {
-				r.Kill()
-				return nil, fmt.Errorf("that moment can't be opened: %w", err)
-			}
-		}
-		return r, nil
+		return nil
 	case <-r.done:
-		return nil, errors.New(lastLine(log.Name()))
+		return errors.New(lastLine(log.Name()))
 	}
 }
 
@@ -165,5 +180,5 @@ func lastLine(file string) string {
 	if l := lines[len(lines)-1]; len(lines) > 1 && l != "" {
 		return l
 	}
-	return "QEMU stopped without a word"
+	return "the engine stopped without a word"
 }

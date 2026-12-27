@@ -15,6 +15,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -119,6 +120,22 @@ func find(ctx context.Context, src catalog.Source) (File, error) {
 	return f, err
 }
 
+type later struct{}
+
+func (later) Write(b []byte) (int, error) { return len(b), nil }
+func (later) Reset()                      {}
+func (later) Whole() bool                 { return true }
+
+// FetchChecked brings a file that whoever uses it checks: Apple's own part of
+// macOS does that with the macOS that it installs.
+func FetchChecked(ctx context.Context, address, dir string, progress func(done, all int64)) (string, error) {
+	u, err := url.Parse(address)
+	if err != nil || u.Scheme != "https" {
+		return "", errors.New("that address can't be used")
+	}
+	return bring(ctx, File{Name: path.Base(u.Path), URL: address, check: later{}}, dir, progress)
+}
+
 // Fetch brings the file into dir and returns its path. It goes on with a
 // download that stopped halfway, and keeps nothing that fails the check.
 func Fetch(ctx context.Context, src catalog.Source, dir string, progress func(done, all int64)) (string, error) {
@@ -126,6 +143,10 @@ func Fetch(ctx context.Context, src catalog.Source, dir string, progress func(do
 	if err != nil {
 		return "", err
 	}
+	return bring(ctx, f, dir, progress)
+}
+
+func bring(ctx context.Context, f File, dir string, progress func(done, all int64)) (string, error) {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return "", err
 	}
