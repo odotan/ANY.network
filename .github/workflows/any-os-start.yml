@@ -46,7 +46,7 @@ jobs:
         run: |
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/.ghcup || true
           sudo apt-get update -q
-          sudo apt-get install -qy --no-install-recommends qemu-utils mtools dosfstools gdisk python3-pil podman g++-mingw-w64-x86-64-win32 nsis ${{ matrix.machine == 'arm' && 'qemu-system-arm qemu-efi-aarch64 ipxe-qemu' || 'qemu-system-x86 ovmf' }}
+          sudo apt-get install -qy --no-install-recommends qemu-utils mtools dosfstools gdisk python3-pil podman g++-mingw-w64-x86-64-win32 g++-mingw-w64-i686-win32 nsis ${{ matrix.machine == 'arm' && 'qemu-system-arm qemu-efi-aarch64 ipxe-qemu' || 'qemu-system-x86 ovmf' }}
           sudo chmod 666 /dev/kvm || echo "no KVM here"
           df -h / ; podman --version
       - run: node build.mjs
@@ -62,7 +62,7 @@ jobs:
           sudo podman images --digests; grep -E '^(kwin|wine-core|kernel-core|qt6-qtwebengine)\s' out/parts.tsv; df -h /
       - name: Two small Windows programs to open, our own
         working-directory: src/system-windows/try
-        run: x86_64-w64-mingw32-g++ -municode -mwindows -static -O2 hello.cpp -o hello.exe && makensis -V2 setup.nsi
+        run: i686-w64-mingw32-g++ -municode -mwindows -static -O2 hello.cpp -o hello32.exe && x86_64-w64-mingw32-g++ -municode -mwindows -static -O2 hello.cpp -o hello.exe && makensis -V2 setup.nsi
       - name: Open a Windows program
         run: sudo podman run --rm --privileged --tmpfs /tmp -v ./try:/try:ro localhost/any-os-start:latest bash /try/programs.sh /try
       - name: Make the disk

@@ -30,7 +30,7 @@ jobs:
       - name: Two small Windows programs, our own
         working-directory: src/system-windows/try
         run: |
-          sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends g++-mingw-w64-x86-64-win32 nsis
-          x86_64-w64-mingw32-g++ -municode -mwindows -static -O2 hello.cpp -o hello.exe && makensis -V2 setup.nsi
+          sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends g++-mingw-w64-x86-64-win32 g++-mingw-w64-i686-win32 nsis
+          i686-w64-mingw32-g++ -municode -mwindows -static -O2 hello.cpp -o hello32.exe && x86_64-w64-mingw32-g++ -municode -mwindows -static -O2 hello.cpp -o hello.exe && makensis -V2 setup.nsi
       - name: Put the part in and open them
         run: sudo podman run --rm --privileged -v ./system/windows-programs:/part:ro -v ./try:/try:ro quay.io/fedora/fedora:44 bash -c 'bash /part/setup.sh && bash /try/programs.sh /try'

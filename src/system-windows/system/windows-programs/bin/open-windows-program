@@ -56,6 +56,7 @@ file=$(readlink -f -- "$1"); shift; name=$(basename -- "$file")
 bits=$(kind "$file")
 if [ "$bits" = arm ] && [ "$(uname -m)" != aarch64 ]; then say "“$name” is made for ARM computers" "This computer needs the 64-bit (x64) one from the same maker."; exit 1; fi
 if [[ "${file,,}" == *.exe ]] && [ -z "$bits" ]; then say "“$name” isn’t a Windows program" "The download may have stopped halfway. Try getting it again."; exit 1; fi
+if [ "$bits" = 32 ] && [ "$(uname -m)" = aarch64 ] && [ -z "${ANY_TRY:-}" ]; then say "“$name” is a 32-bit program" "On this kind of chip only 64-bit Windows programs open so far. Look for the 64-bit (x64) one from the same maker."; exit 1; fi
 prepare || exit 1
 run "$file" "$@" 2> >(tee "$log" >&2); code=$?
 sleep .2
