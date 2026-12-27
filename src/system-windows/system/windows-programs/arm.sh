@@ -19,6 +19,9 @@ rm -rf "$get" ./var ./boot ./usr/share/doc ./usr/share/man ./usr/share/locale ./
 ls -l usr/bin | grep -i wine; ls /usr/bin | grep -i fex; du -sh .
 # The packages' install scripts give these their plain names. They didn't run.
 for name in wine wineserver; do [ -e "usr/bin/$name" ] || ln -s "${name}64" "usr/bin/$name"; done
+# FEX shows a program these files as if they lay in the system itself, but Wine walks to some of them folder by
+# folder, which goes past FEX. So they have to be in the system at the same place too.
+for dir in usr/lib64/wine-wow64 usr/share/wine; do [ -e "/$dir" ] || ln -s "$root/$dir" "/$dir"; done
 fex=$(command -v FEX || command -v FEXInterpreter)
 cat > /usr/bin/wine <<W
 #!/bin/sh
