@@ -16,6 +16,8 @@ type Guest struct {
 	Versions [][2]string `json:"versions"`
 	Get      string      `json:"get"` // auto or file
 	Memory   [2]int      `json:"memory"`
+	// Needs is the memory that a version asks for when it is more than Memory[0].
+	Needs map[string]int `json:"needs"`
 	Disk     [2]int      `json:"disk"`
 }
 
@@ -51,6 +53,9 @@ func (c Catalog) Offer(kind, system string) (Guest, error) {
 	}
 	return g, nil
 }
+
+// Least is the memory that a version can't do without, in GB.
+func (g Guest) Least(version string) int { return max(g.Memory[0], g.Needs[version]) }
 
 func (g Guest) HasVersion(v string) bool {
 	for _, x := range g.Versions {

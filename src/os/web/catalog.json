@@ -1,8 +1,10 @@
 {
   "name": "ANY OS",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "computers": {
     "pc": { "name": "Windows PC", "chip": "Intel or AMD chip", "arch": "x86_64" },
+    "pc-arm": { "name": "ARM PC", "chip": "Snapdragon chip", "arch": "arm64",
+      "care": ["Before you turn on full speed", "On one laptop with a small Snapdragon chip, a Galaxy Book Go, Windows did not start again after this (its owner wrote that in 2022). Others use it on that chip without trouble. Have a Windows recovery drive ready first, which can turn it off again."] },
     "mac-intel": { "name": "Intel Mac", "chip": "Intel chip", "arch": "x86_64" },
     "mac-apple": { "name": "Apple Mac", "chip": "M chip", "arch": "arm64" }
   },
@@ -13,12 +15,20 @@
   ],
   "offers": {
     "pc": { "mac": "any-os-mac", "windows": "windows", "linux": "linux" },
+    "pc-arm": { "mac": "any-os-mac-arm", "windows": "windows-arm", "linux": "linux-arm" },
     "mac-intel": { "mac": "macos-intel", "windows": "windows", "linux": "linux" },
     "mac-apple": { "mac": "macos-apple", "windows": "windows-arm", "linux": "linux-arm" }
   },
   "guests": {
     "any-os-mac": {
       "name": "ANY OS Mac style", "short": "ANY OS Mac style", "engine": "qemu", "arch": "x86_64", "firmware": "uefi",
+      "why": "Apple allows macOS only on Apple computers, so on a PC you get our own system, which works like a Mac.",
+      "versions": [["any-os-mac", "ANY OS Mac style"]],
+      "get": "auto", "from": "us",
+      "memory": [2, 4], "disk": [16, 40], "work": 3, "games": 1
+    },
+    "any-os-mac-arm": {
+      "name": "ANY OS Mac style", "short": "ANY OS Mac style", "engine": "qemu", "arch": "arm64", "firmware": "uefi",
       "why": "Apple allows macOS only on Apple computers, so on a PC you get our own system, which works like a Mac.",
       "versions": [["any-os-mac", "ANY OS Mac style"]],
       "get": "auto", "from": "us",
@@ -46,27 +56,30 @@
       "memory": [4, 8], "disk": [64, 96], "work": 3, "games": 1
     },
     "windows-arm": {
-      "name": "Windows 11", "short": "Windows 11 for Arm chips", "engine": "qemu", "arch": "arm64", "firmware": "secure", "tpm": true,
+      "name": "Windows 11", "short": "Windows 11 for ARM chips", "engine": "qemu", "arch": "arm64", "firmware": "secure", "tpm": true,
       "why": "You bring your own Windows license. Programs made for Intel run in it too, a little slower.",
-      "versions": [["11", "Windows 11 for Arm"]],
+      "versions": [["11", "Windows 11 for ARM"]],
       "get": "file", "from": "Microsoft", "page": "https://learn.microsoft.com/en-us/windows/arm/iso", "file": "Win11_Arm64.iso",
       "memory": [4, 8], "disk": [64, 96], "work": 3, "games": 1
     },
     "linux": {
       "name": "Linux", "short": "Ubuntu, Fedora, Debian and more", "engine": "qemu", "arch": "x86_64", "firmware": "uefi",
-      "versions": [["any-os-mac", "ANY OS Mac style"], ["ubuntu", "Ubuntu 26.04"], ["fedora", "Fedora"], ["debian", "Debian"], ["file", "Another one, from a file"]],
+      "versions": [["any-os-mac", "ANY OS Mac style"], ["ubuntu", "Ubuntu 26.04"], ["fedora", "Fedora"], ["debian", "Debian, pick a light desktop"], ["alpine", "Alpine, tiny and words only"], ["file", "Another one, from a file"]],
+      "needs": { "any-os-mac": 2, "ubuntu": 4, "fedora": 4 },
       "get": "auto", "from": "its makers",
-      "memory": [2, 4], "disk": [16, 40], "work": 3, "games": 1
+      "memory": [1, 4], "disk": [16, 40], "work": 3, "games": 1
     },
     "linux-arm": {
       "name": "Linux", "short": "Ubuntu, Fedora, Debian and more", "engine": "qemu", "arch": "arm64", "firmware": "uefi",
-      "versions": [["any-os-mac", "ANY OS Mac style"], ["ubuntu", "Ubuntu 26.04"], ["fedora", "Fedora"], ["debian", "Debian"], ["file", "Another one, from a file"]],
+      "versions": [["any-os-mac", "ANY OS Mac style"], ["ubuntu", "Ubuntu 26.04"], ["fedora", "Fedora"], ["debian", "Debian, pick a light desktop"], ["alpine", "Alpine, tiny and words only"], ["file", "Another one, from a file"]],
+      "needs": { "any-os-mac": 2, "ubuntu": 4, "fedora": 4 },
       "get": "auto", "from": "its makers",
-      "memory": [2, 4], "disk": [16, 40], "work": 3, "games": 1
+      "memory": [1, 4], "disk": [16, 40], "work": 3, "games": 1
     }
   },
   "other": {
-    "pc": { "name": "Systems for M chips", "work": 1, "games": 0, "why": "Every step is translated. Fine for a look." },
+    "pc": { "name": "Systems for ARM chips", "work": 1, "games": 0, "why": "Every step is translated. Fine for a look." },
+    "pc-arm": { "name": "Systems for Intel", "work": 1, "games": 0, "why": "Every step is translated. Single programs made for Intel are quicker: Windows 11 on this computer opens them by itself." },
     "mac-intel": { "name": "Systems for M chips", "work": 1, "games": 0, "why": "Every step is translated. Fine for a look." },
     "mac-apple": { "name": "Systems for Intel", "work": 2, "games": 1, "why": "Translated too, but with a fast new engine." }
   },

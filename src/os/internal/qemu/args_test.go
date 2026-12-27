@@ -51,14 +51,14 @@ func TestWindowsNeedsNoExtraDrivers(t *testing.T) {
 	p := plan("windows", "x86_64")
 	p.TPM = "/s/tpm"
 	a, _ := Args(p)
-	has(t, a, "nvme,drive=disk", "e1000e", "tpm-crb", "base=localtime")
+	has(t, a, "nvme,drive=disk", "e1000e", "libtpms,id=tpm,path=/s/tpm", "tpm-crb", "base=localtime")
 	if slices.ContainsFunc(a, func(s string) bool { return strings.HasPrefix(s, "virtio-blk") || strings.HasPrefix(s, "virtio-net") }) {
 		t.Error("Windows can't start from a virtio disk without a driver")
 	}
 	p = plan("windows-arm", "arm64")
-	p.TPM = "/s/tpm"
+	p.TPM, p.TPMAt = "/s/tpm", "/s/tpm.sock"
 	a, _ = Args(p)
-	has(t, a, "ramfb", "tpm-tis-device", "-machine virt")
+	has(t, a, "ramfb", "path=/s/tpm.sock", "tpm-tis-device", "-machine virt")
 }
 
 func TestDiskComesBeforeTheInstaller(t *testing.T) {
@@ -90,43 +90,90 @@ func TestEverySystemStarts(t *testing.T) {
 }
 
 func starts(t *testing.T, name string, g catalog.Guest, here computer.Computer, accel string) {
-	tools := Tools{}
-	code, vars, err := tools.Firmware(g.Arch, g.Firmware)
-	if err != nil {
-		t.Skip(err)
-	}
-	dir, err := os.MkdirTemp("", "any-") // short, because a socket's address may be
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer os.RemoveAll(dir)
-	p := plan(name, g.Arch)
-	p.HostArch, p.HostOS, p.Accel, p.Memory, p.Secure, p.Clip = here.Arch, here.OS, accel, 1, g.Firmware == "secure", true
-	p.Code, p.Vars, p.Disk = code, filepath.Join(dir, "vars"), filepath.Join(dir, "disk")
-	p.Control, p.Screen = filepath.Join(dir, "c"), filepath.Join(dir, "s")
-	if _, err := tools.Program("swtpm"); g.TPM && err == nil {
-		p.TPM = filepath.Join(dir, "t")
-	} else if g.TPM {
-		t.Log("without its security chip: ", err)
-	}
-	if err := tools.Image("create", "-q", "-f", "qcow2", p.Disk, "1G"); err != nil {
-		t.Fatal(err)
-	}
-	if err := tools.Image("convert", "-f", "raw", "-O", "qcow2", vars, p.Vars); err != nil {
-		t.Fatal(err)
-	}
-	off := make(chan error, 1)
-	r, err := Start(tools, p, dir, filepath.Join(dir, "tpm"), nil, func(e error) { off <- e })
-	if err != nil {
-		t.Fatal(err)
-	}
+	r, _, off := turnOn(t, name, g, here, accel, nil)
 	time.Sleep(time.Second) // long enough for its first steps on the chip
 	var s struct{ Status string }
 	if err := r.Control.Do("query-status", nil, &s); err != nil || s.Status != "running" {
 		t.Error(s, err)
 	}
-	r.Off(time.Millisecond)
-	if err := <-off; err != nil {
+	off()
+}
+
+// turnOn starts a system in a folder of its own, and gives back how to end it.
+func turnOn(t *testing.T, name string, g catalog.Guest, here computer.Computer, accel string, change func(*Plan)) (r *Run, dir string, end func()) {
+	t.Helper()
+	tools := Tools{Dir: os.Getenv("ANY_QEMU")}
+	fw, err := tools.Firmware(g.Arch, g.Firmware, Accel(accel, g.Arch, here.Arch))
+	if err != nil {
+		t.Skip(err)
+	}
+	dir, err = os.MkdirTemp("", "any-") // short, because a socket's address may be
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { os.RemoveAll(dir) })
+	p := plan(name, g.Arch)
+	p.HostArch, p.HostOS, p.Accel, p.Memory, p.Guarded, p.Clip = here.Arch, here.OS, accel, 1, fw.Guarded, true
+	p.Code, p.Vars, p.Disk = fw.Code, filepath.Join(dir, "vars"), filepath.Join(dir, "disk")
+	p.Control, p.Screen = filepath.Join(dir, "c"), filepath.Join(dir, "s")
+	if g.TPM {
+		if _, err := tools.Program("swtpm"); err == nil || tools.PlaysTPM(g.Arch) {
+			p.TPM, p.TPMAt = filepath.Join(dir, "tpm"), filepath.Join(dir, "t")
+		} else {
+			t.Log("without its security chip: ", err)
+		}
+	}
+	if change != nil {
+		change(&p)
+	}
+	if err := tools.Image("create", "-q", "-f", "qcow2", p.Disk, "1G"); err != nil {
+		t.Fatal(err)
+	}
+	if err := tools.Image("convert", "-f", "raw", "-O", "qcow2", fw.Vars, p.Vars); err != nil {
+		t.Fatal(err)
+	}
+	ended := make(chan error, 1)
+	r, err = Start(tools, p, dir, nil, func(e error) { ended <- e })
+	if err != nil {
+		t.Fatal(err)
+	}
+	return r, dir, func() {
+		r.Off(time.Millisecond)
+		if err := <-ended; err != nil {
+			t.Error(err)
+		}
+	}
+}
+
+// TestShowsItsScreen starts the system in the file that ANY_BOOT names and
+// writes what its screen shows after ANY_WAIT to ANY_SHOTS, for a person to
+// look at. ANY_GUEST says which system of the catalog it is.
+func TestShowsItsScreen(t *testing.T) {
+	image, shots, name := os.Getenv("ANY_BOOT"), os.Getenv("ANY_SHOTS"), os.Getenv("ANY_GUEST")
+	if image == "" {
+		t.Skip("no ANY_BOOT")
+	}
+	c, _, err := catalog.Load(web.Files)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wait, err := time.ParseDuration(os.Getenv("ANY_WAIT"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	here := computer.Look(t.TempDir())
+	r, _, off := turnOn(t, name, c.Guests[name], here, here.Accel, func(p *Plan) { p.Image, p.Memory = image, 2 })
+	time.Sleep(wait)
+	shot := filepath.Join(shots, name+".png")
+	if err := r.Control.Do("screendump", map[string]any{"filename": shot, "format": "png"}, nil); err != nil {
 		t.Error(err)
 	}
+	var moment any
+	if err := r.Control.Do("human-monitor-command", map[string]any{"command-line": "savevm any"}, &moment); err != nil || moment != "" {
+		t.Error("a moment while it is on: ", moment, err)
+	}
+	if err := r.Control.Do("human-monitor-command", map[string]any{"command-line": "loadvm any"}, &moment); err != nil || moment != "" {
+		t.Error("back to the moment: ", moment, err)
+	}
+	off()
 }

@@ -32,7 +32,8 @@ jobs:
       matrix:
         include:
           - { name: Linux, on: ubuntu-latest }
-          - { name: Windows, on: windows-latest }
+          - { name: Windows, on: windows-latest, msystem: UCRT64, qemu: mingw-w64-ucrt-x86_64-qemu }
+          - { name: Windows on ARM, on: windows-11-arm, msystem: CLANGARM64, qemu: mingw-w64-clang-aarch64-qemu }
           - { name: Intel Mac, on: macos-15-intel }
           - { name: Apple Mac, on: macos-15 }
     steps:
@@ -49,16 +50,16 @@ jobs:
       - name: QEMU for Mac
         if: runner.os == 'macOS'
         env: { HOMEBREW_NO_AUTO_UPDATE: 1, HOMEBREW_NO_INSTALL_CLEANUP: 1 }
-        run: brew install --quiet qemu swtpm
+        run: brew install --quiet --overwrite qemu swtpm
       - name: QEMU for Windows
         if: runner.os == 'Windows'
         id: msys
         uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2.35.0
-        with: { msystem: UCRT64, update: true, install: mingw-w64-ucrt-x86_64-qemu }
+        with: { msystem: "${{ matrix.msystem }}", update: true, install: "${{ matrix.qemu }}" }
       - name: Let the tests find it
         if: runner.os == 'Windows'
         shell: pwsh
-        run: Add-Content $env:GITHUB_PATH "${{ steps.msys.outputs.msys2-location }}\ucrt64\bin"
+        run: Add-Content $env:GITHUB_PATH "${{ steps.msys.outputs.msys2-location }}\${{ matrix.msystem }}\bin"
       - run: qemu-system-x86_64 --version
       - run: go vet ./...
       - run: go test -v ./...

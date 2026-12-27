@@ -20,12 +20,13 @@ type Plan struct {
 	MAC      string
 	Code     string // the firmware
 	Vars     string // the firmware's memory, for this system only
+	Guarded  bool   // the firmware needs the chip's guarded mode
 	Disk     string
 	Image    string // an installer to start when the disk is empty
-	TPM      string // the socket of swtpm, or ""
+	TPM      string // the folder of its security chip, or ""
+	TPMAt    string // the socket of swtpm, when QEMU doesn't play the chip itself
 	Control  string // the socket for commands
 	Screen   string // the socket for the screen
-	Secure   bool
 	Clip     bool
 	Sound    bool
 	Moment   string // start from this saved moment
@@ -36,6 +37,14 @@ func windows(guest string) bool { return strings.HasPrefix(guest, "windows") }
 // esc doubles commas, which QEMU otherwise reads as the end of a value.
 func esc(path string) string { return strings.ReplaceAll(path, ",", ",,") }
 
+// Accel is how a system runs: the other chip's systems are always translated.
+func Accel(accel, arch, hostArch string) string {
+	if arch != hostArch {
+		return "tcg"
+	}
+	return accel
+}
+
 // Args are QEMU's arguments for a plan.
 func Args(p Plan) ([]string, error) {
 	var a []string
@@ -43,10 +52,7 @@ func Args(p Plan) ([]string, error) {
 	device := func(s string) { add("-device", s) }
 	arm, win := p.Arch == "arm64", windows(p.Guest)
 
-	accel := p.Accel
-	if p.Arch != p.HostArch {
-		accel = "tcg" // the other chip's systems are always translated
-	}
+	accel := Accel(p.Accel, p.Arch, p.HostArch)
 	cpu := "host"
 	if accel == "tcg" {
 		cpu = "max"
@@ -62,7 +68,7 @@ func Args(p Plan) ([]string, error) {
 		}
 	}
 	machine += ",pflash0=code,pflash1=vars"
-	if p.Secure && !arm && (accel == "tcg" || accel == "kvm") {
+	if p.Guarded {
 		machine += ",smm=on" // keeps the system inside away from the Secure Boot keys
 		add("-global", "driver=cfi.pflash01,property=secure,value=on")
 	}
@@ -128,7 +134,11 @@ func Args(p Plan) ([]string, error) {
 		device("virtserialport,chardev=clip,name=com.redhat.spice.0")
 	}
 	if p.TPM != "" {
-		add("-chardev", "socket,id=tpmio,path="+esc(p.TPM), "-tpmdev", "emulator,id=tpm,chardev=tpmio")
+		if p.TPMAt != "" {
+			add("-chardev", "socket,id=tpmio,path="+esc(p.TPMAt), "-tpmdev", "emulator,id=tpm,chardev=tpmio")
+		} else {
+			add("-tpmdev", "libtpms,id=tpm,path="+esc(p.TPM))
+		}
 		if arm {
 			device("tpm-tis-device,tpmdev=tpm")
 		} else {

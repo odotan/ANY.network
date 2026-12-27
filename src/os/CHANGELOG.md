@@ -1,5 +1,15 @@
 # Change log
 
+## 0.6.0 (Dec 27, 2026)
+PCs with an ARM chip, such as a Samsung Galaxy Book Go with its Snapdragon.
+
+- **A view of their own.** In "Run any system", pick ARM PC on the left, and how much memory it has. The app then shows what fits on it and how fast it runs.
+- **Made for ARM runs at full speed, made for Intel runs slowly.** Windows 11 and Linux have versions for ARM, and ANY OS Mac style gets one. Whole systems made for Intel have to be translated. Single programs for Intel are better off in Windows 11 itself, which opens them on an ARM chip.
+- **Small computers are told the truth.** A system that needs more memory than there is says so, and the app offers light ones first: Debian with a light desktop, and Alpine, new in the list, which is tiny and has words only.
+- **A warning before full speed.** Windows has a part that lets the app reach the chip. In 2022 the owner of a Galaxy Book Go wrote that Windows no longer started after turning it on, so the app says that first and turns on nothing by itself.
+- While a system is on there, a moment of it can't be saved. The app asks you to turn it off first.
+- The app itself is built and tested on GitHub's Windows computer with an ARM chip too.
+
 ## 0.5.0 (Dec 27, 2026)
 A real Linux runs inside the page now, in "Run any system".
 

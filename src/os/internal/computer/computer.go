@@ -5,7 +5,7 @@ package computer
 import "runtime"
 
 type Computer struct {
-	Kind   string `json:"kind"` // pc, mac-intel or mac-apple, as in the catalog
+	Kind   string `json:"kind"` // pc, pc-arm, mac-intel or mac-apple, as in the catalog
 	Model  string `json:"model"`
 	Chip   string `json:"chip"`
 	Memory int    `json:"memory"` // GB
@@ -15,6 +15,8 @@ type Computer struct {
 	Arch   string `json:"arch"`
 	// Accel is how QEMU reaches the chip: whpx, hvf, kvm, or tcg when it can't.
 	Accel string `json:"accel"`
+	// OffForMoments: here QEMU can't save a system while it is on (Windows on ARM).
+	OffForMoments bool `json:"offForMoments"`
 }
 
 func Arch() string {
@@ -30,6 +32,8 @@ func Kind(goos, goarch string) string {
 		return "mac-apple"
 	case goos == "darwin":
 		return "mac-intel"
+	case goarch == "arm64":
+		return "pc-arm"
 	}
 	return "pc"
 }
@@ -38,6 +42,7 @@ func Kind(goos, goarch string) string {
 func Look(dir string) Computer {
 	c := Computer{Kind: Kind(runtime.GOOS, runtime.GOARCH), OS: runtime.GOOS, Arch: Arch(), Cores: runtime.NumCPU()}
 	c.fill(dir)
+	c.OffForMoments = c.Accel == "whpx" && c.Arch == "arm64"
 	return c
 }
 
