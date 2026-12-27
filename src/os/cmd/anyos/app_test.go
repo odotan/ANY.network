@@ -107,7 +107,7 @@ func TestTheApp(t *testing.T) {
 	}
 	look()
 	t.Logf("%+v able %v", now.Computer, now.Able)
-	wanted := map[string]any{"version": "alpine", "memory": 1, "disk": 16, "cores": 1}
+	wanted := map[string]any{"version": "alpine", "memory": 1, "disk": 16, "cores": 2} // two, as the app itself picks
 	if file := os.Getenv("ANY_BOOT"); file != "" { // without the internet
 		wanted["version"], wanted["image"] = "file", file
 	}

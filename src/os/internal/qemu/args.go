@@ -115,9 +115,7 @@ func Args(p Plan) ([]string, error) {
 			format = "dmg"
 		}
 		add("-blockdev", format+",node-name=installer,read-only=on,file.driver=file,file.filename="+esc(p.Image))
-		if mac {
-			device("ide-hd,bus=ide.1,drive=installer")
-		} else if arm {
+		if arm || mac {
 			device("usb-storage,bus=usb.0,drive=installer,removable=on,bootindex=2")
 		} else {
 			device("ide-cd,drive=installer,bootindex=2")
@@ -175,6 +173,8 @@ func Args(p Plan) ([]string, error) {
 		}
 		if arm {
 			device("tpm-tis-device,tpmdev=tpm")
+		} else if accel == "whpx" { // it can't place the newer kind in memory
+			device("tpm-tis,tpmdev=tpm")
 		} else {
 			device("tpm-crb,tpmdev=tpm")
 		}

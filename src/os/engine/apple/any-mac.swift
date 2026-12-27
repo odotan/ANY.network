@@ -185,7 +185,7 @@ final class Runner: NSObject, NSApplicationDelegate, NSWindowDelegate, VZVirtual
         guard path.utf8.count < MemoryLayout.size(ofValue: address.sun_path) else { end(Failed(why: "the control address is too long")) }
         withUnsafeMutableBytes(of: &address.sun_path) { $0.copyBytes(from: path.utf8) }
         unlink(path)
-        let bound = withUnsafePointer(to: &address) { p in p.withMemoryRebound(to: sockaddr.self, capacity: 1) { bind(server, $0, socklen_t(MemoryLayout<sockaddr_un>.size)) } }
+        let bound = withUnsafePointer(to: &address) { p in p.withMemoryRebound(to: sockaddr.self, capacity: 1) { Darwin.bind(server, $0, socklen_t(MemoryLayout<sockaddr_un>.size)) } }
         guard bound == 0, Darwin.listen(server, 1) == 0 else { end(Failed(why: "the app can't be reached")) }
         signal(SIGPIPE, SIG_IGN)
         Thread.detachNewThread {
