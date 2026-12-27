@@ -10,19 +10,9 @@
 #include <string.h>
 #include <io.h>
 
-static inline char *index(const char *s, int c) { return strchr(s, c); }
-
-static inline char *strndup(const char *s, size_t most)
-{
-    size_t n = strnlen(s, most);
-    char *copy = malloc(n + 1);
-
-    if (copy) {
-        memcpy(copy, s, n);
-        copy[n] = 0;
-    }
-    return copy;
-}
+#define index(s, c) strchr(s, c)
+#define dprintf any_dprintf
+#define vdprintf any_vdprintf
 
 static inline int vdprintf(int fd, const char *format, va_list args)
 {

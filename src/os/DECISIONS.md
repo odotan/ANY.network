@@ -1,4 +1,4 @@
-# What runs where, and what we build on (checked Dec 26, 2026)
+# What runs where, and what we build on (checked Dec 26 and 27, 2026)
 
 ## Full speed or slow
 A system made for the computer's own kind of chip runs on the chip directly. The other kind has to be translated.
@@ -11,6 +11,21 @@ A system made for the computer's own kind of chip runs on the chip directly. The
 | The other chip's systems | slow | slow | good, with Hybrid Hypervisor (an M4 is like a 2020 13-inch MacBook Pro, its makers' own measurement) |
 
 3D games are the weak spot everywhere except macOS on a Mac, which gets Apple's own graphics part. UTM 5's DirectX for Windows is experimental.
+
+## PCs with an ARM chip (checked Dec 27, 2026)
+The sample is Samsung's Galaxy Book Go of 2021: a Snapdragon 7c Gen 2 with 4 or 8 GB of memory and Windows 11 Home or Pro (Samsung's data sheet of the NP340XLA).
+
+| | On an ARM PC |
+|---|---|
+| Mac | ANY OS Mac style for ARM. Needs 6 GB in the computer |
+| Windows | Windows 11 for ARM. Needs 8 GB in the computer |
+| Linux | made for ARM. Debian with a light desktop and Alpine fit in a computer with 4 GB |
+| Systems made for Intel | translated, slow |
+
+- **What full speed needs:** Windows 11 24H2 with the updates of April 2025 or newer, and the Windows Hypervisor Platform turned on (qemu.org/docs/master/system/whpx.html). QEMU says no more about which chips; Windows itself lists the 7c Gen 2 as supported (learn.microsoft.com, "Windows 11 supported Qualcomm processors"). The app asks Windows whether it is all there, and otherwise translates.
+- **The risk:** the owner of a Galaxy Book Go wrote in 2022, on Windows 10, that it no longer started after turning on Windows's own Linux and the Virtual Machine Platform (github.com/microsoft/WSL/issues/8810). A member of that project uses the same generation of chip without trouble (discussion 12995 there). So the app warns first. Better still, to do before anyone gets this app: turn it on for one start only, with `bcdedit`, so that a computer that hangs is back to normal after it is turned off and on.
+- **What QEMU can't do there:** save a system while it is on (`hw/intc/arm_gicv3_whpx.c` blocks it). A moment is saved while it is off.
+- **Memory:** Debian asks for 512 MB, and with a desktop 1 GB at least and 2 GB better (debian.org, installation guide for arm64, 3.4). The app leaves the computer itself 4 GB, or on one with less than 6 GB all but 1.
 
 ## Sources
 - Apple's license: up to two more copies of macOS, on an Apple computer that already runs macOS, for development, testing or personal use (text of the macOS 27 license as quoted at developer.apple.com/forums/thread/845455).
@@ -33,5 +48,5 @@ Next to it:
 Not chosen: VirtualBox (Mac on Apple chips can't run macOS, own drivers), Hyper-V (Windows only, not in Home), a UTM fork (Mac only).
 
 ## Found on the way
-- QEMU has no TPM on a Windows computer: its build file says "TPM emulation only available on POSIX systems" (meson.build in 11.2.0). So Windows 11 inside Windows needs a change to QEMU by us, or Hyper-V on Windows Pro. macOS and Linux hosts are fine with swtpm.
+- QEMU has no TPM on a Windows computer: its build file says "TPM emulation only available on POSIX systems" (meson.build in 11.2.0). Our own engine, which is being built now, puts libtpms inside QEMU instead.
 - QEMU asks for a key that Apple keeps in every Mac (`isa-applesmc,osk=`). We never ship it. On an Intel Mac the app has to read it from that Mac itself.

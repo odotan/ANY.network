@@ -168,12 +168,10 @@ func TestShowsItsScreen(t *testing.T) {
 	if err := r.Control.Do("screendump", map[string]any{"filename": shot, "format": "png"}, nil); err != nil {
 		t.Error(err)
 	}
-	var moment any
-	if err := r.Control.Do("human-monitor-command", map[string]any{"command-line": "savevm any"}, &moment); err != nil || moment != "" {
-		t.Error("a moment while it is on: ", moment, err)
-	}
-	if err := r.Control.Do("human-monitor-command", map[string]any{"command-line": "loadvm any"}, &moment); err != nil || moment != "" {
-		t.Error("back to the moment: ", moment, err)
+	if here.OffForMoments {
+		t.Log("no moments while it is on")
+	} else if err := r.Control.Save("any"); err != nil {
+		t.Error("a moment while it is on: ", err)
 	}
 	off()
 }

@@ -1,6 +1,6 @@
 # ANY OS
 
-Any system on any computer. Pick Mac, Windows or Linux, and it opens in a window, on a Windows PC, an Intel Mac or an Apple Mac.
+Any system on any computer. Pick Mac, Windows or Linux, and it opens in a window, on a Windows PC, with an Intel, AMD or ARM chip, an Intel Mac or an Apple Mac.
 
 - **Mac:** real macOS on Apple computers. Apple allows it nowhere else, so a PC gets ANY OS Mac style, our own system that works like a Mac.
 - **Windows:** Windows 11, from Microsoft's own file and with your own license.
@@ -24,6 +24,6 @@ It opens a page in your browser. Everything it makes stays in one folder on your
 - `web/js/tiny.js` and `tiny-linux/`: the small Linux that runs inside the page, and how it is built.
 - `site/`: the page at any.network/os. `sh tools/make-site.sh NEW-FOLDER` puts it together; what it makes is the folder `os/` of this project.
 
-`go test ./...` starts every system in the list with the QEMU that is installed. On GitHub this runs on Linux, Windows, an Intel Mac and an Apple Mac.
+`go test ./...` starts every system in the list with the QEMU that is installed. On GitHub this runs on Linux, Windows, Windows on ARM, an Intel Mac and an Apple Mac.
 
 What others made, and its licenses: [THIRD-PARTY.md](THIRD-PARTY.md).
