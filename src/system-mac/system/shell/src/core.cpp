@@ -213,13 +213,18 @@ void Core::key(const QList<quint32> &keys)
 
 void Core::shortcuts()
 {
-    const QList<std::pair<QString, QKeySequence>> list{{"find", Qt::META | Qt::Key_Space}, {"apps", Qt::Key_F4}, {"lock", Qt::META | Qt::CTRL | Qt::Key_Q},
-        {"notices", Qt::META | Qt::Key_N | Qt::ALT}, {"controls", Qt::META | Qt::ALT | Qt::Key_C}, {"dock", Qt::META | Qt::ALT | Qt::Key_D}, {"force", Qt::META | Qt::ALT | Qt::Key_Escape},
-        {"quit", Qt::META | Qt::Key_Q}, {"hide", Qt::META | Qt::Key_H}, {"minimize", Qt::META | Qt::Key_M}, {"settings", Qt::META | Qt::Key_Comma}};
-    for (const auto &[name, keys] : list) {
+    using K = QKeyCombination; const auto cmd = Qt::META, alt = Qt::ALT, ctrl = Qt::CTRL;
+    const QMap<QString, QList<K>> list{{"find", {cmd | Qt::Key_Space}}, {"apps", {K(Qt::Key_F4), K(Qt::Key_LaunchD)}}, {"lock", {cmd | ctrl | Qt::Key_Q}},
+        {"notices", {cmd | alt | Qt::Key_N}}, {"controls", {cmd | alt | Qt::Key_C}}, {"dock", {cmd | alt | Qt::Key_D}}, {"force", {cmd | alt | Qt::Key_Escape}},
+        {"quit", {cmd | Qt::Key_Q}}, {"hide", {cmd | Qt::Key_H}}, {"minimize", {cmd | Qt::Key_M}}, {"settings", {cmd | Qt::Key_Comma}},
+        // The keys every laptop has for sound and light
+        {"louder", {K(Qt::Key_VolumeUp)}}, {"quieter", {K(Qt::Key_VolumeDown)}}, {"mute", {K(Qt::Key_VolumeMute)}}, {"brighter", {K(Qt::Key_MonBrightnessUp)}}, {"dimmer", {K(Qt::Key_MonBrightnessDown)}},
+        {"keysUp", {K(Qt::Key_KeyboardBrightnessUp)}}, {"keysDown", {K(Qt::Key_KeyboardBrightnessDown)}}};
+    for (const auto &[name, keys] : list.asKeyValueRange()) {
         auto *a = new QAction(name, this);
         a->setObjectName("any-" + name);
-        KGlobalAccel::setGlobalShortcut(a, keys);
-        connect(a, &QAction::triggered, this, [this, name] { Q_EMIT shortcut(name); });
+        QList<QKeySequence> all; for (const K &k : keys) all << QKeySequence(k);
+        KGlobalAccel::setGlobalShortcut(a, all);
+        connect(a, &QAction::triggered, this, [this, name = name] { Q_EMIT shortcut(name); });
     }
 }

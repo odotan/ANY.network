@@ -45,6 +45,7 @@ public Q_SLOTS:
     // the machine
     void set(const QString &what, const QVariant &value) { Linux::self()->set(what, value); }
     void power(const QString &what) { Linux::self()->power(what); }
+    void join(const QString &name, const QString &password) { Linux::self()->join(name, password); }
     void copyText(const QString &text);
     QString run(const QString &line, const QString &folder) { return Linux::self()->run(line, folder); }
 
@@ -52,6 +53,7 @@ Q_SIGNALS:
     void windowsChanged();
     void appsChanged();
     void machineChanged();
+    void joined(const QString &name, const QString &wrong);
     void filesChanged();
     void shortcut(const QString &name);
     void closeAsked();

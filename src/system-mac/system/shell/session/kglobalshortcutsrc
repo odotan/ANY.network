@@ -1,5 +1,5 @@
 [kwin]
-Overview=Ctrl+Up\tF3,Meta+W,Toggle Overview
+Overview=Ctrl+Up\tF3\tLaunch (C),Meta+W,Toggle Overview
 Walk Through Windows=Meta+Tab,Alt+Tab,Walk Through Windows
 Walk Through Windows (Reverse)=Meta+Shift+Tab,Alt+Shift+Tab,Walk Through Windows (Reverse)
 Walk Through Windows of Current Application=Meta+`,Alt+`,Walk Through Windows of Current Application

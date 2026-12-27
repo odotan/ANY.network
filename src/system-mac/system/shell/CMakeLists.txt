@@ -25,6 +25,6 @@ install(DIRECTORY ${CMAKE_SOURCE_DIR}/../../desktop/ DESTINATION share/any-os/de
 install(DIRECTORY web/ DESTINATION share/any-os/real)
 install(DIRECTORY place/ DESTINATION share/kwin/scripts/any-place)
 install(FILES any-shell.desktop DESTINATION share/applications)
-install(FILES session/kwinrc session/kglobalshortcutsrc DESTINATION share/any-os/session)
+install(FILES session/kwinrc session/kglobalshortcutsrc session/kcminputrc DESTINATION share/any-os/session)
 install(PROGRAMS session/any-session DESTINATION bin)
 install(FILES session/any-os.desktop DESTINATION share/wayland-sessions)

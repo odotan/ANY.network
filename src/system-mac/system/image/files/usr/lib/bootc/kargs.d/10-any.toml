@@ -1,0 +1,3 @@
+# any.stick: the computer's own disks can only be read. efi=noruntime and the pstore line:
+# nothing is written to the computer's own start-up memory either.
+kargs = ["any.stick=1", "efi=noruntime", "efi_pstore.pstore_disable=1", "quiet", "loglevel=3", "vt.global_cursor_default=0"]

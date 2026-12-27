@@ -144,6 +144,7 @@ Host::Host(Page *p) : QObject(p), page(p)
     connect(Core::self(), &Core::appsChanged, this, &Host::appsChanged);
     connect(Disk::self(), &Disk::changed, this, &Host::filesChanged);
     connect(Linux::self(), &Linux::changed, this, &Host::machineChanged);
+    connect(Linux::self(), &Linux::joined, this, &Host::joined);
     if (p->part == "shell") connect(Core::self(), &Core::shortcut, this, &Host::shortcut);
     connect(p, &Page::closeAsked, this, &Host::closeAsked);
 }

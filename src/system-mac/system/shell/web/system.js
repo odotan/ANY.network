@@ -10,6 +10,7 @@ const read = () => { system.battery = machine.battery || null; };
 read();
 host.machineChanged.connect(() => { machine = JSON.parse(host.machine); read(); system.changed.emit(); });
 Object.defineProperty(system, 'online', { get: () => machine.online !== false });
+Object.defineProperty(system, 'network', { get: () => machine.network });
 Object.defineProperty(system, 'machine', { get: () => machine });
 system.copyText = async text => { host.copyText(text); return true; };
 system.real = true;         // it runs on the computer itself, not in a browser

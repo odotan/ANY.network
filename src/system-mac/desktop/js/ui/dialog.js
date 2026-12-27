@@ -7,13 +7,13 @@ import { appIcon } from '../art/app-icons.js';
 import { play } from '../core/sound.js';
 
 /** ask({icon, title, text, yes:'Delete', no:'Cancel', more:'Don’t save', field:'name', risk}) gives
-    'yes', 'more' or null; with a field, the typed text or null. */
-export function ask({ icon = 'welcome', title, text, yes = 'OK', no = 'Cancel', more, field, body, risk, sound = true }) {
+    'yes', 'more' or null; with a field, the typed text or null (secret hides it). */
+export function ask({ icon = 'welcome', title, text, yes = 'OK', no = 'Cancel', more, field, secret, body, risk, sound = true }) {
   return new Promise(resolve => {
     const last = document.activeElement;
-    const input = field != null && h('input', { value: field, 'aria-label': title, spellcheck: false });
+    const input = field != null && h('input', { type: secret ? 'password' : 'text', value: field, 'aria-label': title, spellcheck: false });
     const end = answer => { off(); back.remove(); last?.focus?.({ preventScroll: true }); resolve(answer); };
-    const ok = () => end(input ? input.value.trim() || null : 'yes');
+    const ok = () => end(input ? (secret ? input.value : input.value.trim()) || null : 'yes');
     const box = glass(h('div.dialog', { role: 'alertdialog', 'aria-modal': true, 'aria-label': title },
       h('div.ic', appIcon(icon)), h('h2', title), text && h('p', text), body, input && h('div.field', input),
       h('div.row', no && button(no, () => end(null)), more && button(more, () => end('more')), button(yes, ok, risk ? 'main risk-main' : 'main'))));

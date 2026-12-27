@@ -114,7 +114,7 @@ function drawStatus() {
   fill($('#bar-right'),
     settings.get('quiet') && icon('moon', 'Do not disturb is on', () => settings.flip('quiet')),
     b && h('button.bar-item.batt', { type: 'button', title: `Battery ${Math.round(b.level * 100)}%${b.charging ? ', charging' : ''}`, onclick: () => shell.controls() }, h('span.hide-narrow', `${Math.round(b.level * 100)}%`), h('i', { class: b.charging ? 'on' : '' }, h('b', { style: { width: `${Math.max(8, b.level * 100)}%` } }))),
-    icon(on ? 'wifi' : 'offline', on ? 'Online' : 'Offline', () => shell.controls()),
+    icon(on ? 'wifi' : 'offline', on ? system.network || 'Online' : 'Offline', e => shell.networks ? shell.networks(e.currentTarget) : shell.controls()),
     icon('find', 'Find', () => shell.find()), icon('controls', 'Controls', () => shell.controls()),
     h('button.bar-item.clock', { type: 'button', 'aria-label': 'Notifications and widgets', onclick: () => shell.notices() }, h('span.hide-narrow', now.toLocaleDateString('en', { weekday: 'short', day: 'numeric', month: 'short' })), h('span', t)));
 }

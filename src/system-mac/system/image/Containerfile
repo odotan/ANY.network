@@ -1,6 +1,7 @@
-# The recipe for ANY OS. One file for three kinds of computer:
+# The recipe for ANY OS. One file for each kind of computer:
 #   MACHINE=pc    PCs, older Intel Macs, and virtual machines on them
 #   MACHINE=t2    Intel Macs from 2018 to 2020, with Apple's T2 chip
+#   MACHINE=mb12  the 12-inch MacBook of 2016 and 2017
 #   MACHINE=arm   ARM: a virtual machine (UTM) on every Mac with an M chip, and ARM computers
 # Made from the folder above this one:
 #   podman build --build-arg MACHINE=pc -t any-os:pc -f system/image/Containerfile .
@@ -15,29 +16,57 @@ COPY desktop /src/desktop
 COPY system/shell /src/system/shell
 RUN cmake -G Ninja -S /src/system/shell -B /b -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr && cmake --build /b && DESTDIR=/out cmake --install /b
 
-# 2. The system
+# 2. Sound for the 12-inch MacBook: Linux itself only plays through its headphone socket. The driver is
+# github.com/leifliddy/macbook12-audio-driver (GPL 2 or later), read at this commit. It takes the kernel's own
+# sound code from kernel.org, checks it by its checksum, and builds against exactly the kernel below.
+FROM quay.io/fedora/fedora-bootc:${FEDORA} AS sound
+ARG MACHINE=pc
+RUN mkdir -p /out && if [ "$MACHINE" = mb12 ]; then \
+      KVER=$(ls /usr/lib/modules | tail -1) && dnf -y install --setopt=install_weak_deps=False "kernel-devel-$KVER" gcc make git-core patch xz elfutils-libelf-devel \
+      && git clone -q https://github.com/leifliddy/macbook12-audio-driver /tmp/sound && cd /tmp/sound && git checkout -q e204ce5649c9a48b2e73109a0d102139b75b66bb \
+      && ./prepare.cirrus.driver.sh "$KVER" && make KERNELRELEASE="$KVER" && make KERNELRELEASE="$KVER" install \
+      && find "/usr/lib/modules/$KVER/updates" -name '*.ko*' | grep . && mkdir -p "/out/usr/lib/modules/$KVER" /out/usr/share/wireplumber/wireplumber.conf.d \
+      && cp -r "/usr/lib/modules/$KVER/updates" "/out/usr/lib/modules/$KVER/" \
+      && cp contrib/wireplumber/wireplumber.conf.d/51-macbook-cs4208-softvol.conf /out/usr/share/wireplumber/wireplumber.conf.d/; fi
+
+# 3. The system
 FROM quay.io/fedora/fedora-bootc:${FEDORA}
 ARG MACHINE=pc
 RUN dnf -y install --setopt=install_weak_deps=False \
       kwin kwin-wayland qt6-qtwayland xorg-x11-server-Xwayland layer-shell-qt qt6-qtwebengine qt6-qtwebchannel qt6-qtsvg kf6-kwindowsystem kf6-kglobalaccel kf6-kiconthemes kwayland kdecoration kglobalacceld \
       mesa-dri-drivers mesa-vulkan-drivers pipewire pipewire-pulseaudio pipewire-alsa wireplumber alsa-sof-firmware NetworkManager-wifi wpa_supplicant bluez upower power-profiles-daemon \
-      xdg-desktop-portal xdg-desktop-portal-gtk xdg-user-dirs xdg-utils polkit-kde plasma-integration plasma-breeze breeze-icon-theme breeze-cursor-theme adwaita-icon-theme gsettings-desktop-schemas dconf greetd flatpak \
+      xdg-desktop-portal xdg-desktop-portal-gtk xdg-user-dirs xdg-utils polkit-kde plasma-integration plasma-breeze breeze-icon-theme breeze-cursor-theme adwaita-icon-theme gsettings-desktop-schemas dconf greetd flatpak zram-generator-defaults python3 \
       firefox konsole loupe papers showtime gnome-text-editor \
       rsms-inter-fonts google-noto-sans-vf-fonts google-noto-sans-hebrew-vf-fonts google-noto-sans-arabic-vf-fonts google-noto-color-emoji-fonts linux-firmware \
  && (dnf -y install --setopt=install_weak_deps=False plasma-milou || dnf -y install --setopt=install_weak_deps=False '*/qml/org/kde/milou/qmldir') \
  && dnf clean all
 
-# Intel Macs with the T2 chip: the kernel and helpers of the t2linux project
+# Intel Macs with the T2 chip: the kernel and helpers of the t2linux project. Its own way to fetch the Wi-Fi files
+# reads the Mac's disk by itself; ours asks the person first (stick/), and keeps only the part that renames them.
 RUN if [ "$MACHINE" = t2 ]; then \
       dnf -y install 'dnf5-command(copr)' && dnf -y copr enable sharpenedblade/t2linux \
       && dnf -y swap --from-repo=copr:copr.fedorainfracloud.org:sharpenedblade:t2linux kernel kernel \
       && dnf -y install t2linux-config t2linux-scripts t2fanrd t2linux-audio && systemctl enable t2fanrd \
-      && echo 'force_drivers+=" apple-bce hid-apple "' > /usr/lib/dracut/dracut.conf.d/any-t2.conf \
-      && mkdir -p /usr/lib/bootc/kargs.d && echo 'kargs = ["intel_iommu=on", "iommu=pt", "mem_sleep_default=s2idle"]' > /usr/lib/bootc/kargs.d/t2.toml \
-      && KVER=$(ls /usr/lib/modules | tail -1) && dracut --force --no-hostonly --reproducible --add ostree "/usr/lib/modules/$KVER/initramfs.img" "$KVER" && dnf clean all; fi
+      && systemctl mask get-apple-firmware.service \
+      && mkdir -p /usr/libexec/any-os && sed -n "/^python3 - .*<<'EOF'/,/^EOF/p" /usr/libexec/get-apple-firmware | sed '1d;$d' > /usr/libexec/any-os/mac-firmware.py && python3 -m py_compile /usr/libexec/any-os/mac-firmware.py \
+      && echo 'kargs = ["intel_iommu=on", "iommu=pt"]' > /usr/lib/bootc/kargs.d/20-t2.toml && dnf clean all; fi
+# The 12-inch MacBook: keyboard and trackpad speak through a chip that some kernels find late; light sleep keeps its sound alive
+RUN if [ "$MACHINE" = mb12 ]; then \
+      printf 'intel_lpss_pci\nspi_pxa2xx_platform\napplespi\n' > /usr/lib/modules-load.d/any-mb12.conf \
+      && echo 'kargs = ["mem_sleep_default=s2idle"]' > /usr/lib/bootc/kargs.d/20-mb12.toml; fi
+# The Macs' own files need no other maker's: leaving those out halves the download
+RUN if [ "$MACHINE" = t2 ] || [ "$MACHINE" = mb12 ]; then \
+      gone=$(rpm -qa --qf '%{NAME}\n' | grep -E '^(nvidia-gpu|atheros|mt7xxx|realtek|qcom-.*|qcom|iwlwifi-.*|iwlegacy|nxpwireless|libertas|tiwilink|mediatek|mrvlprestera|mlxsw_spectrum|netronome|liquidio|qed|dvb|cirrus-audio)-?firmware$' | sort -u); echo "without: $gone"; [ -z "$gone" ] || rpm -e --nodeps $gone; fi
 
+COPY --from=sound /out/ /
 COPY --from=make /out/ /
 COPY system/image/files/ /
+# The early part of the start, once more, with the rule that leaves the computer's own disks alone
+RUN chmod 755 /usr/libexec/any-os/mac-wifi && systemctl enable any-mac-wifi && KVER=$(ls /usr/lib/modules | tail -1) && depmod "$KVER" \
+ && dracut --force --no-hostonly --reproducible --add ostree "/usr/lib/modules/$KVER/initramfs.img" "$KVER" 2>&1 | grep -iE "error|fail" ; \
+    KVER=$(ls /usr/lib/modules | tail -1); lsinitrd "/usr/lib/modules/$KVER/initramfs.img" | grep -E "any-inside|blockdev|usb-storage|uas\.ko|t2bce" ; \
+    lsinitrd "/usr/lib/modules/$KVER/initramfs.img" | grep -q any-inside \
+ && for m in applespi brcmfmac hci_bcm4377 snd_hda_codec_cs420x hid_apple; do modinfo -k "$KVER" -F filename $m || echo "without $m"; done
 # Our own name. The makers of the base ask that a changed copy doesn't carry theirs, nor their logo.
 RUN dnf -y swap fedora-logos generic-logos || dnf -y install generic-logos; \
     glib-compile-schemas /usr/share/glib-2.0/schemas \

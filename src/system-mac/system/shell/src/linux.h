@@ -14,9 +14,11 @@ public:
     QJsonObject state() const { return now; }
     void set(const QString &what, const QVariant &v);
     void power(const QString &what);
+    void join(const QString &name, const QString &password);
     QString run(const QString &line, const QString &folder);
 Q_SIGNALS:
     void changed();
+    void joined(const QString &name, const QString &wrong);
 private:
     Linux();
     void read();

@@ -22,9 +22,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: PC and Intel, machine: pc, on: ubuntu-24.04 }
-          - { name: Intel Macs with T2, machine: t2, on: ubuntu-24.04 }
-          - { name: ARM and Apple M chips, machine: arm, on: ubuntu-24.04-arm }
+          - { name: MacBook Pro 2018, machine: t2, file: MacBook-Pro-2018, on: ubuntu-24.04 }
+          - { name: MacBook 12-inch 2017, machine: mb12, file: MacBook-12-inch-2017, on: ubuntu-24.04 }
+          - { name: PC, machine: pc, file: PC, on: ubuntu-24.04 }
+          - { name: ARM and Apple M chips, machine: arm, file: ARM, on: ubuntu-24.04-arm }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -32,7 +33,7 @@ jobs:
         run: |
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/.ghcup || true
           sudo apt-get update -q
-          sudo apt-get install -qy --no-install-recommends qemu-utils mtools dosfstools podman ${{ matrix.machine == 'arm' && 'qemu-system-arm qemu-efi-aarch64 ipxe-qemu' || 'qemu-system-x86 ovmf' }}
+          sudo apt-get install -qy --no-install-recommends qemu-utils mtools dosfstools gdisk python3-pil podman ${{ matrix.machine == 'arm' && 'qemu-system-arm qemu-efi-aarch64 ipxe-qemu' || 'qemu-system-x86 ovmf' }}
           sudo chmod 666 /dev/kvm || echo "no KVM here"
           df -h / ; podman --version
       - name: Build the system
@@ -47,9 +48,9 @@ jobs:
           sudo podman run --rm --privileged --security-opt label=type:unconfined_t -v ./system/image/disk.toml:/config.toml:ro -v ./out:/output -v /var/lib/containers/storage:/var/lib/containers/storage \
             quay.io/centos-bootc/bootc-image-builder:latest --type raw --rootfs ext4 localhost/any-os-mac:latest
           sudo podman images --digests; sudo chown -R "$USER" out
-          V=$(sed -n "s/.*VERSION = '\(.*\)'.*/\1/p" desktop/js/core/system.js); mv out/image/disk.raw "out/any-os-mac-$V-${{ matrix.machine }}.img"; ls -lsh out; df -h /
+          V=$(sed -n "s/.*VERSION = '\(.*\)'.*/\1/p" desktop/js/core/system.js); mv out/image/disk.raw "out/ANY-OS-$V-${{ matrix.file }}.img"; bash system/image/stick.sh out/*.img ${{ matrix.machine }}; ls -lsh out; df -h /
       - name: Start it
-        run: python3 system/test/start.py out/*.img pictures ${{ matrix.machine == 'arm' && '--arm --minutes 75 --settle 200' || '--minutes 15' }}
+        run: python3 system/test/start.py out/*.img pictures --show ${{ matrix.machine == 'arm' && '--arm --minutes 75 --settle 200' || '--minutes 15' }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -58,8 +59,10 @@ jobs:
             src/system-mac/pictures/*.png
             src/system-mac/pictures/serial.log
             src/system-mac/out/parts.tsv
+      - name: Pack it
+        run: xz -T0 -6 --verbose out/*.img 2>&1 | tail -1; ls -l out/*.xz; sha256sum out/*.xz
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: any-os-mac-${{ matrix.machine }}
-          path: src/system-mac/out/*.img
-          retention-days: 30
+          path: src/system-mac/out/*.img.xz
+          archive: false
+          retention-days: 90

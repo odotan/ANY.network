@@ -29,6 +29,8 @@ Nothing below is changed by us. Every package comes signed from the project that
 | Breeze, Adwaita | icons and looks inside Linux apps | invent.kde.org, gitlab.gnome.org | LGPL |
 | Noto Sans, Noto Emoji | Hebrew, Arabic and other letters, emoji | github.com/notofonts, github.com/googlefonts/noto-emoji | OFL 1.1 |
 
-The build for Intel Macs with the T2 chip takes its kernel and helpers from the t2linux project (t2linux.org, GPL 2).
+The build for Intel Macs with the T2 chip takes its kernel and helpers from the t2linux project (t2linux.org, GPL 2; its firmware script, MIT, renames the files that a person copies from their own macOS). No file of Apple's is in it.
+
+The build for the 12-inch MacBook has the sound driver of github.com/leifliddy/macbook12-audio-driver (GPL 2 or later) at commit `e204ce5649c9a48b2e73109a0d102139b75b66bb`, built with the kernel's own sound code from kernel.org.
 
 The build itself uses bootc-image-builder (github.com/osbuild/bootc-image-builder, Apache 2.0), QEMU (GPL 2), neither of which is in the system.

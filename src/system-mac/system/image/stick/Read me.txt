@@ -1,0 +1,8 @@
+ANY OS on a stick
+
+It runs from this stick. It can read your Mac's own disk, and never writes to it.
+
+1. In macOS, open "Wi-Fi for ANY OS" once. It copies your Mac's own Wi-Fi files to this stick.
+2. Shut the Mac down. Start it with the Option key held, and choose "EFI Boot".
+
+Taking the stick out while ANY OS runs stops it. Shut it down first, from the menu at the top left.

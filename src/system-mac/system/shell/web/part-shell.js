@@ -11,10 +11,13 @@ import { startDock } from '/js/shell/dock.js';
 import '/js/shell/desktop.js';
 import '/js/shell/find.js';
 import { shell } from '/js/shell/shell.js';
+import { glass } from '/js/ui/glass.js';
+import { glyph } from '/js/art/glyphs.js';
 import { say, hear } from './link.js';
 import { live, openMenu, closeMenus, menuOpen } from './menu.js';
 import { openReal } from './forward.js';
 import { system } from './system.js';
+import './networks.js';
 openReal(shell);
 shell.overview = () => host.kwin('Overview');
 const sleep = shell.sleep; shell.sleep = () => { shell.lock(); host.power('sleep'); };
@@ -38,7 +41,19 @@ let poke; const wmTouched = () => { clearTimeout(poke); poke = setTimeout(nudge,
 
 startBar(); startDock();
 say({ ask: 'menus' });
+
+/* The keyboard's own keys for sound and light, and the small picture of how far they went */
+const osd = glass(h('div.osd', { 'aria-hidden': true })); let osdGone;
+const level = (sign, now) => { osd.replaceChildren(glyph(sign), h('i', h('b', { style: { width: `${now}%` } }))); document.body.append(osd); clearTimeout(osdGone); osdGone = setTimeout(() => osd.remove(), 1400); };
+const step = (id, by, sign) => { const v = Math.max(id === 'brightness' ? 1 : 0, Math.min(100, settings.get(id) + by)); settings.set(id, v); level(sign, v); };
+const nudgeSound = by => { if (system.machine.muted) host.set('muted', false); step('volume', by, 'sound'); }, nudgeLight = by => step('brightness', by, 'sun');
+
+/* A computer has to be told once which time zone it is in */
+settings.on('zone', z => { if (z !== system.machine.zone) host.set('zone', z); });
+if (/^(Etc\/)?(UTC|GMT|Universal)?$/.test(system.machine.zone || '')) setTimeout(() => shell.note('Is the clock right?', 'Tell this computer which time zone it is in.', 'settings', { acts: [['Set the time zone', () => wm.open('settings', 'dock')]] }), 9000);
 host.shortcut.connect(name => ({ find: () => shell.find(), apps: () => shell.apps(), lock: () => shell.lock(), notices: () => shell.notices(), controls: () => shell.controls(), dock: () => settings.flip('dockHide'), force: () => wm.open('activity'), settings: () => wm.open('settings'),
+  louder: () => nudgeSound(6), quieter: () => nudgeSound(-6), mute: () => { const m = !system.machine.muted; host.set('muted', m); level('sound', m ? 0 : settings.get('volume')); },
+  brighter: () => nudgeLight(6), dimmer: () => nudgeLight(-6), keysUp: () => host.set('keys', 1), keysDown: () => host.set('keys', -1),
   quit: () => wm.quit(wm.frontApp), hide: () => wm.hide(wm.frontApp), minimize: () => wm.active?.minimize() }[name]?.()));
 
 /* The machine's own volume, light and radios follow the controls, and the other way round */

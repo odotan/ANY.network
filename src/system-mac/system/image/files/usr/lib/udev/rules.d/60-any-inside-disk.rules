@@ -1,0 +1,10 @@
+# Started from a stick, ANY OS never writes to the computer's own disks: the kernel itself
+# refuses. "any.stick" is on the start line of every stick (see kargs.d/10-any.toml).
+ACTION=="remove", GOTO="any_end"
+SUBSYSTEM!="block", GOTO="any_end"
+KERNEL!="nvme*|sd*|mmcblk*", GOTO="any_end"
+IMPORT{cmdline}="any.stick"
+ENV{any.stick}!="1", GOTO="any_end"
+SUBSYSTEMS=="usb", GOTO="any_end"
+ATTR{ro}=="0", RUN+="/usr/sbin/blockdev --setro /dev/%k"
+LABEL="any_end"

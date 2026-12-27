@@ -55,7 +55,7 @@ shell.controls = () => {
   const offs = [];
   const mode = h('button.tile', { type: 'button', onclick: () => { settings.set('mode', isDark() ? 'light' : 'dark'); setMode(); } }, h('span.rd', glyph('look')), h('span', h('b', 'Appearance'), h('small')));
   const setMode = () => { mode.classList.toggle('on', isDark()); mode.querySelector('small').textContent = isDark() ? 'Dark' : 'Light'; }; setMode(); offs.push(settings.on('mode', () => setTimeout(setMode)));
-  fill(body, flip('wifi', 'wifi', 'Wi-Fi', system.online ? 'Connected' : 'No network', 'Off'), flip('bluetooth', 'tooth', 'Bluetooth', 'On', 'Off'), flip('quiet', 'moon', 'Do not disturb', 'On', 'Off'), mode,
+  fill(body, flip('wifi', 'wifi', 'Wi-Fi', system.online ? system.network || 'Connected' : 'No network', 'Off'), flip('bluetooth', 'tooth', 'Bluetooth', 'On', 'Off'), flip('quiet', 'moon', 'Do not disturb', 'On', 'Off'), mode,
     slide('brightness', 'sun'), slide('volume', 'sound'), slide('glass', 'look'),
     h('button.tile', { type: 'button', onclick: async () => { shell.close(); await system.fullScreen(!document.fullscreenElement); } }, h('span.rd', glyph('full')), h('span', h('b', 'Whole screen'), h('small', 'Hide the browser'))),
     h('button.tile', { type: 'button', onclick: () => { shell.close(); shell.lock(); } }, h('span.rd', glyph('lock')), h('span', h('b', 'Lock'), h('small', 'Lock screen'))));

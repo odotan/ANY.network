@@ -1,5 +1,17 @@
 # Change log
 
+## 0.6.0 (Dec 27, 2026)
+ANY OS on a USB stick, with a file of its own for two Macs: the MacBook Pro of 2018 and the 12-inch MacBook of 2017.
+
+- **It leaves the computer alone:** started from a stick, the system itself refuses to write to the computer's own disks or to its start-up memory. Every build is checked for it: the test computer's disk is compared byte by byte afterwards.
+- **MacBook Pro 2018:** the kernel of the t2linux project, for its keyboard, trackpad, sound and Touch Bar. Its Wi-Fi chip runs on files only macOS has, so the stick has "Wi-Fi for ANY OS" on it. Opened once in macOS, it copies them to the stick.
+- **MacBook 12-inch:** a sound driver, because Linux itself only plays through the headphone socket there.
+- **Wi-Fi:** the sign in the menu bar opens the list of networks, and asks for the password.
+- **Keys:** sound, light, the light under the keys, and the overview and apps keys of a Mac keyboard work, with a small picture of how far they went.
+- **Trackpad:** scrolling follows the fingers, a tap clicks, two fingers right-click.
+- A time zone in Settings, and a question about it at the first start. Sharp on Retina screens.
+- Fixed: icons inside the small pictures of other desktops in the overview were too big.
+
 ## 0.5.0 (Dec 26, 2026)
 ANY OS is a real system now, not only a page in a browser. The same desktop, from the same files, draws a real computer's screen.
 

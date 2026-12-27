@@ -40,6 +40,8 @@ export const SCHEMA = [
   { id: 'deskIcons', pane: 'dock', label: 'Show files on the desktop', type: 'switch', def: true },
   { id: 'widgets', pane: 'dock', label: 'Show widgets on the desktop', type: 'switch', def: true, words: 'clock calendar' },
   { id: 'clock24', pane: 'dock', label: '24-hour clock', type: 'switch', def: true, words: 'time' },
+  // A browser already knows where it is; a computer has to be told once
+  ...(system.real ? [{ id: 'zone', pane: 'dock', label: 'Time zone', type: 'choice', menu: true, own: true, def: system.machine.zone || 'UTC', options: [...new Set(['UTC', system.machine.zone || 'UTC', ...Intl.supportedValuesOf('timeZone')])].sort().map(z => [z, z.replaceAll('_', ' ')]), words: 'clock hour country city' }] : []),
 
   { id: 'titleTap', pane: 'windows', label: 'Double-click a window’s title bar to', type: 'choice', def: 'zoom', options: [['zoom', 'Zoom'], ['fill', 'Fill'], ['min', 'Minimize']] },
   { id: 'edgeTile', pane: 'windows', label: 'Drag windows to screen edges to tile', type: 'switch', def: true, words: 'snap split' },

@@ -16,3 +16,6 @@ html, body { background: none !important; }
 .win-side { scrollbar-width: none; }
 /* "Whole screen" hides a browser, and there is none here */
 [data-part=shell] .controls .tile:nth-last-child(2) { display: none; } [data-part=shell] .controls .tile:last-child { grid-column: 1 / -1; }
+/* Shown for a moment when a sound or light key is pressed */
+.osd { position: fixed; z-index: 45; top: 44px; left: 50%; margin-left: -110px; width: 220px; height: 44px; border-radius: 22px; display: flex; align-items: center; gap: 12px; padding: 0 18px; pointer-events: none; }
+.osd svg { width: 18px; height: 18px; } .osd i { flex: 1; height: 6px; border-radius: 3px; background: var(--fill, rgba(128,136,150,.3)); overflow: hidden; } .osd b { display: block; height: 100%; background: currentColor; border-radius: 3px; }

@@ -1,0 +1,10 @@
+[Unit]
+Description=Wi-Fi files for Macs with a T2 chip
+Before=NetworkManager.service greetd.service
+After=local-fs.target systemd-udev-settle.service
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/any-os/mac-wifi
+[Install]
+WantedBy=multi-user.target

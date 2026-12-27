@@ -5,10 +5,22 @@ say() { echo "ANY-CHECK $*" | tee /dev/console /dev/ttyS0 /dev/ttyAMA0 2>/dev/nu
 # As the person, inside their running desktop: with everything the desktop itself was started with
 as() { mapfile -d '' -t env <"/proc/$(pgrep -x any-shell | head -1)/environ"; runuser -u any -- env -i "${env[@]}" "$@"; }
 S=${SETTLE:-20}; home=/var/home/any
-for i in $(seq 150); do pgrep -x any-shell >/dev/null && pgrep -x kwin_wayland >/dev/null && break; sleep 2; done
+for i in $(seq 60); do pgrep -x any-shell >/dev/null && pgrep -x kwin_wayland >/dev/null && break; sleep 2; done
 . /usr/lib/os-release; say "system $PRETTY_NAME, Linux $(uname -r) on $(uname -m)"
 pgrep -x kwin_wayland >/dev/null && say "ok windows" || say "NO windows"
 pgrep -x any-shell >/dev/null && say "ok desktop" || say "NO desktop"
+if ! pgrep -x any-shell >/dev/null; then      # say why, as far as the system knows
+  say "why versions $(rpm -q kwin kwin-libs qt6-qtbase qt6-qtwebengine layer-shell-qt mesa-dri-drivers plasma-integration | tr '\n' ' ')"
+  journalctl -b --no-pager -o short-monotonic _UID=1000 | grep -vE '#[0-9]+ |Stack trace|ELF object|Module /' | cut -c1-230 | head -60 | while read -r l; do say "why $l"; done
+  coredumpctl --no-pager --no-legend list 2>/dev/null | head -5 | while read -r l; do say "why core $l"; done
+  for x in kwin_wayland any-shell; do coredumpctl --no-pager info -1 "$x" 2>/dev/null | sed -n '/Stack trace of thread/,/^$/p' | head -34 | while read -r l; do say "why $x $l"; done; done
+  ls -l /dev/dri /home/any /etc/skel/.config 2>&1 | head -20 | while read -r l; do say "why $l"; done
+  say end; sleep 3; systemctl poweroff; exit
+fi
+[ "$(blockdev --getro /dev/nvme0n1)" = 1 ] && say "ok the computer's own disk is closed for writing" || say "NO the computer's own disk is open for writing"
+dd if=/dev/zero of=/dev/nvme0n1 bs=4096 count=1 seek=9 conv=fsync 2>/dev/null && say "NO wrote to the computer's own disk"
+[ -d /sys/firmware/efi/efivars ] && [ -n "$(ls /sys/firmware/efi/efivars 2>/dev/null)" ] && say "NO start-up memory is open" || say "ok start-up memory is closed"
+say "started from $(lsblk -no PKNAME,TRAN "$(findmnt -no SOURCE /sysroot)" | head -1), $(tr ' ' '\n' </proc/cmdline | grep any.stick)"
 sleep $((S * 2)); say "picture 1-desktop"; sleep 5
 [ -d "$home/Documents" ] && say "ok folders" || say "NO folders"
 say "press meta_l+w"; sleep 3

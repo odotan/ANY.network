@@ -1,0 +1,22 @@
+#!/bin/bash
+# The Wi-Fi chip of Macs with a T2 runs on files that only macOS has, and that may not be
+# passed on. "Wi-Fi for ANY OS" on the stick copies them from the person's own macOS to the
+# stick. This takes them from there. Runs at every start, before the network.
+set -u
+grep -qi '^Apple' /sys/class/dmi/id/sys_vendor 2>/dev/null || exit 0
+chip=; for d in /sys/bus/pci/devices/*; do [ "$(cat "$d/vendor")" = 0x14e4 ] && case "$(cat "$d/device")" in 0x4464 | 0x4488 | 0x43dc) chip=1 ;; esac; done
+[ -n "$chip" ] || exit 0
+to=/var/lib/any-os/firmware; mkdir -p "$to/brcm" /run/any-os
+if ! ls "$to"/brcm/brcmfmac*-pcie.apple* >/dev/null 2>&1; then
+  work=$(mktemp -d); at=$work/stick; mkdir "$at" "$work/mac"
+  if mount -o ro /dev/disk/by-label/ANY\\x20OS "$at" 2>/dev/null; then
+    tar -xzf "$at/wifi-from-mac.tar.gz" -C "$work/mac" 2>/dev/null && python3 /usr/libexec/any-os/mac-firmware.py "$work/mac" "$work/linux.tar" && tar -xf "$work/linux.tar" -C "$to/brcm"
+    umount "$at"
+  fi
+  rm -rf "$work"
+fi
+if ls "$to"/brcm/brcmfmac*-pcie.apple* >/dev/null 2>&1; then
+  printf %s "$to" > /sys/module/firmware_class/parameters/path
+  modprobe -r brcmfmac_wcc brcmfmac hci_bcm4377 2>/dev/null; modprobe brcmfmac; modprobe hci_bcm4377; rm -f /run/any-os/wifi-step
+else echo mac > /run/any-os/wifi-step; fi
+exit 0
