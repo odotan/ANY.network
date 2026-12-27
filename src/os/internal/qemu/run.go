@@ -50,6 +50,9 @@ func Start(t Tools, p Plan, logs string, event func(string), ended func(error)) 
 		r.stopTPM()
 		return nil, err
 	}
+	if own := filepath.Join(filepath.Dir(program), "share"); exists(own) {
+		args = append(args, "-L", own) // where our own keeps the small programs of its parts
+	}
 	log, err := os.Create(filepath.Join(logs, "qemu.log"))
 	if err != nil {
 		r.stopTPM()

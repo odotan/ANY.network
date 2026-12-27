@@ -1,6 +1,6 @@
 {
   "name": "ANY OS",
-  "version": "0.4.0",
+  "version": "0.4.3",
   "computers": {
     "pc": { "name": "Windows PC", "chip": "Intel or AMD chip", "arch": "x86_64" },
     "mac-intel": { "name": "Intel Mac", "chip": "Intel chip", "arch": "x86_64" },

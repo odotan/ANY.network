@@ -23,9 +23,9 @@ const P = {
 export const glyph = (name, cls = '') => svg(`<svg class="gl ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[name] || P.more}"/></svg>`);
 export const hasGlyph = name => name in P;
 
-/** A hexagon with soft corners, flat side up, as path text. The ANY sign and its icon are both made of it. */
-export function hexagon(x, y, r, soft = r * .24) {
-  const at = k => [x + r * Math.cos(k * Math.PI / 3), y + r * Math.sin(k * Math.PI / 3)], f = n => +n.toFixed(2);
+/** A hexagon with soft corners, as path text: flat side up, or with turn = .5 standing on its point. */
+export function hexagon(x, y, r, soft = r * .24, turn = 0) {
+  const at = k => [x + r * Math.cos((k + turn) * Math.PI / 3), y + r * Math.sin((k + turn) * Math.PI / 3)], f = n => +n.toFixed(2);
   return [0, 1, 2, 3, 4, 5].map(k => {
     const p = at(k), [a, b] = [at(k + 5), at(k + 1)].map(q => p.map((v, i) => f(v + (q[i] - v) * soft / r)));
     return `${k ? 'L' : 'M'}${a}Q${p.map(f)} ${b}`;
@@ -34,6 +34,7 @@ export function hexagon(x, y, r, soft = r * .24) {
 /** The six places around the middle one, from the top, clockwise. */
 export const around = (x, y, far) => [0, 1, 2, 3, 4, 5].map(k => [x + far * Math.sin(k * Math.PI / 3), y - far * Math.cos(k * Math.PI / 3)]);
 
-// Our sign: six cells of the ANY network with one in the middle, the computer that holds them.
-export const LOGO = around(12, 12, 7.7).map(([x, y]) => hexagon(x, y, 3.85)).join('') + hexagon(12, 12, 3.85);
+/** Our sign: one cell of the ANY network, standing on its point. */
+export const sign = (x, y, r) => hexagon(x, y, r, r * .22, .5);
+export const LOGO = sign(12, 12, 11);
 export const logo = (cls = '') => svg(`<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${LOGO}"/></svg>`);
