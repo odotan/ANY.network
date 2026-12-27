@@ -5,7 +5,7 @@ say() { echo "ANY-CHECK $*" | tee /dev/console /dev/ttyS0 /dev/ttyAMA0 2>/dev/nu
 # As the person, inside their running desktop: with everything the desktop itself was started with
 as() { mapfile -d '' -t env <"/proc/$(pgrep -x any-shell | head -1)/environ"; runuser -u friend -- env -i "${env[@]}" "$@"; }
 here=$(dirname "$0")
-for i in $(seq 90); do pgrep -x any-shell >/dev/null && pgrep -x kwin_wayland >/dev/null && break; sleep 2; done
+for i in $(seq 45); do pgrep -x any-shell >/dev/null && pgrep -x kwin_wayland >/dev/null && break; sleep 2; done
 . /usr/lib/os-release; say "system $PRETTY_NAME, Linux $(uname -r) on $(uname -m)"
 pgrep -x kwin_wayland >/dev/null && say "ok windows" || say "NO windows"
 pgrep -x any-shell >/dev/null && say "ok desktop" || say "NO desktop"

@@ -1,5 +1,12 @@
 # Change log
 
+## 0.4.3 (Dec 26, 2026)
+The part that was missing for the desktop to start.
+
+- Added the drawing library that the window manager asks for (OpenGL ES), and what opens pictures, PDF files, videos and text.
+- The same list of packages as ANY OS (Mac style), plus what opens Windows programs.
+- ARM: Wine's second part gets its plain name too, and a program that fails there says why.
+
 ## 0.4.2 (Dec 26, 2026)
 The PC system builds, opens Windows programs and starts. Its desktop doesn't come up yet.
 

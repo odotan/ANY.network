@@ -14,8 +14,8 @@ for rpm in "$get"/filesystem-*.rpm "$get"/*.rpm; do rpm2cpio "$rpm" | cpio -idmu
 chmod -R u+rwX,go+rX .; ls "$get" | sort > /usr/share/windows-programs/intel-parts.txt
 rm -rf "$get" ./var ./boot ./usr/share/doc ./usr/share/man ./usr/share/locale ./usr/lib/firmware ./usr/lib/modules; dnf clean all
 ls -l usr/bin | grep -i wine; ls /usr/bin | grep -i fex; du -sh .
-# The packages' install scripts give it its plain name. They didn't run.
-for name in wine64 wine-core wine-wow64 wine32; do [ -e usr/bin/wine ] || [ ! -e "usr/bin/$name" ] || ln -s "$name" usr/bin/wine; done; [ -e usr/bin/wine ]
+# The packages' install scripts give these their plain names. They didn't run.
+for name in wine wineserver; do [ -e "usr/bin/$name" ] || ln -s "${name}64" "usr/bin/$name"; done
 fex=$(command -v FEX || command -v FEXInterpreter)
 cat > /usr/bin/wine <<W
 #!/bin/sh
@@ -23,3 +23,4 @@ export FEX_ROOTFS=$root
 exec $fex $root/usr/bin/wine "\$@"
 W
 chmod 755 /usr/bin/wine
+wine --version

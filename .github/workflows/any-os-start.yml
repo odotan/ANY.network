@@ -45,7 +45,7 @@ jobs:
         run: |
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/.ghcup || true
           sudo apt-get update -q
-          sudo apt-get install -qy --no-install-recommends qemu-utils imagemagick mtools dosfstools podman g++-mingw-w64-x86-64-win32 nsis ${{ matrix.machine == 'arm' && 'qemu-system-arm qemu-efi-aarch64' || 'qemu-system-x86 ovmf' }}
+          sudo apt-get install -qy --no-install-recommends qemu-utils imagemagick mtools dosfstools podman g++-mingw-w64-x86-64-win32 nsis ${{ matrix.machine == 'arm' && 'qemu-system-arm qemu-efi-aarch64 ipxe-qemu' || 'qemu-system-x86 ovmf' }}
           sudo chmod 666 /dev/kvm || echo "no KVM here"
           df -h / ; podman --version
       - run: node build.mjs
@@ -60,7 +60,7 @@ jobs:
         working-directory: src/system-windows/try
         run: x86_64-w64-mingw32-g++ -municode -mwindows -static -O2 hello.cpp -o hello.exe && makensis -V2 setup.nsi
       - name: Open a Windows program
-        run: sudo podman run --rm --privileged --tmpfs /tmp -v ./try:/try:ro -e HOME=/tmp/home localhost/any-os-start:latest bash -c 'mkdir -p $HOME; time open-windows-program /try/hello.exe quiet && time open-windows-program /try/setup.exe /S && find $HOME -name hello.exe | grep .'
+        run: sudo podman run --rm --privileged --tmpfs /tmp -v ./try:/try:ro -e HOME=/tmp/home localhost/any-os-start:latest bash -c 'mkdir -p $HOME; time open-windows-program /try/hello.exe quiet && time open-windows-program /try/setup.exe /S && find $HOME -name hello.exe | grep . || { tail -40 $HOME/.local/state/windows-programs/last.log; exit 1; }'
       - name: Make the disk
         run: |
           sudo podman run --rm --privileged --security-opt label=type:unconfined_t -v ./image/disk.toml:/config.toml:ro -v ./out:/output -v /var/lib/containers/storage:/var/lib/containers/storage \
