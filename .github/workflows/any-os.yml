@@ -65,6 +65,8 @@ jobs:
         if: runner.os == 'Windows'
         env: { ANY_THROWAWAY: 1 }
         run: go test -v -run TestRealWindows ./internal/speed
-      - run: qemu-system-x86_64 --version
+      - name: Which QEMU
+        shell: bash
+        run: for q in qemu-img qemu-system-x86_64 qemu-system-aarch64; do type $q; $q --version || echo "$q ended with $?"; done
       - run: go test -v ./...
       - run: go build -o "${{ runner.temp }}/anyos" ./cmd/anyos

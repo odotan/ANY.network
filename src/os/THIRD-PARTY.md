@@ -14,4 +14,4 @@ Checksums are in `web/vendor/SOURCES.md`.
 
 QEMU (GPL 2) is a program of its own that ANY OS starts. It isn't in here yet. When a download comes with it, its license and its exact source come along.
 
-Icons, signs, wallpapers and sounds are our own. macOS is Apple's, Windows is Microsoft's, and Ubuntu, Fedora and Debian belong to their makers. Their names say which system runs, nothing more.
+Icons, signs, wallpapers and sounds are our own. macOS is Apple's, Windows is Microsoft's, and Ubuntu, Fedora, Debian and Alpine belong to their makers. Their names say which system runs, nothing more.

@@ -17,9 +17,9 @@ case $(uname -s) in
 esac
 
 [ -e libtpms ] || { take $LIBTPMS $LIBTPMS_COMMIT libtpms; git -C libtpms apply "$here"/patches/libtpms/*.patch; }
-[ -e deps/lib/libtpms.a ] || (cd libtpms
+if [ ! -e deps/lib/libtpms.a ]; then (cd libtpms
   ./autogen.sh --prefix="$work/deps" --with-openssl --without-tpm1 --disable-shared --enable-static CFLAGS="-O2 -Wno-error $add" >/dev/null
-  make -s -C src -j"$jobs" && make -s install)
+  make -s -C src -j"$jobs" && make -s install); fi
 
 [ -e qemu ] || { take $QEMU $QEMU_COMMIT qemu; git -C qemu apply "$here"/patches/qemu/*.patch; }
 mkdir -p build && cd build

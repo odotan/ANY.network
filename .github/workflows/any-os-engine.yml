@@ -73,7 +73,7 @@ jobs:
           update: true
           install: git base-devel autotools bison flex
           pacboy: >-
-            toolchain:p ninja:p python:p openssl:p glib2:p pixman:p libslirp:p spice-protocol:p libjpeg-turbo:p libpng:p zstd:p libsystre:p
+            toolchain:p pkgconf:p ninja:p python:p openssl:p glib2:p pixman:p libslirp:p spice-protocol:p libjpeg-turbo:p libpng:p zstd:p libsystre:p
       - name: Build it
         if: runner.os != 'Windows'
         run: bash src/os/engine/qemu.sh qemu firmware
