@@ -51,6 +51,19 @@ index cb45842..c62ffca 100644
  #else
  # include <endian.h>
  #endif
+diff --git a/src/tpm2/crypto/openssl/tpm_radix.h b/src/tpm2/crypto/openssl/tpm_radix.h
+index 047a13a..8271c2d 100644
+--- a/src/tpm2/crypto/openssl/tpm_radix.h
++++ b/src/tpm2/crypto/openssl/tpm_radix.h
+@@ -67,7 +67,7 @@
+ # ifdef THIRTY_TWO_BIT
+ #  define RADIX_BITS                     32
+ # endif
+-# ifdef SIXTY_FOUR_BIT_LONG
++# if defined SIXTY_FOUR_BIT_LONG || defined SIXTY_FOUR_BIT /* the second on Windows */
+ #  define RADIX_BITS                     64
+ # endif
+ # ifndef RADIX_BITS
 diff --git a/src/tpm2/simulator_sysheaders.h b/src/tpm2/simulator_sysheaders.h
 index 1b2064c..c6eee36 100644
 --- a/src/tpm2/simulator_sysheaders.h

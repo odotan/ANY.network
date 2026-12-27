@@ -17,6 +17,10 @@ type Computer struct {
 	Accel string `json:"accel"`
 	// OffForMoments: here QEMU can't save a system while it is on (Windows on ARM).
 	OffForMoments bool `json:"offForMoments"`
+	// Speed is where turning on full speed stands on Windows, as package speed has
+	// it. Careful means that it is tried for one start first.
+	Speed   string `json:"speed,omitempty"`
+	Careful bool   `json:"careful,omitempty"`
 }
 
 func Arch() string {

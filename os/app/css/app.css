@@ -8,7 +8,7 @@
 .app h2, .app h3, .app p { margin: 0; } .app small { color: var(--ink-2); font-size: var(--f-s); }
 .why { color: var(--ink-2); max-width: 100ch; }
 
-.slow { display: flex; align-items: center; gap: 16px; padding: 12px 16px; border-radius: 16px; background: var(--page); box-shadow: 0 0 0 .5px var(--rim-d), inset 5px 0 var(--f2); } .slow div { flex: 1; display: grid; }
+.slow { display: flex; align-items: center; gap: 16px; padding: 12px 16px; border-radius: 16px; background: var(--page); box-shadow: 0 0 0 .5px var(--rim-d), inset 5px 0 var(--f2); } .slow.good { box-shadow: 0 0 0 .5px var(--rim-d), inset 5px 0 var(--f3); } .slow div { flex: 1; display: grid; }
 .cards { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); min-height: 330px; }
 .card { display: flex; flex-direction: column; border-radius: 20px; background: var(--page); overflow: hidden; box-shadow: 0 0 0 .5px var(--rim-d), 0 6px 22px var(--shade-2); }
 .c-pic { position: relative; flex: 1; min-height: 150px; } .c-pic .mini { position: absolute; inset: 0; } .none .mini { filter: saturate(.86); }

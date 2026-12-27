@@ -30,20 +30,27 @@ function memory(host) {
   return h('div.mem', { 'aria-label': 'Memory' }, part('own', kept, 'This computer keeps'), on.map(m => part(m.system, m.memory, catalog.systems.find(s => s.id === m.system).name)), part('free', free, 'Free'));
 }
 
-/** Where it can go wrong, that is said before anything is turned on. */
-async function speedUp({ computer, speedUp }) {
-  const care = catalog.computers[computer.kind].care;
-  if (!care || await ask({ icon: 'settings', title: care[0], text: care[1], yes: 'Turn on', no: 'Not now', risk: true })) speedUp();
-}
+/** What stands on top until systems run at full speed: title, note, button, step. The engine
+    (internal/speed) says where it stands; on a careful computer it is tried for one start first. */
+const SPEED = {
+  off: ['Everything runs slowly right now', 'Windows has to let this app reach the chip. It asks you once, and then needs a restart.', 'Turn on full speed', 'on'],
+  restart: ['Full speed needs a restart', 'Save your work first. Then open this app again.', 'Restart now', 'restart'],
+  ready: ['Full speed can be tried now', 'It is turned on for the next start of Windows only.', 'Try it', 'try'],
+  works: ['Full speed works on this computer', 'It was on for this start only. Keep it on for every start?', 'Keep it on', 'keep'],
+  back: ['Full speed does not work on this computer', 'Windows went back to normal by itself. Everything still runs, slowly.', 'OK', 'undo'],
+};
+const CARE = { icon: 'settings', title: 'It is tried once first', yes: 'Go on', no: 'Not now',
+  text: 'One owner of a laptop like this wrote in 2022 that Windows did not start again after this. So the app turns it on for one start only. If the screen stays dark, hold the power button until the computer is off, and start it again. Everything is then as it was.' };
 
-/** Said once, on top, while the chip can't be reached. */
-function slow(host) {
-  if (host.computer.accel !== 'tcg') return null;
-  return h('div.slow', h('div', h('b', 'Everything runs slowly right now'), h('small', host.computer.os === 'windows' ? 'Windows has to let this app reach the chip. It asks you once, and restarts the computer.' : 'This app can’t reach the chip’s own way of running other systems.')),
-    host.computer.os === 'windows' && button('Turn on full speed', () => speedUp(host), 'main'));
+function speedLine(host) {
+  const c = host.computer, at = c.os === 'windows' ? SPEED[c.speed || (c.accel === 'tcg' ? 'off' : '')] : c.accel === 'tcg' && [SPEED.off[0], 'This app can’t reach the chip’s own way of running other systems.'];
+  if (!at) return null;
+  const [title, note, label, step] = at;
+  const go = async () => { if (step !== 'on' || !c.careful) host.speedUp(step); else if (await ask(CARE)) host.speedUp('prepare'); };
+  return h('div.slow', { class: c.speed === 'works' ? 'good' : '' }, h('div', h('b', title), h('small', note)), label && button(label, go, 'main'));
 }
 
 export function systemsPage(app, el) {
   const why = catalog.systems.map(s => [s, offer(app.host.computer.kind, s.id)]).find(([s, o]) => s.id === 'mac' && o.guest !== 'macos-apple')?.[1].why;
-  fill(el, slow(app.host), h('div.cards', catalog.systems.map(s => card(app, s))), memory(app.host), why && h('p.why', why));
+  fill(el, speedLine(app.host), h('div.cards', catalog.systems.map(s => card(app, s))), memory(app.host), why && h('p.why', why));
 }
