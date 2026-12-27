@@ -200,13 +200,19 @@ func (s *Server) changes(w http.ResponseWriter, r *http.Request) {
 
 // screen shows a running system in a page.
 func (s *Server) screen(w http.ResponseWriter, r *http.Request) {
-	s.mu.Lock()
-	m := s.systems[r.PathValue("system")]
 	var run *qemu.Run
-	if m != nil {
-		run = m.run
+	for end := time.Now().Add(20 * time.Second); ; time.Sleep(100 * time.Millisecond) {
+		s.mu.Lock()
+		m := s.systems[r.PathValue("system")]
+		starting := m != nil && m.State == On && m.run == nil
+		if m != nil {
+			run = m.run
+		}
+		s.mu.Unlock()
+		if !starting || time.Now().After(end) || r.Context().Err() != nil {
+			break
+		}
 	}
-	s.mu.Unlock()
 	if run == nil {
 		http.Error(w, "it is off", http.StatusConflict)
 		return
@@ -458,7 +464,13 @@ func (s *Server) startFrom(system string, g catalog.Guest, moment string) error 
 			p.TPM, p.TPMAt = filepath.Join(s.Store.Dir(system), "tpm"), at("tpm")
 		}
 		if err == nil {
-			run, err = qemu.Start(s.Tools, p, s.Store.Dir(system), func(name string) { s.heard(m, name) }, func(e error) { s.ended(m, e) })
+			turnOn := func() (*qemu.Run, error) {
+				return qemu.Start(s.Tools, p, s.Store.Dir(system), func(name string) { s.heard(m, name) }, func(r *qemu.Run, e error) { s.ended(m, r, e) })
+			}
+			if run, err = turnOn(); err != nil && p.Sound { // a computer without a speaker is no reason to stay off
+				p.Sound = false
+				run, err = turnOn()
+			}
 		}
 	}
 	s.with(func() {
@@ -466,9 +478,14 @@ func (s *Server) startFrom(system string, g catalog.Guest, moment string) error 
 			m.State, m.Error = Ready, err.Error()
 			return
 		}
-		if !run.Ended() {
-			m.run = run
+		if run.Ended() {
+			m.State, m.Step = Ready, ""
+			if why := run.Why(); why != nil {
+				m.Error = why.Error()
+			}
+			return
 		}
+		m.run = run
 	})
 	return err
 }
@@ -489,8 +506,12 @@ func (s *Server) heard(m *live, name string) {
 	}
 }
 
-func (s *Server) ended(m *live, err error) {
+// ended hears of every run that is over. One that never got going says nothing here.
+func (s *Server) ended(m *live, run *qemu.Run, err error) {
 	s.with(func() {
+		if m.run != run {
+			return
+		}
 		m.State, m.Step, m.run = Ready, "", nil
 		if err != nil {
 			m.Error = err.Error()

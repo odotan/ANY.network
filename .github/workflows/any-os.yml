@@ -34,7 +34,7 @@ jobs:
           - { name: Linux, on: ubuntu-latest }
           - { name: Windows, on: windows-latest, msystem: UCRT64, qemu: mingw-w64-ucrt-x86_64-qemu }
           - { name: Windows on ARM, on: windows-11-arm } # MSYS2's QEMU for ARM doesn't start; our own engine is tested in any-os-engine.yml
-          - { name: Intel Mac, on: macos-15-intel }
+          - { name: Intel Mac, on: macos-15-intel } # Homebrew has no finished QEMU for it any more; the same goes
           - { name: Apple Mac, on: macos-15 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -48,7 +48,7 @@ jobs:
           sudo apt-get install -qy --no-install-recommends qemu-system-x86 qemu-system-arm qemu-utils ovmf qemu-efi-aarch64 swtpm
           sudo chmod 666 /dev/kvm || echo "no KVM here"
       - name: QEMU for Mac
-        if: runner.os == 'macOS'
+        if: matrix.name == 'Apple Mac'
         env: { HOMEBREW_NO_AUTO_UPDATE: 1, HOMEBREW_NO_INSTALL_CLEANUP: 1 }
         run: brew install --quiet --overwrite qemu swtpm
       - name: QEMU for Windows

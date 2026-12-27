@@ -87,7 +87,7 @@ func (s *Server) startApple(m *live, g catalog.Guest, control string) (*qemu.Run
 		p.Share = s.shared.Dir // macOS shows it among its own disks
 	}
 	s.mu.Unlock()
-	return qemu.StartOther(string(s.apple()), apple.Args(p), control, s.Store.Dir(m.System), func(name string) { s.heard(m, name) }, func(e error) { s.ended(m, e) })
+	return qemu.StartOther(string(s.apple()), apple.Args(p), control, s.Store.Dir(m.System), func(name string) { s.heard(m, name) }, func(r *qemu.Run, e error) { s.ended(m, r, e) })
 }
 
 // show brings a system's own window to the front.

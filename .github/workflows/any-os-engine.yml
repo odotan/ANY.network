@@ -76,7 +76,7 @@ jobs:
           path: qemu
           key: engine-${{ matrix.id }}-${{ hashFiles('src/os/engine/qemu.sh', 'src/os/engine/carry-*.sh', 'src/os/engine/windows.h', 'src/os/engine/patches/**', 'src/os/engine/versions.sh') }}
       - name: What building needs, Linux
-        if: runner.os == 'Linux' && steps.had.outputs.cache-hit != 'true'
+        if: runner.os == 'Linux' # the finished one uses the computer's own libraries too
         run: |
           sudo apt-get update -q
           sudo apt-get install -qy --no-install-recommends ninja-build autoconf automake libtool pkg-config gawk flex bison python3-venv libssl-dev libglib2.0-dev \
@@ -84,7 +84,9 @@ jobs:
       - name: What building needs, Mac
         if: runner.os == 'macOS' && steps.had.outputs.cache-hit != 'true'
         env: { HOMEBREW_NO_AUTO_UPDATE: 1, HOMEBREW_NO_INSTALL_CLEANUP: 1 }
-        run: brew install --quiet --overwrite ninja autoconf automake libtool pkgconf gawk coreutils openssl@3 glib pixman libslirp spice-protocol jpeg-turbo libpng zstd
+        run: |
+          if [ ${{ matrix.id }} = mac-intel ]; then bash src/os/engine/mac-intel-needs.sh; else
+            brew install --quiet --overwrite ninja autoconf automake libtool pkgconf openssl@3 glib pixman libslirp spice-protocol jpeg-turbo libpng zstd; fi
       - name: What building needs, Windows
         if: runner.os == 'Windows'
         id: msys

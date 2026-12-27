@@ -154,7 +154,7 @@ func turnOn(t *testing.T, name string, g catalog.Guest, here computer.Computer, 
 		t.Fatal(err)
 	}
 	ended := make(chan error, 1)
-	r, err = Start(tools, p, dir, nil, func(e error) { ended <- e })
+	r, err = Start(tools, p, dir, nil, func(_ *Run, e error) { ended <- e })
 	if err != nil {
 		t.Fatal(err)
 	}

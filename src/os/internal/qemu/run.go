@@ -19,11 +19,15 @@ type Run struct {
 	cmd     *exec.Cmd
 	tpm     *exec.Cmd
 	done    chan struct{}
+	why     error // why it ended, when that was not on purpose
 }
+
+// Why says what made it end. Ask only once it has.
+func (r *Run) Why() error { return r.why }
 
 // Start turns a system on. logs is a folder of this system; ended is called
 // once when it is off again, however that came about.
-func Start(t Tools, p Plan, logs string, event func(string), ended func(error)) (*Run, error) {
+func Start(t Tools, p Plan, logs string, event func(string), ended func(*Run, error)) (*Run, error) {
 	program, err := t.Program(SystemProgram(p.Arch))
 	if err != nil {
 		return nil, err
@@ -73,13 +77,13 @@ func Start(t Tools, p Plan, logs string, event func(string), ended func(error)) 
 
 // StartOther turns on a system that another program than QEMU runs, which
 // understands the same words at control. It shows its own window.
-func StartOther(program string, args []string, control, logs string, event func(string), ended func(error)) (*Run, error) {
+func StartOther(program string, args []string, control, logs string, event func(string), ended func(*Run, error)) (*Run, error) {
 	_ = os.Remove(control)
 	r := &Run{done: make(chan struct{})}
 	return r, r.launch(program, args, control, logs, event, ended)
 }
 
-func (r *Run) launch(program string, args []string, control, logs string, event func(string), ended func(error)) error {
+func (r *Run) launch(program string, args []string, control, logs string, event func(string), ended func(*Run, error)) error {
 	log, err := os.Create(filepath.Join(logs, "qemu.log"))
 	if err != nil {
 		r.stopTPM()
@@ -98,11 +102,11 @@ func (r *Run) launch(program string, args []string, control, logs string, event 
 		err := r.cmd.Wait()
 		log.Close()
 		r.stopTPM()
-		close(r.done)
 		if err != nil {
-			err = errors.New(lastLine(log.Name()))
+			r.why = errors.New(lastLine(log.Name()))
 		}
-		ended(err)
+		close(r.done)
+		ended(r, r.why)
 	}()
 	type hello struct {
 		c   *Control
@@ -113,6 +117,11 @@ func (r *Run) launch(program string, args []string, control, logs string, event 
 	select {
 	case h := <-ready:
 		if h.err != nil {
+			select { // it says itself why it ended
+			case <-r.done:
+				return errors.New(lastLine(log.Name()))
+			case <-time.After(2 * time.Second):
+			}
 			r.Kill()
 			return h.err
 		}
