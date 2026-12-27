@@ -22,7 +22,25 @@ import (
 	"any.network/anyos/internal/catalog"
 )
 
-type File struct{ Name, URL, Sum string }
+type File struct {
+	Name, URL, Sum string
+	header         http.Header // what the server wants to see, if anything
+	check          check       // when the makers sign their file in their own way
+}
+
+// A check follows a file as it comes in, and says at the end whether it is whole.
+type check interface {
+	io.Writer
+	Reset()
+	Whole() bool
+}
+
+type summed struct {
+	hash.Hash
+	want string
+}
+
+func (s summed) Whole() bool { return hex.EncodeToString(s.Sum(nil)) == s.want }
 
 var (
 	// "sum  name" and "sum *name", as sha256sum writes them.
@@ -49,7 +67,7 @@ func Pick(list io.Reader, src catalog.Source) (f File, err error) {
 			name, sum = m[1], m[2]
 		}
 		if name != "" && filepath.Base(name) == name && want.MatchString(name) {
-			f = File{name, base.JoinPath("..", name).String(), sum}
+			f = File{Name: name, URL: base.JoinPath("..", name).String(), Sum: sum}
 		}
 	}
 	if f.Name == "" {
@@ -58,10 +76,13 @@ func Pick(list io.Reader, src catalog.Source) (f File, err error) {
 	return f, nil
 }
 
-func open(ctx context.Context, address string, from int64) (*http.Response, error) {
+func open(ctx context.Context, address string, header http.Header, from int64) (*http.Response, error) {
 	req, err := http.NewRequestWithContext(ctx, "GET", address, nil)
 	if err != nil {
 		return nil, err
+	}
+	for k, v := range header {
+		req.Header[k] = v
 	}
 	if from > 0 {
 		req.Header.Set("Range", fmt.Sprintf("bytes=%d-", from))
@@ -77,22 +98,31 @@ func open(ctx context.Context, address string, from int64) (*http.Response, erro
 	return res, nil
 }
 
-func hasher(sum string) hash.Hash {
+func hasher(sum string) check {
 	if len(sum) == 128 {
-		return sha512.New()
+		return summed{sha512.New(), sum}
 	}
-	return sha256.New()
+	return summed{sha256.New(), sum}
+}
+
+func find(ctx context.Context, src catalog.Source) (File, error) {
+	if src.Board != "" {
+		return apple(ctx, src)
+	}
+	res, err := open(ctx, src.Sums, nil, 0)
+	if err != nil {
+		return File{}, err
+	}
+	defer res.Body.Close()
+	f, err := Pick(io.LimitReader(res.Body, 1<<20), src)
+	f.check = hasher(f.Sum)
+	return f, err
 }
 
 // Fetch brings the file into dir and returns its path. It goes on with a
 // download that stopped halfway, and keeps nothing that fails the check.
 func Fetch(ctx context.Context, src catalog.Source, dir string, progress func(done, all int64)) (string, error) {
-	res, err := open(ctx, src.Sums, 0)
-	if err != nil {
-		return "", err
-	}
-	f, err := Pick(io.LimitReader(res.Body, 1<<20), src)
-	res.Body.Close()
+	f, err := find(ctx, src)
 	if err != nil {
 		return "", err
 	}
@@ -108,19 +138,18 @@ func Fetch(ctx context.Context, src catalog.Source, dir string, progress func(do
 		return "", err
 	}
 	defer out.Close()
-	sum := hasher(f.Sum)
-	have, err := io.Copy(sum, out)
+	have, err := io.Copy(f.check, out)
 	if err != nil {
 		return "", err
 	}
-	res, err = open(ctx, f.URL, have)
+	res, err := open(ctx, f.URL, f.header, have)
 	if err != nil {
 		return "", err
 	}
 	defer res.Body.Close()
 	if have > 0 && res.StatusCode == 200 { // the server started over, so do we
 		have = 0
-		sum.Reset()
+		f.check.Reset()
 		if _, err := out.Seek(0, 0); err != nil {
 			return "", err
 		}
@@ -136,7 +165,7 @@ func Fetch(ctx context.Context, src catalog.Source, dir string, progress func(do
 			if _, e := out.Write(buf[:n]); e != nil {
 				return "", e
 			}
-			sum.Write(buf[:n])
+			_, _ = f.check.Write(buf[:n])
 			have += int64(n)
 			progress(have, all)
 		}
@@ -148,7 +177,7 @@ func Fetch(ctx context.Context, src catalog.Source, dir string, progress func(do
 		}
 	}
 	out.Close()
-	if hex.EncodeToString(sum.Sum(nil)) != f.Sum {
+	if !f.check.Whole() {
 		os.Remove(part)
 		return "", errors.New("the file did not match its makers' checksum, so it was thrown away")
 	}

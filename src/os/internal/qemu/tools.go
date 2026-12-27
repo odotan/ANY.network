@@ -61,6 +61,18 @@ type Firmware struct {
 	Guarded    bool // keeps its keys behind the chip's guarded mode (SMM)
 }
 
+// Starter is the small disk with OpenCore, which starts this version of macOS.
+func (t Tools) Starter(version string) (string, error) {
+	name := "any-opencore.img"
+	if strings.HasPrefix(version, "10.") {
+		name = "any-opencore-old.img"
+	}
+	if p := filepath.Join(t.Dir, "share", name); t.Dir != "" && exists(p) {
+		return p, nil
+	}
+	return "", fmt.Errorf("what starts macOS (%s) is missing", name)
+}
+
 // The firmware's files: ours first, which has Secure Boot and works on every
 // computer, then QEMU's own, then Ubuntu's and Debian's.
 var firmware = map[string][]Firmware{
@@ -80,6 +92,9 @@ func (t Tools) Firmware(arch, kind, accel string) (Firmware, error) {
 	bin := filepath.Dir(program)
 	// QEMU keeps its firmware beside itself, or in share next to its own folder.
 	dirs := []string{filepath.Join(bin, "share"), filepath.Join(bin, "..", "share", "qemu"), filepath.Join(bin, "..", "share")}
+	if kind == "opencore" { // its own starter does the rest
+		kind = "uefi"
+	}
 	for _, f := range firmware[arch+"/"+kind] {
 		if f.Guarded && accel != "kvm" && accel != "tcg" {
 			continue

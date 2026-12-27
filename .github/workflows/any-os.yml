@@ -33,7 +33,7 @@ jobs:
         include:
           - { name: Linux, on: ubuntu-latest }
           - { name: Windows, on: windows-latest, msystem: UCRT64, qemu: mingw-w64-ucrt-x86_64-qemu }
-          - { name: Windows on ARM, on: windows-11-arm, msystem: CLANGARM64, qemu: mingw-w64-clang-aarch64-qemu }
+          - { name: Windows on ARM, on: windows-11-arm } # MSYS2's QEMU for ARM doesn't start; our own engine is tested in any-os-engine.yml
           - { name: Intel Mac, on: macos-15-intel }
           - { name: Apple Mac, on: macos-15 }
     steps:
@@ -52,12 +52,12 @@ jobs:
         env: { HOMEBREW_NO_AUTO_UPDATE: 1, HOMEBREW_NO_INSTALL_CLEANUP: 1 }
         run: brew install --quiet --overwrite qemu swtpm
       - name: QEMU for Windows
-        if: runner.os == 'Windows'
+        if: matrix.qemu
         id: msys
         uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2.35.0
         with: { msystem: "${{ matrix.msystem }}", update: true, install: "${{ matrix.qemu }}" }
       - name: Let the tests find it
-        if: runner.os == 'Windows'
+        if: matrix.qemu
         shell: pwsh
         run: Add-Content $env:GITHUB_PATH "${{ steps.msys.outputs.msys2-location }}\${{ matrix.msystem }}\bin"
       - run: go vet ./...
@@ -65,8 +65,5 @@ jobs:
         if: runner.os == 'Windows'
         env: { ANY_THROWAWAY: 1 }
         run: go test -v -run TestRealWindows ./internal/speed
-      - name: Which QEMU
-        shell: bash
-        run: for q in qemu-img qemu-system-x86_64 qemu-system-aarch64; do type $q; $q --version || echo "$q ended with $?"; done
       - run: go test -v ./...
       - run: go build -o "${{ runner.temp }}/anyos" ./cmd/anyos

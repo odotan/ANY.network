@@ -2,6 +2,7 @@
 package qemu
 
 import (
+	"crypto/sha256"
 	"fmt"
 	"strings"
 )
@@ -23,6 +24,8 @@ type Plan struct {
 	Guarded  bool   // the firmware needs the chip's guarded mode
 	Disk     string
 	Image    string // an installer to start when the disk is empty
+	Starter  string // the small disk that starts macOS
+	Graphics bool   // Apple's own graphics, which this macOS knows
 	TPM      string // the folder of its security chip, or ""
 	TPMAt    string // the socket of swtpm, when QEMU doesn't play the chip itself
 	Control  string // the socket for commands
@@ -33,6 +36,14 @@ type Plan struct {
 }
 
 func windows(guest string) bool { return strings.HasPrefix(guest, "windows") }
+func macOS(guest string) bool   { return strings.HasPrefix(guest, "macos") }
+
+// identity gives a system a number and a serial of its own, always the same ones.
+func identity(mac string) (uuid, serial string) {
+	b := sha256.Sum256([]byte("ANY OS " + mac))
+	b[6], b[8] = b[6]&0x0f|0x40, b[8]&0x3f|0x80
+	return fmt.Sprintf("%x-%x-%x-%x-%x", b[:4], b[4:6], b[6:8], b[8:10], b[10:16]), fmt.Sprintf("ANY%X", b[16:20])
+}
 
 // esc doubles commas, which QEMU otherwise reads as the end of a value.
 func esc(path string) string { return strings.ReplaceAll(path, ",", ",,") }
@@ -50,7 +61,7 @@ func Args(p Plan) ([]string, error) {
 	var a []string
 	add := func(s ...string) { a = append(a, s...) }
 	device := func(s string) { add("-device", s) }
-	arm, win := p.Arch == "arm64", windows(p.Guest)
+	arm, win, mac := p.Arch == "arm64", windows(p.Guest), macOS(p.Guest)
 
 	accel := Accel(p.Accel, p.Arch, p.HostArch)
 	cpu := "host"
@@ -84,15 +95,29 @@ func Args(p Plan) ([]string, error) {
 
 	// The disk starts first. While it is empty the firmware moves on to the installer.
 	add("-blockdev", "qcow2,node-name=disk,discard=unmap,file.driver=file,file.filename="+esc(p.Disk))
-	if win {
+	switch {
+	case win:
 		device("nvme,drive=disk,serial=any-disk,bootindex=1") // Windows knows NVMe without a driver
-	} else {
+	case mac:
+		// macOS starts through its own small disk, which nothing may change.
+		add("-blockdev", "raw,node-name=starter,read-only=on,file.driver=file,file.filename="+esc(p.Starter),
+			"-device", "virtio-blk-pci,drive=starter,bootindex=1", "-device", "ide-hd,bus=ide.0,drive=disk,rotation_rate=1")
+		uuid, serial := identity(p.MAC)
+		add("-uuid", uuid, "-smbios", "type=1,serial="+serial, "-smbios", "type=2,serial="+serial+"MAIN", "-device", "isa-applesmc",
+			"-global", "ICH9-LPC.disable_s3=1", "-global", "ICH9-LPC.disable_s4=1")
+	default:
 		device("virtio-blk-pci,drive=disk,bootindex=1")
 	}
 	device("qemu-xhci,id=usb")
 	if p.Image != "" {
-		add("-blockdev", "raw,node-name=installer,read-only=on,file.driver=file,file.filename="+esc(p.Image))
-		if arm {
+		format := "raw"
+		if mac {
+			format = "dmg"
+		}
+		add("-blockdev", format+",node-name=installer,read-only=on,file.driver=file,file.filename="+esc(p.Image))
+		if mac {
+			device("ide-hd,bus=ide.1,drive=installer")
+		} else if arm {
 			device("usb-storage,bus=usb.0,drive=installer,removable=on,bootindex=2")
 		} else {
 			device("ide-cd,drive=installer,bootindex=2")
@@ -100,16 +125,21 @@ func Args(p Plan) ([]string, error) {
 	}
 
 	add("-netdev", "user,id=net")
-	if win {
+	switch {
+	case win:
 		device("e1000e,netdev=net,mac=" + p.MAC)
-	} else {
+	case mac && !p.Graphics: // the old ones know this card
+		device("e1000-82545em,netdev=net,mac=" + p.MAC)
+	default:
 		device("virtio-net-pci,netdev=net,mac=" + p.MAC)
 	}
 
 	switch {
+	case mac && p.Graphics:
+		device("apple-gfx-pci")
 	case win && arm:
 		device("ramfb")
-	case win:
+	case win, mac:
 		device("VGA,vgamem_mb=64")
 	case arm:
 		device("virtio-gpu-pci")
@@ -118,17 +148,21 @@ func Args(p Plan) ([]string, error) {
 	}
 	device("usb-tablet,bus=usb.0")
 	device("usb-kbd,bus=usb.0")
-	if !win {
+	if !win && !mac {
 		device("virtio-rng-pci")
 	}
 	if p.Sound {
 		if driver := map[string]string{"darwin": "coreaudio", "windows": "dsound", "linux": "pa"}[p.HostOS]; driver != "" {
 			add("-audiodev", driver+",id=sound")
-			device("ich9-intel-hda")
-			device("hda-duplex,audiodev=sound")
+			if mac {
+				device("usb-audio,bus=usb.0,audiodev=sound")
+			} else {
+				device("ich9-intel-hda")
+				device("hda-duplex,audiodev=sound")
+			}
 		}
 	}
-	if p.Clip {
+	if p.Clip && !mac {
 		add("-chardev", "qemu-vdagent,id=clip,name=vdagent,clipboard=on")
 		device("virtio-serial-pci")
 		device("virtserialport,chardev=clip,name=com.redhat.spice.0")

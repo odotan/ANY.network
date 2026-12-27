@@ -1,0 +1,110 @@
+diff --git a/hw/misc/applesmc.c b/hw/misc/applesmc.c
+index d004e8b..c66e414 100644
+--- a/hw/misc/applesmc.c
++++ b/hw/misc/applesmc.c
+@@ -40,6 +40,10 @@
+ #include "qom/object.h"
+ #include "hw/acpi/acpi_aml_interface.h"
+ 
++#ifdef __APPLE__
++#include <IOKit/IOKitLib.h>
++#endif
++
+ /* #define DEBUG_SMC */
+ 
+ #define APPLESMC_DEFAULT_IOBASE        0x300
+@@ -305,6 +309,74 @@ static const MemoryRegionOps applesmc_err_io_ops = {
+     },
+ };
+ 
++/*
++ * Every Intel Mac holds the two halves of this key in its own system management
++ * controller. Reading them there means that nobody has to type or ship the key,
++ * and that it is found only on an Apple computer, where macOS may run.
++ */
++#ifdef __APPLE__
++typedef struct {
++    uint32_t key;
++    uint8_t version[6];
++    uint32_t limits[4];
++    struct {
++        uint32_t size;
++        uint32_t type;
++        uint8_t attributes;
++    } info;
++    uint8_t result;
++    uint8_t status;
++    uint8_t command;
++    uint32_t index;
++    uint8_t bytes[32];
++} HostSMCCall;
++
++#define HOST_SMC_CALL     2
++#define HOST_SMC_READ_KEY 5
++
++static char *applesmc_read_host_osk(void)
++{
++    io_service_t service;
++    io_connect_t port;
++    char *osk = NULL;
++
++    service = IOServiceGetMatchingService(kIOMainPortDefault,
++                                          IOServiceMatching("AppleSMC"));
++    if (!service) {
++        return NULL;
++    }
++    if (IOServiceOpen(service, mach_task_self(), 1, &port) == KERN_SUCCESS) {
++        osk = g_malloc0(65);
++        for (int half = 0; half < 2; half++) {
++            HostSMCCall in = {
++                .key = half ? 0x4f534b31 : 0x4f534b30 /* OSK1, OSK0 */,
++                .info.size = 32,
++                .command = HOST_SMC_READ_KEY,
++            };
++            HostSMCCall out = {};
++            size_t size = sizeof(out);
++
++            if (IOConnectCallStructMethod(port, HOST_SMC_CALL, &in, sizeof(in),
++                                          &out, &size) != KERN_SUCCESS ||
++                out.result) {
++                g_free(osk);
++                osk = NULL;
++                break;
++            }
++            memcpy(osk + half * 32, out.bytes, 32);
++        }
++        IOServiceClose(port);
++    }
++    IOObjectRelease(service);
++    return osk;
++}
++#else
++static char *applesmc_read_host_osk(void)
++{
++    return NULL;
++}
++#endif
++
+ static void applesmc_isa_realize(DeviceState *dev, Error **errp)
+ {
+     AppleSMCState *s = APPLE_SMC(dev);
+@@ -324,6 +396,9 @@ static void applesmc_isa_realize(DeviceState *dev, Error **errp)
+     isa_register_ioport(&s->parent_obj, &s->io_err,
+                         s->iobase + APPLESMC_ERR_PORT);
+ 
++    if (!s->osk) {
++        s->osk = applesmc_read_host_osk();
++    }
+     if (!s->osk || (strlen(s->osk) != 64)) {
+         warn_report("Using AppleSMC with invalid key");
+         s->osk = default_osk;
+diff --git a/hw/misc/meson.build b/hw/misc/meson.build
+index 7a071af..b314a22 100644
+--- a/hw/misc/meson.build
++++ b/hw/misc/meson.build
+@@ -1,4 +1,4 @@
+-system_ss.add(when: 'CONFIG_APPLESMC', if_true: files('applesmc.c'))
++system_ss.add(when: 'CONFIG_APPLESMC', if_true: [files('applesmc.c'), iokit])
+ 
+ system_ss.add(when: 'CONFIG_EDU', if_true: files('edu.c'))
+ system_ss.add(when: 'CONFIG_FW_CFG_DMA', if_true: files('vmcoreinfo.c'))

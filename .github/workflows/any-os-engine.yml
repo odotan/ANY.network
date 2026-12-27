@@ -21,12 +21,13 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: firmware
-          key: firmware-${{ hashFiles('src/os/engine/firmware.sh', 'src/os/engine/versions.sh') }}
+          key: firmware-${{ hashFiles('src/os/engine/firmware.sh', 'src/os/engine/opencore*', 'src/os/engine/any-ec.dsl', 'src/os/engine/versions.sh') }}
       - if: steps.had.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update -q
-          sudo apt-get install -qy --no-install-recommends nasm acpica-tools uuid-dev gcc-aarch64-linux-gnu
+          sudo apt-get install -qy --no-install-recommends nasm acpica-tools uuid-dev gcc-aarch64-linux-gnu mtools
           bash src/os/engine/firmware.sh firmware
+          bash src/os/engine/opencore.sh firmware
       - run: sha256sum firmware/*
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: firmware, path: firmware, retention-days: 7 }
@@ -55,15 +56,19 @@ jobs:
         shell: bash
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { name: firmware, path: firmware }
+      - id: had
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: qemu
+          key: engine-${{ matrix.id }}-${{ hashFiles('src/os/engine/qemu.sh', 'src/os/engine/carry-*.sh', 'src/os/engine/windows.h', 'src/os/engine/patches/**', 'src/os/engine/versions.sh') }}
       - name: What building needs, Linux
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && steps.had.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update -q
           sudo apt-get install -qy --no-install-recommends ninja-build autoconf automake libtool pkg-config gawk flex bison python3-venv libssl-dev libglib2.0-dev \
             libpixman-1-dev libslirp-dev libspice-protocol-dev libjpeg-dev libpng-dev libpulse-dev libzstd-dev
-          sudo chmod 666 /dev/kvm || echo "no KVM here"
       - name: What building needs, Mac
-        if: runner.os == 'macOS'
+        if: runner.os == 'macOS' && steps.had.outputs.cache-hit != 'true'
         env: { HOMEBREW_NO_AUTO_UPDATE: 1, HOMEBREW_NO_INSTALL_CLEANUP: 1 }
         run: brew install --quiet --overwrite ninja autoconf automake libtool pkgconf gawk coreutils openssl@3 glib pixman libslirp spice-protocol jpeg-turbo libpng zstd
       - name: What building needs, Windows
@@ -77,12 +82,21 @@ jobs:
           pacboy: >-
             toolchain:p pkgconf:p ninja:p python:p openssl:p glib2:p pixman:p libslirp:p spice-protocol:p libjpeg-turbo:p libpng:p zstd:p libsystre:p
       - name: Build it
-        if: runner.os != 'Windows'
-        run: bash src/os/engine/qemu.sh qemu firmware
+        if: runner.os != 'Windows' && steps.had.outputs.cache-hit != 'true'
+        run: bash src/os/engine/qemu.sh qemu
       - name: Build it, Windows
-        if: runner.os == 'Windows'
+        if: runner.os == 'Windows' && steps.had.outputs.cache-hit != 'true'
         shell: msys2 {0}
-        run: export WORK=$(cygpath "$WORK"); bash src/os/engine/qemu.sh qemu firmware
+        run: export WORK=$(cygpath "$WORK"); bash src/os/engine/qemu.sh qemu
+      - if: steps.had.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: { path: qemu, key: "${{ steps.had.outputs.cache-primary-key }}" }
+      - name: Put the firmware in
+        shell: bash
+        run: |
+          cp firmware/any-* qemu/share/
+          [ ${{ matrix.id }} = mac-intel ] || rm qemu/share/any-opencore* # macOS starts through it, on Intel Macs only
+          [ ${{ runner.os }} != Linux ] || sudo chmod 666 /dev/kvm || echo "no KVM here"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: "engine-${{ matrix.id }}", path: qemu, retention-days: 14 }
       - name: Start every system with it
@@ -104,6 +118,13 @@ jobs:
           ANY_QEMU="$GITHUB_WORKSPACE/qemu" ANY_BOOT="$GITHUB_WORKSPACE/alpine.iso" ANY_SHOTS="$GITHUB_WORKSPACE/shots" ANY_GUEST=${{ matrix.guest }} ANY_WAIT=60s \
             go test -v -run TestShowsItsScreen ./internal/qemu
           echo "PICTURE $(base64 < "$GITHUB_WORKSPACE/shots/${{ matrix.guest }}.png" | tr -d '\n')"
+      - name: See macOS from Apple on its screen, on a Mac
+        if: matrix.id == 'mac-intel'
+        working-directory: src/os
+        run: |
+          ANY_REAL=1 go test -v -run TestAppleAnswers ./internal/get
+          ANY_QEMU="$GITHUB_WORKSPACE/qemu" ANY_MACOS=15 ANY_SHOTS="$GITHUB_WORKSPACE/shots" go test -v -timeout 25m -run TestShowsMacOS ./internal/qemu
+          for f in "$GITHUB_WORKSPACE"/shots/macos-*.png; do echo "PICTURE $(base64 < "$f" | tr -d '\n')"; done
       - name: Put the app together
         if: runner.os != 'Windows'
         run: bash src/os/pack/pack.sh qemu app

@@ -19,6 +19,8 @@ type Guest struct {
 	// Needs is the memory that a version asks for when it is more than Memory[0].
 	Needs map[string]int `json:"needs"`
 	Disk  [2]int         `json:"disk"`
+	// OffForMoments: Apple's own graphics can't be saved while they run.
+	OffForMoments bool `json:"offForMoments"`
 }
 
 type Catalog struct {
@@ -30,7 +32,9 @@ type Catalog struct {
 }
 
 // A Source says where a system's own makers list its file and its checksum.
-type Source struct{ Sums, Match string }
+// Apple has no list: its server gives the macOS that a Mac of this board and
+// serial number would get.
+type Source struct{ Sums, Match, Board, Serial, OS string }
 
 func Load(files fs.FS) (c Catalog, s map[string]map[string]Source, err error) {
 	for name, into := range map[string]any{"catalog.json": &c, "sources.json": &s} {

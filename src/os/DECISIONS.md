@@ -12,6 +12,12 @@ A system made for the computer's own kind of chip runs on the chip directly. The
 
 3D games are the weak spot everywhere except macOS on a Mac, which gets Apple's own graphics part. UTM 5's DirectX for Windows is experimental.
 
+## macOS on an Intel Mac (Dec 27, 2026)
+- **Only on Apple computers.** Apple's license allows it there and nowhere else, so OpenCore, which starts it, is only in the download for Intel Macs. The key that macOS asks for is read from the Mac's own chip (`engine/patches/qemu/0002`), never typed or shipped.
+- **It comes from Apple.** The app asks the server that Macs use in Internet Recovery, and takes a file only when every piece fits a list with Apple's signature on it.
+- **macOS itself is not changed.** No patches, no added parts, and its own protection stays on. Each system gets a number and serial of its own that Apple doesn't know, so iMessage and FaceTime may not sign in.
+- **Pictures** go through Apple's own graphics for virtual Macs (`apple-gfx-pci`), and for Mojave through a plain screen. A moment can only be saved while macOS is off.
+
 ## PCs with an ARM chip (checked Dec 27, 2026)
 The sample is Samsung's Galaxy Book Go of 2021: a Snapdragon 7c Gen 2 with 4 or 8 GB of memory and Windows 11 Home or Pro (Samsung's data sheet of the NP340XLA).
 

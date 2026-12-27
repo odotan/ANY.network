@@ -38,7 +38,7 @@
       "why": "Tahoe 26 is the last macOS for Intel. Golden Gate needs an Apple chip.",
       "versions": [["26", "Tahoe 26"], ["15", "Sequoia 15"], ["14", "Sonoma 14"], ["10.14", "Mojave 10.14, for old 32-bit apps"]],
       "get": "auto", "from": "Apple",
-      "memory": [4, 8], "disk": [40, 80], "work": 3, "games": 2
+      "offForMoments": true, "memory": [4, 8], "disk": [40, 80], "work": 3, "games": 2
     },
     "macos-apple": {
       "name": "macOS", "short": "macOS Golden Gate 27 and older", "engine": "apple", "arch": "arm64", "firmware": "apple",

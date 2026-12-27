@@ -253,10 +253,15 @@ func (s *Server) able() map[string][]string {
 	for _, x := range s.Catalog.Systems {
 		all[x.ID] = []string{}
 		g, err := s.Catalog.Offer(s.Computer.Kind, x.ID)
-		if err != nil || g.Engine != "qemu" || g.Firmware == "opencore" {
+		if err != nil || g.Engine != "qemu" {
 			continue
 		}
 		for _, v := range g.Versions {
+			if g.Firmware == "opencore" {
+				if _, err := s.Tools.Starter(v[0]); err != nil {
+					continue
+				}
+			}
 			if _, ok := s.Sources[v[0]][g.Arch]; ok || g.Get == "file" || v[0] == "file" {
 				all[x.ID] = append(all[x.ID], v[0])
 			}
@@ -406,10 +411,16 @@ func (s *Server) startFrom(system string, g catalog.Guest, moment string) error 
 		p := qemu.Plan{Guest: m.Guest, Arch: g.Arch, HostArch: s.Computer.Arch, HostOS: s.Computer.OS, Accel: s.Computer.Accel, Name: g.Name,
 			Memory: m.Memory, Cores: m.Cores, MAC: m.MAC, Code: fw.Code, Guarded: fw.Guarded, Vars: s.Store.VarsFile(system), Disk: s.Store.DiskFile(system), Image: m.Image,
 			Control: at("ctl"), Screen: at("scr"), Clip: m.Clip, Sound: m.Sound && hasSound(), Moment: moment}
+		if g.Firmware == "opencore" {
+			p.Graphics = !strings.HasPrefix(m.Version, "10.")
+			p.Starter, err = s.Tools.Starter(m.Version)
+		}
 		if g.TPM {
 			p.TPM, p.TPMAt = filepath.Join(s.Store.Dir(system), "tpm"), at("tpm")
 		}
-		run, err = qemu.Start(s.Tools, p, s.Store.Dir(system), func(name string) { s.heard(m, name) }, func(e error) { s.ended(m, e) })
+		if err == nil {
+			run, err = qemu.Start(s.Tools, p, s.Store.Dir(system), func(name string) { s.heard(m, name) }, func(e error) { s.ended(m, e) })
+		}
 	}
 	s.with(func() {
 		if err != nil {
@@ -545,7 +556,7 @@ func (s *Server) eject(system string, _ catalog.Guest, _ request) error {
 	return s.write(m, n)
 }
 
-func (s *Server) keep(system string, _ catalog.Guest, q request) error {
+func (s *Server) keep(system string, g catalog.Guest, q request) error {
 	m, err := s.find(system)
 	if err != nil {
 		return err
@@ -558,8 +569,8 @@ func (s *Server) keep(system string, _ catalog.Guest, q request) error {
 	s.mu.Lock()
 	run := m.run
 	s.mu.Unlock()
-	if run != nil && s.Computer.OffForMoments {
-		return errors.New("on this computer a moment can only be saved while the system is off")
+	if run != nil && (s.Computer.OffForMoments || g.OffForMoments) {
+		return errors.New("here a moment can only be saved while the system is off")
 	}
 	if run != nil {
 		x.Live = true

@@ -1,8 +1,11 @@
 package qemu
 
 import (
+	"context"
+	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -10,6 +13,7 @@ import (
 
 	"any.network/anyos/internal/catalog"
 	"any.network/anyos/internal/computer"
+	"any.network/anyos/internal/get"
 	"any.network/anyos/web"
 )
 
@@ -59,6 +63,23 @@ func TestWindowsNeedsNoExtraDrivers(t *testing.T) {
 	p.TPM, p.TPMAt = "/s/tpm", "/s/tpm.sock"
 	a, _ = Args(p)
 	has(t, a, "ramfb", "path=/s/tpm.sock", "tpm-tis-device", "-machine virt")
+}
+
+func TestMacOSGetsWhatAMacHas(t *testing.T) {
+	p := plan("macos-intel", "x86_64")
+	p.Starter, p.Image, p.Graphics, p.Sound, p.Clip = "/f/starter.img", "/i/a.dmg", true, true, true
+	a, _ := Args(p)
+	has(t, a, "drive=starter,bootindex=1", "dmg,node-name=installer,read-only=on", "isa-applesmc", "apple-gfx-pci", "virtio-net-pci", "usb-audio", "type=1,serial=ANY")
+	if all := strings.Join(a, " "); strings.Contains(all, "osk=") || strings.Contains(all, "virtio-serial") {
+		t.Error("macOS gets something that it shouldn't:", all)
+	}
+	one, _ := identity("52:54:00:00:00:01")
+	if two, _ := identity("52:54:00:00:00:02"); one == two || len(one) != 36 {
+		t.Error("two systems have the same number", one, two)
+	}
+	p.Graphics = false
+	a, _ = Args(p)
+	has(t, a, "e1000-82545em", "-device VGA")
 }
 
 func TestDiskComesBeforeTheInstaller(t *testing.T) {
@@ -173,5 +194,40 @@ func TestShowsItsScreen(t *testing.T) {
 	} else if err := r.Control.Save("any"); err != nil {
 		t.Error("a moment while it is on: ", err)
 	}
+	off()
+}
+
+// TestShowsMacOS gets the macOS that ANY_MACOS names from Apple, starts its
+// installer, and writes what the screen shows to ANY_SHOTS. Only on a Mac.
+func TestShowsMacOS(t *testing.T) {
+	version, shots := os.Getenv("ANY_MACOS"), os.Getenv("ANY_SHOTS")
+	if version == "" || runtime.GOOS != "darwin" {
+		t.Skip("no ANY_MACOS, or not a Mac")
+	}
+	c, sources, err := catalog.Load(web.Files)
+	if err != nil {
+		t.Fatal(err)
+	}
+	starter, err := Tools{Dir: os.Getenv("ANY_QEMU")}.Starter(version)
+	if err != nil {
+		t.Fatal(err)
+	}
+	image, err := get.Fetch(context.Background(), sources[version]["x86_64"], t.TempDir(), func(int64, int64) {})
+	if err != nil {
+		t.Fatal(err)
+	}
+	here := computer.Look(t.TempDir())
+	r, dir, off := turnOn(t, "macos-intel", c.Guests["macos-intel"], here, here.Accel, func(p *Plan) {
+		p.Image, p.Starter, p.Memory, p.Graphics = image, starter, 4, version[:2] != "10"
+	})
+	for i := range 8 {
+		time.Sleep(45 * time.Second)
+		if err := r.Control.Do("screendump", map[string]any{"filename": filepath.Join(shots, fmt.Sprintf("macos-%s-%d.png", version, i+1)), "format": "png"}, nil); err != nil {
+			t.Error(err)
+			break
+		}
+	}
+	said, _ := os.ReadFile(filepath.Join(dir, "qemu.log"))
+	t.Logf("%s", said)
 	off()
 }

@@ -2,7 +2,7 @@
 import { h, fill } from '../../any-os/js/core/dom.js';
 import { tool, tools } from '../../any-os/js/ui/parts.js';
 import { openMenu } from '../../any-os/js/ui/menu.js';
-import { offer, fullName, TINY } from '../core.js';
+import { offer, fullName, offForMoments, TINY } from '../core.js';
 import { detailsSheet } from './details.js';
 
 export const runTitle = (host, system) => fullName(offer(host.computer.kind, system), host.get(system)?.version);
@@ -14,7 +14,7 @@ export function runTools(app, system, { full }) {
   const { host } = app, m = host.get(system);
   if (m?.version === TINY) return tools(pause(host, system), tool('corners', 'Full screen', full), tool('more', 'More', () => { detailsSheet(app, system); app.front?.(); }));
   const more = e => openMenu([
-    ...host.computer.offForMoments ? [] : [{ t: 'Save this moment', run: () => host.keep(system, 'Saved from the window') }],
+    ...offForMoments(offer(host.computer.kind, system), host.computer) ? [] : [{ t: 'Save this moment', run: () => host.keep(system, 'Saved from the window') }],
     { t: 'Its settings', run() { detailsSheet(app, system); app.front?.(); } }, '-',
     { t: 'Restart', run() { host.off(system); host.start(system); } },
     { t: 'Turn off', run: () => host.off(system) },

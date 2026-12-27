@@ -22,6 +22,8 @@ export function fullName(o, v = o.versions[0]?.[0]) {
 /** The memory the computer keeps for itself, and what that leaves for other systems, in GB. */
 export const own = c => c.memory < 6 ? c.memory - 1 : 4;
 export const room = c => c.memory - own(c);
+/** Some systems and some computers can't save a moment while the system is on. */
+export const offForMoments = (o, c) => Boolean(c.offForMoments || o.offForMoments);
 /** The memory a version can't do without. The engine checks the same number. */
 export const least = (o, v) => Math.max(o.memory[0], o.needs?.[v] ?? 0);
 /** The version offered first: on a small computer a light one, and none when nothing fits. */

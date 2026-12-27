@@ -19,8 +19,11 @@ Checksums are in `web/vendor/SOURCES.md`.
 | QEMU, with our changes in `engine/patches/qemu` | 11.2.0, commit 88504569 | github.com/qemu/qemu | GPL 2, `qemu/share/qemu-license.txt` |
 | libtpms, the security chip, with our change in `engine/patches/libtpms` | 0.10.2, commit 03ff2481 | github.com/stefanberger/libtpms | BSD 3-Clause, `qemu/share/libtpms-license.txt` |
 | EDK II, the start-up program | edk2-stable202608, commit 2970e569 | github.com/tianocore/edk2 | BSD 2-Clause Plus Patent, `qemu/share/any-firmware-license.txt` |
+| OpenCore, which starts macOS. Only in the download for Intel Macs | 1.0.8, commit 6fe4d15c, built with audk commit dfd55167 | github.com/acidanthera/OpenCorePkg and audk | BSD 3-Clause, `qemu/share/any-opencore-license.txt` |
 | The libraries that QEMU uses | `qemu/share/libraries.tsv` or `libraries.txt` lists each with its version | their own makers | listed there |
 
 `engine/` builds all of it from those commits, so the exact source of every download is this project at the same version.
+
+How the app asks Apple's server for macOS (`internal/get/apple.go`) follows `macrecovery` from OpenCorePkg, BSD 3-Clause.
 
 Icons, signs, wallpapers and sounds are our own. macOS is Apple's, Windows is Microsoft's, and Ubuntu, Fedora, Debian and Alpine belong to their makers. Their names say which system runs, nothing more.

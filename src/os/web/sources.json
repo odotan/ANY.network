@@ -14,5 +14,9 @@
   "alpine": {
     "x86_64": { "sums": "https://dl-cdn.alpinelinux.org/alpine/v3.25/releases/x86_64/alpine-virt-3.25.1-x86_64.iso.sha256", "match": "^alpine-virt-.*-x86_64\\.iso$" },
     "arm64": { "sums": "https://dl-cdn.alpinelinux.org/alpine/v3.25/releases/aarch64/alpine-virt-3.25.1-aarch64.iso.sha256", "match": "^alpine-virt-.*-aarch64\\.iso$" }
-  }
+  },
+  "26": { "x86_64": { "board": "Mac-CFF7D910A743CAAF", "serial": "00000000000000000", "os": "latest" } },
+  "15": { "x86_64": { "board": "Mac-7BA5B2D9E42DDD94", "serial": "00000000000000000", "os": "latest" } },
+  "14": { "x86_64": { "board": "Mac-827FAC58A8FDFA22", "serial": "00000000000000000", "os": "latest" } },
+  "10.14": { "x86_64": { "board": "Mac-7BA5B2DFE22DDD8C", "serial": "00000000000KXPG00", "os": "default" } }
 }

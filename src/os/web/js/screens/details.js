@@ -2,7 +2,7 @@
 import { h, fill, later } from '../../any-os/js/core/dom.js';
 import { button, toggle } from '../../any-os/js/ui/parts.js';
 import { ask } from '../../any-os/js/ui/dialog.js';
-import { offer, fullName, room, least, TINY } from '../core.js';
+import { offer, fullName, room, least, offForMoments, TINY } from '../core.js';
 import { mini } from '../mini.js';
 import { line, sizes } from './setup.js';
 
@@ -23,7 +23,8 @@ export function detailsSheet(app, system) {
   const { host } = app, c = host.computer, m = host.get(system), o = offer(c.kind, system), moments = h('div.group');
   const sized = {}, send = later(() => host.change(system, { ...sized }), 350);   // one change when the slider rests
   const flip = (key, label, note) => line(label, note, toggle(m[key], v => host.change(system, { [key]: v }), label));
-  const draw = () => fill(moments, line('Saved moments', c.offForMoments && m.state !== 'ready' ? 'Turn it off first: on this computer it can’t be saved while it is on.' : 'Save how everything is now, and go back to it any time.', c.offForMoments && m.state !== 'ready' ? null : button('Save now', async () => { const name = await ask({ icon: 'files', title: 'Name this moment', field: 'Before the update', yes: 'Save' }); if (name) { host.keep(system, name); draw(); } })),
+  const still = () => offForMoments(o, c) && m.state !== 'ready';
+  const draw = () => fill(moments, line('Saved moments', still() ? 'Turn it off first: here it can’t be saved while it is on.' : 'Save how everything is now, and go back to it any time.', still() ? null : button('Save now', async () => { const name = await ask({ icon: 'files', title: 'Name this moment', field: 'Before the update', yes: 'Save' }); if (name) { host.keep(system, name); draw(); } })),
     m.moments.map((x, i) => line(x.name, day(x.at), button('Go back', async () => { if (await ask({ icon: 'files', title: `Go back to “${x.name}”?`, text: 'What changed in this system since then is lost.', yes: 'Go back', risk: true })) { host.goBack(system, i); app.close(); } }))));
   draw();
   const name = fullName(o, m.version);
