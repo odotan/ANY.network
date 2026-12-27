@@ -47,6 +47,8 @@ export const SEAMS = {
   ],
   'js/shell/overview.js': [["'Open an app from the dock.'", "'Open an app from Start.'"]],
   'js/ui/fileview.js': [
+    // A real disk is larger than a browser's
+    [': `${(n / 1e6).toFixed(1)} MB`', ': n < 1e9 ? `${(n / 1e6).toFixed(1)} MB` : `${(n / 1e9).toFixed(1)} GB`'],
     ['The trash is empty', 'The bin is empty'],
     ["'Formatted text' : 'Text';", "'Formatted text' : /\\.(exe|msi)$/i.test(n.name) ? 'Program' : n.kind === 'file' ? 'File' : 'Text';"],
     ['Drop files here, or press ⇧⌘N for a new folder.', 'Drop files here, or press Ctrl+Shift+N for a new folder.'],

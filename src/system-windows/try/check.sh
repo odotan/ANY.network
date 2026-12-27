@@ -23,12 +23,12 @@ say "write files"; sleep $((S / 4)); say "press ret"; sleep "$S"; say "picture 3
 
 if [ "$(uname -m)" = x86_64 ]; then      # on ARM this is tried before the disk is made: here it would take an hour
   say "wine $(wine --version)"; get=$home/Downloads; mkdir -p "$get"; sed '1,/^__FILES__$/d' "$me" | base64 -d | tar xz -C "$get"; chown -R any: "$get"
-  try() { local t=$SECONDS; as timeout 240 open-windows-program "$@" >/tmp/w.log 2>&1; local c=$?; echo "$((SECONDS - t)) seconds"; return $c; }
+  try() { local t=$SECONDS; as timeout 120 open-windows-program "$@" >/tmp/w.log 2>&1; local c=$?; echo "$((SECONDS - t)) seconds"; return $c; }
   t=$(try "$get/hello.exe" quiet) && say "ok Windows program, first time $t" || { say "NO Windows program, $t"; say "picture x-windows-program"; tail -6 /tmp/w.log | while read -r l; do say "  $l"; done; }
   t=$(try "$get/setup.exe" /S); drive=$home/.local/share/windows-programs/drive_c; [ -e "$drive/Program Files/Hello Test/hello.exe" ] && say "ok Windows installer, $t" || say "NO Windows installer, $t"
   for i in $(seq 15); do found=$(find "$home/.local/share/applications" -name 'Hello Test.desktop' 2>/dev/null | head -1); [ -n "$found" ] && break; sleep 2; done
   [ -n "$found" ] && say "ok it is in the list of apps after $((i * 2)) seconds" || say "NO it isn't in the list of apps"
-  sleep 5; say "press meta_l"; sleep 4; say "write hello"; sleep 4; say "picture 4-start-finds-it"; sleep 4; say "press ret"; sleep 12
+  sleep 5; say "press meta_l"; sleep 4; say "write hello"; sleep 4; say "picture 4-start-finds-it"; sleep 4; say "press ret"; sleep 4; say "picture 4b-question"; sleep 4; say "press ret"; sleep 12      # Enter opens it, Enter again says yes to the question
   pgrep -f 'Hello Test.hello.exe' >/dev/null && say "ok opened from Start" || say "NO not opened from Start"; say "picture 5-windows-program"; sleep 5
 fi
 (as gnome-text-editor >/dev/null 2>&1 &); sleep "$S"; pgrep -f gnome-text-editor >/dev/null && say "ok Linux app" || say "NO Linux app"; say "picture 6-linux-app"; sleep 5
