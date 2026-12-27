@@ -19,7 +19,11 @@ func Beside() Tools {
 	if err != nil {
 		return Tools{}
 	}
-	return Tools{filepath.Join(filepath.Dir(exe), "qemu")}
+	dir := filepath.Join(filepath.Dir(exe), "qemu")
+	if inside := filepath.Join(filepath.Dir(exe), "..", "Resources", "qemu"); exists(inside) { // in a Mac app
+		dir = inside
+	}
+	return Tools{dir}
 }
 
 func (t Tools) Program(name string) (string, error) {

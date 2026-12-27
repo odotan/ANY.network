@@ -17,10 +17,10 @@ export function start(app, m) {
 
 function card(app, s) {
   const { host } = app, m = host.get(s.id), o = offer(host.computer.kind, s.id), making = m?.state === 'making', tiny = m?.version === TINY, work = tiny ? 1 : workLevel(o, host.computer), fits = m || firstVersion(o, host.computer);
-  const act = m?.state === 'failed' ? button('OK', () => host.cancel(s.id), 'main') : !fits ? h('p.no', `Needs a computer with ${Math.min(...o.versions.map(v => least(o, v[0]))) + 4} GB of memory`) : !m ? button('Set up', () => setUpSheet(app, s.id), 'main') : making ? button('Cancel', () => host.cancel(s.id)) :
+  const act = m?.state === 'failed' ? button('OK', () => host.cancel(s.id), 'main') : !fits ? h('p.no', !o.versions.length ? 'Comes in a later version' : `Needs a computer with ${Math.min(...o.versions.map(v => least(o, v[0]))) + 4} GB of memory`) : !m ? button('Set up', () => setUpSheet(app, s.id), 'main') : making ? button('Cancel', () => host.cancel(s.id)) :
     m.state === 'on' ? button('Show', () => host.show(s.id), 'main') : button(m.state === 'paused' ? 'Go on' : 'Open', () => start(app, m), 'main');
   return h('article.card', { class: m ? m.state : 'none' },
-    h('div.c-pic', mini(s.id), m && !making && h('span.state', h('i'), SAYS[m.state]), making && h('div.c-make', h('b', `${Math.round(m.done)}%`), h('div.bar', h('i', { style: { width: m.done + '%' } })), h('span', m.step))),
+    h('div.c-pic', mini(s.id), m && !making && h('span.state', h('i'), m.step || SAYS[m.state]), making && h('div.c-make', h('b', `${Math.round(m.done)}%`), h('div.bar', h('i', { style: { width: m.done + '%' } })), h('span', m.step))),
     h('div.c-text', h('h2', s.name), h('p', m?.error ? m.error : m ? fullName(o, m.version) : o.short), h('p.speed', h('i.lv', { data: { n: work } }), tiny ? 'Real, and runs in this page' : level('work', work))),
     h('div.c-act', act, m && !making && m.state !== 'failed' && tool('more', `More about ${s.name}`, () => detailsSheet(app, s.id))));
 }

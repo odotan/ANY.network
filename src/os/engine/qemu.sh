@@ -27,9 +27,9 @@ export PKG_CONFIG_PATH="$work/deps/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
 ../qemu/configure --prefix=/qemu --target-list=x86_64-softmmu,aarch64-softmmu --without-default-features --disable-docs --disable-install-blobs \
   --enable-system --enable-tools --enable-tcg --enable-fdt=internal --enable-pixman --enable-slirp --enable-tpm --enable-vnc --enable-vnc-jpeg --enable-png \
   --enable-spice-protocol --enable-zstd $own
-ninja qemu-system-x86_64 qemu-system-aarch64 qemu-img
-
 x=; [ $host != windows ] || x=.exe
+ninja qemu-system-x86_64$x qemu-system-aarch64$x qemu-img$x
+
 mkdir -p "$out/share"
 cp qemu-system-x86_64$x qemu-system-aarch64$x qemu-img$x "$out/"
 cp ../qemu/COPYING "$out/share/qemu-license.txt"; cp ../libtpms/LICENSE "$out/share/libtpms-license.txt"

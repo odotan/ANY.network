@@ -23,10 +23,10 @@ function connect() {
 addEventListener('focus', async () => { if (rfb && host.get(system)?.clip) { const t = await navigator.clipboard?.readText?.().catch(() => ''); if (t) rfb.clipboardPasteFrom(t); } });
 
 function draw(again) {
-  const m = host.get(system), state = m?.state ?? 'none';
-  if (state === last && again !== true) return;
-  last = state;
-  fill($('#top'), h('b', runTitle(host, system)), runTools(app, system, { full: () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen() }));
+  const m = host.get(system), state = m?.state ?? 'none', ending = m?.step ? `, ${m.step.toLowerCase()}` : '';
+  if (state + ending === last && again !== true) return;
+  last = state + ending;
+  fill($('#top'), h('b', runTitle(host, system) + ending), runTools(app, system, { full: () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen() }));
   if (state === 'on' && !rfb) connect();
   note.hidden = state === 'on' && !!rfb;
   if (state === 'paused') { fill(note, 'Paused', button('Go on', () => host.start(system), 'main')); note.hidden = false; }

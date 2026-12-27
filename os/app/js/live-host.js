@@ -6,6 +6,8 @@ export async function liveHost() {
   const changed = emitter(), failed = emitter();
   let now = await (await fetch('/api/state')).json();
   const list = () => now.systems;
+  // Only what this app can set up by now is offered.
+  for (const [system, can] of Object.entries(now.able)) { const g = catalog.guests[catalog.offers[now.computer.kind][system]]; g.versions = g.versions.filter(([v]) => can.includes(v)); }
   const post = async (system, act, more = {}) => {
     const r = await fetch(`/api/${system}/${act}`, { method: 'POST', body: JSON.stringify(more) });
     if (!r.ok) { const why = (await r.json().catch(() => ({}))).error || 'The app has stopped.'; failed.emit(system, why); return false; }
@@ -27,8 +29,9 @@ export async function liveHost() {
     setUp: (system, plan) => post(system, 'set-up', { version: plan.version, memory: plan.memory, disk: plan.disk, cores: plan.cores, image: plan.file?.path || '' }),
     cancel: system => post(system, 'cancel'),
     start: system => post(system, 'start'),
+    quit: async () => { const ok = await post('computer', 'quit'); if (ok) feed.close(); return ok; },
     speedUp: step => post('computer', 'speed-up', { step }),
-    show: system => open(`run.html?${system}`, `any-${system}`),
+    show: system => open(`run.html?${system}`, `any-${system}`, 'popup,width=1240,height=840'),
     pause: system => post(system, 'pause'),
     off: system => post(system, 'off'),
     change: (system, more) => post(system, 'change', more),

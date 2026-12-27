@@ -57,3 +57,4 @@
   .cards, .kinds, .split { grid-template-columns: minmax(0, 1fr); } .kind.now { order: -1; } .c-pic { min-height: 0; aspect-ratio: 16 / 9; } .cards { flex: none; }
   .line:has(.slide) { flex-wrap: wrap; } .ctl:has(.slide) { flex: 1 0 100%; }
 }
+.bye { display: grid; place-content: center; height: 100vh; margin: 0; background: var(--page-2); color: var(--ink); }

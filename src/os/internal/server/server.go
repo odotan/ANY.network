@@ -17,6 +17,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -54,6 +55,7 @@ type Server struct {
 	Store    store.Store
 	Tools    qemu.Tools
 	Files    fs.FS
+	Quit     func() // ends the app
 
 	mu      sync.Mutex
 	systems map[string]*live
@@ -98,6 +100,7 @@ func (s *Server) Handler() http.Handler {
 	api.HandleFunc("GET /api/screen/{system}", s.screen)
 	api.HandleFunc("POST /api/choose", s.choose)
 	api.HandleFunc("POST /api/computer/speed-up", s.speedUp)
+	api.HandleFunc("POST /api/computer/quit", s.quit)
 	api.HandleFunc("POST /api/{system}/{act}", s.act)
 	api.Handle("/", page)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -144,7 +147,7 @@ func (s *Server) with(f func()) { s.mu.Lock(); f(); s.tell(); s.mu.Unlock() }
 func (s *Server) snapshot() []byte {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	b, _ := json.Marshal(map[string]any{"computer": s.Computer, "systems": s.systems})
+	b, _ := json.Marshal(map[string]any{"computer": s.Computer, "systems": s.systems, "able": s.able()})
 	return b
 }
 
@@ -244,6 +247,24 @@ func (s *Server) find(system string) (*live, error) {
 	return nil, errors.New("this system is not set up yet")
 }
 
+// able says which versions of each system this app can set up by now.
+func (s *Server) able() map[string][]string {
+	all := map[string][]string{}
+	for _, x := range s.Catalog.Systems {
+		all[x.ID] = []string{}
+		g, err := s.Catalog.Offer(s.Computer.Kind, x.ID)
+		if err != nil || g.Engine != "qemu" || g.Firmware == "opencore" {
+			continue
+		}
+		for _, v := range g.Versions {
+			if _, ok := s.Sources[v[0]][g.Arch]; ok || g.Get == "file" || v[0] == "file" {
+				all[x.ID] = append(all[x.ID], v[0])
+			}
+		}
+	}
+	return all
+}
+
 // check keeps the sizes within what the system needs and the computer has.
 func (s *Server) check(g catalog.Guest, q request) error {
 	switch {
@@ -266,13 +287,16 @@ func (s *Server) setUp(system string, g catalog.Guest, q request) error {
 	if err := s.check(g, q); err != nil {
 		return err
 	}
+	if !slices.Contains(s.able()[system], q.Version) {
+		return fmt.Errorf("%s can't be set up yet in this version", g.Name)
+	}
 	src, auto := s.Sources[q.Version][g.Arch]
 	if q.Image != "" {
 		if st, err := os.Stat(q.Image); err != nil || st.IsDir() || !filepath.IsAbs(q.Image) {
 			return errors.New("that file can't be opened")
 		}
 	} else if !auto {
-		return fmt.Errorf("%s can't be set up yet in this version", g.Name)
+		return errors.New("it needs a file")
 	}
 	mac := make([]byte, 3)
 	_, _ = rand.Read(mac)
@@ -414,7 +438,7 @@ func (s *Server) heard(m *live, name string) {
 
 func (s *Server) ended(m *live, err error) {
 	s.with(func() {
-		m.State, m.run = Ready, nil
+		m.State, m.Step, m.run = Ready, "", nil
 		if err != nil {
 			m.Error = err.Error()
 		}
@@ -447,11 +471,17 @@ func (s *Server) off(system string, _ catalog.Guest, _ request) error {
 	if err != nil {
 		return nil // off already
 	}
-	if s.stateOf(m) == Paused {
+	s.with(func() { m.Step = "Turning off" }) // it may take a while to close its programs
+	go s.turnOff(m, run)
+	return nil
+}
+
+// turnOff asks the system to end by itself, as its own power button does.
+func (s *Server) turnOff(m *live, run *qemu.Run) {
+	if s.stateOf(m) == Paused { // asleep it would not hear that
 		_ = run.Control.Do("cont", nil, nil)
 	}
-	go run.Off(40 * time.Second)
-	return nil
+	run.Off(40 * time.Second)
 }
 
 func (s *Server) change(system string, g catalog.Guest, q request) error {
@@ -594,6 +624,11 @@ func (s *Server) remove(system string, _ catalog.Guest, _ request) error {
 	return nil
 }
 
+func (s *Server) quit(w http.ResponseWriter, _ *http.Request) {
+	w.WriteHeader(http.StatusNoContent)
+	go func() { time.Sleep(300 * time.Millisecond); s.Quit() }() // the answer goes first
+}
+
 // Close turns everything off before the app ends.
 func (s *Server) Close() {
 	var wg sync.WaitGroup
@@ -603,7 +638,8 @@ func (s *Server) Close() {
 			m.stop()
 		}
 		if m.run != nil {
-			wg.Go(func() { m.run.Off(40 * time.Second) })
+			run := m.run
+			wg.Go(func() { s.turnOff(m, run) })
 		}
 	}
 	s.mu.Unlock()

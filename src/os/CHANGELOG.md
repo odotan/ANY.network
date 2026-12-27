@@ -1,5 +1,13 @@
 # Change log
 
+## 0.7.0 (Dec 27, 2026)
+**The app brings its own engine**, so nothing else has to be installed.
+
+- **Our engine is QEMU 11.2.0**, built from its makers' source with two things added: a security chip (TPM 2.0) inside it, which Windows 11 asks for, and a start-up program with Secure Boot that works on every computer. It is built on GitHub for Windows, Windows on ARM, Intel Macs, Apple Macs and Linux, and every system in the list is started with it there.
+- **A window of its own.** The app opens without tabs or an address, in Edge on Windows and in Chrome, Edge or Brave elsewhere, and in your browser when there is none of them.
+- **Opened twice, it shows the one that runs.** Quit is in Settings, and turns your systems off first.
+- **It offers only what it can do by now.** A system that isn't ready says that it comes in a later version.
+
 ## 0.6.1 (Dec 27, 2026)
 **Full speed on an ARM PC is tried once first.** The app adds a second entry to Windows's start list, turns full speed on in that one only, and has Windows use it for a single start. If the computer hangs, turn it off and on again, and everything is as it was. If it works, the app asks whether to keep it, and takes the extra entry away.
 

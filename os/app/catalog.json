@@ -1,6 +1,6 @@
 {
   "name": "ANY OS",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "computers": {
     "pc": { "name": "Windows PC", "chip": "Intel or AMD chip", "arch": "x86_64" },
     "pc-arm": { "name": "ARM PC", "chip": "Snapdragon chip", "arch": "arm64" },
