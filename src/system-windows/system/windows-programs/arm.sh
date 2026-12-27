@@ -12,6 +12,9 @@ rpmkeys --checksig "$get"/*.rpm | grep -v 'signatures OK' && exit 1
 mkdir -p "$root"; cd "$root"
 for rpm in "$get"/filesystem-*.rpm "$get"/*.rpm; do rpm2cpio "$rpm" | cpio -idmu --quiet; done
 chmod -R u+rwX,go+rX .; ls "$get" | sort > /usr/share/windows-programs/intel-parts.txt
+# The links that the packages would have made while installing (alternatives --install LINK NAME PATH ...)
+for rpm in "$get"/*.rpm; do rpm -qp --scripts "$rpm" 2>/dev/null | sed -e ':a' -e '/\\$/{N;s/\\\n//;ba' -e '}' | grep -oE -- '--(install|slave)[[:space:]]+/[^[:space:]]+[[:space:]]+[^[:space:]]+[[:space:]]+/[^[:space:]]+' || true; done | sort -u \
+  | while read -r _ link _ path; do [ -e ".$path" ] || continue; mkdir -p ".$(dirname "$link")"; [ -e ".$link" ] || { ln -srfn ".$path" ".$link"; echo "link $link -> $path"; }; done
 rm -rf "$get" ./var ./boot ./usr/share/doc ./usr/share/man ./usr/share/locale ./usr/lib/firmware ./usr/lib/modules; dnf clean all
 ls -l usr/bin | grep -i wine; ls /usr/bin | grep -i fex; du -sh .
 # The packages' install scripts give these their plain names. They didn't run.

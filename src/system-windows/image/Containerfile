@@ -13,10 +13,7 @@ FROM localhost/any-os-mac:latest
 # libglvnd-gles: KWin stops while starting when it is missing
 RUN dnf -y install --setopt=install_weak_deps=False libglvnd-gles kde-cli-tools && dnf clean all
 COPY system/windows-programs /tmp/windows-programs
-RUN LIST=$(sed 's/#.*//' /tmp/windows-programs/packages.txt); [ "$(uname -m)" != aarch64 ] || LIST=$(echo "$LIST" | grep -vx 'wine *'); \
-    dnf -y install --setopt=install_weak_deps=False $LIST && dnf clean all && bash /tmp/windows-programs/install.sh
-RUN [ "$(uname -m)" != aarch64 ] || bash /tmp/windows-programs/arm.sh
-RUN bash /tmp/windows-programs/parts.sh
+RUN bash /tmp/windows-programs/setup.sh
 COPY --from=make /out/ /
 COPY desktop /tmp/style/desktop
 COPY system/style /tmp/style/system/style
