@@ -10,9 +10,10 @@ for i in $(seq 90); do pgrep -x any-shell >/dev/null && pgrep -x kwin_wayland >/
 pgrep -x kwin_wayland >/dev/null && say "ok windows" || say "NO windows"
 pgrep -x any-shell >/dev/null && say "ok desktop" || say "NO desktop"
 sleep "${SETTLE:-25}"; say "picture desktop"; sleep 6
+[ -n "$(pgrep -x any-shell)" ] || { say "NO desktop left to try programs in"; set -- none; }
 say "failed units: $(systemctl --failed --plain --no-legend | awk '{print $1}' | paste -sd ' ')"
 say "disk $(df -h --output=used,avail /sysroot | tail -1)"
-if [ -e "$here/hello.exe" ] && command -v wine >/dev/null; then
+if [ "${1:-}" != none ] && [ -e "$here/hello.exe" ] && command -v wine >/dev/null; then
   say "wine $(wine --version)"
   mkdir -p /var/home/friend/Downloads; cp "$here"/hello.exe "$here"/setup.exe /var/home/friend/Downloads/; chown -R friend: /var/home/friend/Downloads
   as open-windows-program /var/home/friend/Downloads/hello.exe quiet >/tmp/w.log 2>&1 && say "ok Windows program" || { say "NO Windows program"; tail -5 /tmp/w.log | while read -r l; do say "  $l"; done; }
@@ -20,6 +21,10 @@ if [ -e "$here/hello.exe" ] && command -v wine >/dev/null; then
   ls /var/home/friend/.local/share/applications/wine/Programs/*/*.desktop >/dev/null 2>&1 && say "ok Windows installer" || say "NO Windows installer"
   (as open-windows-program /var/home/friend/Downloads/hello.exe >/dev/null 2>&1 &) ; sleep 12; say "picture program"; sleep 6
 fi
-journalctl -b --no-pager -p err -o cat | sort | uniq -c | sort -rn | head -12 | while read -r l; do say "err $l"; done
-journalctl -b --no-pager -o cat _COMM=kwin_wayland + _COMM=any-shell | tail -12 | while read -r l; do say "log $l"; done
+if coredumpctl --no-pager -q list >/dev/null 2>&1; then
+  say "stopped: $(coredumpctl --no-pager -q list | awk 'NR>1{print $(NF-1)}' | sort | uniq -c | paste -sd ' ')"
+  for p in $(coredumpctl --no-pager -q list | awk 'NR>1{print $(NF-1)}' | sort -u | head -3); do coredumpctl --no-pager -q info "$p" 2>/dev/null | grep -A28 -m1 'Stack trace' | cut -c1-170 | while read -r l; do say "trace $l"; done; done
+fi
+journalctl -b --no-pager -o cat -t any-os | head -45 | cut -c1-240 | while read -r l; do say "session $l"; done
+journalctl -b --no-pager -p err -o cat | grep -v '^ *#[0-9]\|Stack trace' | cut -c1-200 | sort | uniq -c | sort -rn | head -14 | while read -r l; do say "err $l"; done
 say "end"; sleep 3; systemctl poweroff

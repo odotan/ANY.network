@@ -1,5 +1,12 @@
 # Change log
 
+## 0.4.2 (Dec 26, 2026)
+The PC system builds, opens Windows programs and starts. Its desktop doesn't come up yet.
+
+- What the desktop says while it starts goes into the system's own log, and a build that fails shows it.
+- On ARM the Intel parts of Wine are unpacked beside the system, where only FEX looks.
+- Intel Macs with T2: the start-up files are made again with the right driver, or the build stops.
+
 ## 0.4.1 (Dec 26, 2026)
 Windows programs on ARM, and a disk that gets made.
 

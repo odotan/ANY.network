@@ -36,9 +36,11 @@ RUN if [ "$MACHINE" = t2 ]; then \
       dnf -y install 'dnf5-command(copr)' && dnf -y copr enable sharpenedblade/t2linux \
       && dnf -y swap --from-repo=copr:copr.fedorainfracloud.org:sharpenedblade:t2linux kernel kernel \
       && dnf -y install t2linux-config t2linux-scripts t2fanrd t2linux-audio && systemctl enable t2fanrd \
-      && echo 'force_drivers+=" apple-bce hid-apple "' > /usr/lib/dracut/dracut.conf.d/any-t2.conf \
+      && rpm -ql t2linux-config && KVER=$(ls /usr/lib/modules | tail -1) && cd "/usr/lib/modules/$KVER" \
+      && { grep -h bce modules.builtin modules.dep || { echo "This kernel has no driver for the T2 chip"; exit 1; }; } \
+      && BCE=$(find . -name '*bce*.ko*' | head -1) && { [ -z "$BCE" ] || echo "add_drivers+=\" $(basename "${BCE%%.ko*}") hid-apple \"" > /usr/lib/dracut/dracut.conf.d/any-t2.conf; } \
       && mkdir -p /usr/lib/bootc/kargs.d && echo 'kargs = ["intel_iommu=on", "iommu=pt", "mem_sleep_default=s2idle"]' > /usr/lib/bootc/kargs.d/t2.toml \
-      && KVER=$(ls /usr/lib/modules | tail -1) && dracut --force --no-hostonly --reproducible --add ostree "/usr/lib/modules/$KVER/initramfs.img" "$KVER" && dnf clean all; fi
+      && mkdir -p /var/roothome && dracut --force --no-hostonly --reproducible --add ostree "/usr/lib/modules/$KVER/initramfs.img" "$KVER" && dnf clean all; fi
 
 COPY --from=make /out/ /
 COPY desktop /tmp/style/desktop

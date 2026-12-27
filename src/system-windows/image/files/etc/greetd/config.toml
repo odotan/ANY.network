@@ -7,5 +7,5 @@ user = "greetd"
 
 # The first person goes straight to the desktop, until ANY OS has its own screen for signing in
 [initial_session]
-command = "/usr/bin/any-start-session"
+command = "systemd-cat -t any-os /usr/bin/any-start-session"
 user = "friend"

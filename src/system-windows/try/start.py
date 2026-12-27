@@ -3,7 +3,7 @@
    start.py DISK OUT [--arm] [--minutes 12]
 Nothing is added to the system: the check comes in from outside, as systemd credentials and a small extra disk."""
 import argparse, base64, json, os, socket, subprocess, sys, time
-a = argparse.ArgumentParser(); a.add_argument('disk'); a.add_argument('out'); a.add_argument('--arm', action='store_true'); a.add_argument('--minutes', type=float, default=12); a.add_argument('--settle', default='25'); a = a.parse_args()
+a = argparse.ArgumentParser(); a.add_argument('disk'); a.add_argument('out'); a.add_argument('--arm', action='store_true'); a.add_argument('--minutes', type=float, default=12); a.add_argument('--log', action='store_true'); a.add_argument('--settle', default='25'); a = a.parse_args()
 here = os.path.dirname(os.path.abspath(__file__)); os.makedirs(a.out, exist_ok=True)
 unit = f'''[Unit]
 Description=ANY OS check
@@ -34,13 +34,18 @@ def ask(what, **args):
         r = json.loads(f.readline())
         if 'return' in r or 'error' in r: return r
 f.readline(); ask('qmp_capabilities')
-def picture(name): ask('screendump', filename=os.path.abspath(os.path.join(a.out, name + '.png')), format='png'); print('picture', name, flush=True)
+def picture(name):
+    ask('screendump', filename=os.path.abspath(os.path.join(a.out, name + '.png')), format='png'); print('picture', name, flush=True)
+    if a.log:      # small, for whoever only has the log
+        small = subprocess.run(['convert', os.path.join(a.out, name + '.png'), '-resize', '960x', '-quality', '55', 'jpg:-'], capture_output=True).stdout
+        text = base64.b64encode(small).decode()
+        for i in range(0, len(text), 4000): print(f'PICTURE {name} {text[i:i + 4000]}', flush=True)
 start, at, lines = time.time(), 0, []
 while vm.poll() is None and time.time() - start < a.minutes * 60:
     time.sleep(1)
     try: new = open(log, errors='replace').read()[at:]
     except FileNotFoundError: continue
-    cut = new.rfind('\n') + 1; at += len(new[:cut].encode(errors='replace')) if False else cut
+    cut = new.rfind('\n') + 1; at += cut
     for l in new[:cut].splitlines():
         if 'ANY-CHECK ' in l:
             l = l.split('ANY-CHECK ', 1)[1].strip()

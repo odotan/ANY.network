@@ -45,7 +45,7 @@ jobs:
         run: |
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/.ghcup || true
           sudo apt-get update -q
-          sudo apt-get install -qy --no-install-recommends qemu-utils mtools dosfstools podman g++-mingw-w64-x86-64-win32 nsis ${{ matrix.machine == 'arm' && 'qemu-system-arm qemu-efi-aarch64' || 'qemu-system-x86 ovmf' }}
+          sudo apt-get install -qy --no-install-recommends qemu-utils imagemagick mtools dosfstools podman g++-mingw-w64-x86-64-win32 nsis ${{ matrix.machine == 'arm' && 'qemu-system-arm qemu-efi-aarch64' || 'qemu-system-x86 ovmf' }}
           sudo chmod 666 /dev/kvm || echo "no KVM here"
           df -h / ; podman --version
       - run: node build.mjs
@@ -68,7 +68,7 @@ jobs:
           sudo podman images --digests; sudo chown -R "$USER" out
           V=$(node -p "require('./package.json').version"); mv out/image/disk.raw "out/any-os-start-$V-${{ matrix.machine }}.img"; ls -lsh out; df -h /
       - name: Start it
-        run: python3 try/start.py out/*.img pictures ${{ matrix.machine == 'arm' && '--arm --minutes 60 --settle 240' || '--minutes 15' }}
+        run: python3 try/start.py out/*.img pictures --log ${{ matrix.machine == 'arm' && '--arm --minutes 60 --settle 240' || '--minutes 15' }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
