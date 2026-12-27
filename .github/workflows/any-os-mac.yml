@@ -22,8 +22,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: PC and Intel, machine: pc, on: ubuntu-latest }
-          - { name: Intel Macs with T2, machine: t2, on: ubuntu-latest }
+          - { name: PC and Intel, machine: pc, on: ubuntu-24.04 }
+          - { name: Intel Macs with T2, machine: t2, on: ubuntu-24.04 }
           - { name: ARM and Apple M chips, machine: arm, on: ubuntu-24.04-arm }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -32,7 +32,7 @@ jobs:
         run: |
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/.ghcup || true
           sudo apt-get update -q
-          sudo apt-get install -qy --no-install-recommends qemu-utils mtools dosfstools podman ${{ matrix.machine == 'arm' && 'qemu-system-arm qemu-efi-aarch64' || 'qemu-system-x86 ovmf' }}
+          sudo apt-get install -qy --no-install-recommends qemu-utils mtools dosfstools podman ${{ matrix.machine == 'arm' && 'qemu-system-arm qemu-efi-aarch64 ipxe-qemu' || 'qemu-system-x86 ovmf' }}
           sudo chmod 666 /dev/kvm || echo "no KVM here"
           df -h / ; podman --version
       - name: Build the system
