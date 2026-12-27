@@ -64,7 +64,7 @@ jobs:
         working-directory: src/system-windows/try
         run: i686-w64-mingw32-g++ -municode -mwindows -static -O2 hello.cpp -o hello32.exe && x86_64-w64-mingw32-g++ -municode -mwindows -static -O2 hello.cpp -o hello.exe && makensis -V2 setup.nsi
       - name: Open a Windows program
-        run: sudo podman run --rm --privileged --tmpfs /tmp -v ./try:/try:ro localhost/any-os-start:latest bash /try/programs.sh /try
+        run: sudo podman run --rm --privileged --tmpfs /tmp -v ./try:/try:ro localhost/any-os-start:latest bash -c 'bash /try/programs.sh /try && { [ $(uname -m) = aarch64 ] || bash /try/mono.sh || true; }'
       - name: Make the disk
         run: |
           sudo podman run --rm --privileged --security-opt label=type:unconfined_t -v ../system-mac/system/image/disk.toml:/config.toml:ro -v ./out:/output -v /var/lib/containers/storage:/var/lib/containers/storage \

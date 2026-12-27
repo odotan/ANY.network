@@ -31,6 +31,11 @@ if [ "$(uname -m)" = x86_64 ]; then      # on ARM this is tried before the disk 
   sleep 5; say "press meta_l"; sleep 4; say "write hello"; sleep 4; say "picture 4-start-finds-it"; sleep 4; say "press ret"; sleep 4; say "picture 4b-question"; sleep 4; say "press ret"; sleep 12      # Enter opens it, Enter again says yes to the question
   pgrep -f 'Hello Test.hello.exe' >/dev/null && say "ok opened from Start" || say "NO not opened from Start"; say "picture 5-windows-program"; sleep 5
 fi
+if [ "$(uname -m)" = x86_64 ]; then      # programs made with .NET need Mono, which Wine has to find in the system
+  mkdir -p /var/home/any/.m; chown any: /var/home/any/.m
+  as env WINEPREFIX=/var/home/any/.m WINEDLLOVERRIDES=appwiz.cpl= WINEDEBUG=-all,+mscoree,err+msi timeout 90 wine wineboot --init >/tmp/m.log 2>&1
+  grep -q 'mono runtime is at' /tmp/m.log && ! grep -q 'not found\|failed' /tmp/m.log && say "ok Mono" || { say "Mono isn't found"; { ls -ldZ /usr/share/wine /usr/share/wine/mono /usr/share/wine/mono/*; rpm -q wine-mono; grep mscoree /tmp/m.log | cut -c1-200; } 2>&1 | head -24 | while read -r l; do say "mono $l"; done; }
+fi
 (as gnome-text-editor >/dev/null 2>&1 &); sleep "$S"; pgrep -f gnome-text-editor >/dev/null && say "ok Linux app" || say "NO Linux app"; say "picture 6-linux-app"; sleep 5
 say "press meta_l+tab"; sleep $((S / 2)); say "picture 7-all-windows"; sleep 5
 say "disk $(df -h --output=used,avail /sysroot | tail -1), memory $(free -h | awk 'NR==2{print $3 " of " $2}')"

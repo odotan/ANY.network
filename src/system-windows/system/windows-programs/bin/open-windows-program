@@ -28,7 +28,8 @@ prepare() {
   [ -e "$WINEPREFIX/.ready" ] && return 0
   say "Getting ready for Windows programs" "This happens once and takes a few seconds."
   command -v xdg-user-dirs-update >/dev/null && xdg-user-dirs-update
-  wine wineboot --init >"$log" 2>&1 9>&- && wine regedit /S "$(wine winepath -w "$look" 2>/dev/null)" >>"$log" 2>&1 9>&- || { say "Windows programs can’t start here" "The details are in $log" wrong; return 1; }
+  # Wine's own question about a missing part (appwiz.cpl) would wait behind the message above: leave it out here
+  WINEDLLOVERRIDES="${WINEDLLOVERRIDES:+$WINEDLLOVERRIDES;}appwiz.cpl=" wine wineboot --init >"$log" 2>&1 9>&- && wine regedit /S "$(wine winepath -w "$look" 2>/dev/null)" >>"$log" 2>&1 9>&- || { say "Windows programs can’t start here" "The details are in $log" wrong; return 1; }
   touch "$WINEPREFIX/.ready"
 }
 
