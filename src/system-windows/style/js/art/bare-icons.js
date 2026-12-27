@@ -1,7 +1,7 @@
 // Icons without a tile: here an app is its own thing on the desktop, not a picture on a
 // pebble. Same lamp, same glass and same helpers as the shared icons (see app-icons.js).
 import { ICONS, THINGS, paint } from './app-icons.js';
-import { P, hexagon, around } from './glyphs.js';
+import { P, sign } from './glyphs.js';
 const { solid, plate, pen, soft, shade, fill, letters, rr, disc, line2, free } = paint;
 
 Object.assign(P, {
@@ -75,9 +75,9 @@ Object.assign(ICONS, {
     const c = cog(64, 64, 55, 42, 8);
     return free(solid(c, night ? '#8fa2c0' : '#a9bbd6', night ? '#3d4b64' : '#50627f', { drop: .4 }) + plate(disc(64, 64, 29), solid(c, '#a9bbd6', '#50627f', { drop: 0 }), { tint: '#eaf2ff', top: .9, low: .5, blur: 3, drop: .3 }) + solid(disc(64, 64, 14), '#6fa8ff', '#2460de', { drop: .2 }));
   },
+  /* ANY OS: its sign, one hexagon, in our two blues */
   welcome(night) {
-    const cells = around(64, 64, 41).map(([x, y], k) => solid(hexagon(x, y, 22.8), ...[['#6f8cff', '#3a5cf2'], ['#ff8dff', '#e94fe9'], ['#ff8a80', '#f24a4b'], ['#ffd57a', '#f2ae2c'], ['#3fdd9f', '#12a869'], ['#62cfff', '#139fe6']][k], { drop: .34 })).join('') + fill(hexagon(64, 64, 27), '#7a4dff');
-    return free(cells + plate(hexagon(64, 64, 31), cells, { tint: '#ffffff', top: .82, low: night ? .2 : .3, blur: 6, drop: .4 }));
+    return free(solid(sign(64, 64, 57), ...(night ? ['#eef3ff', '#c8d3ea'] : ['#46608f', '#1c2840']), { drop: .4 }));
   },
 });
 Object.assign(THINGS, {

@@ -6,6 +6,7 @@ Windows programs on Macs with an M chip, and no question in the way of the first
 - **M chips and ARM:** 64-bit Windows programs open. Wine finds its own parts there now. 32-bit ones, and with them many installers, don't open yet, and a message says so in plain words.
 - Fixed: the first Windows program waited behind a question about Mono.
 - Messages about Windows programs show in a small window when something goes wrong.
+- **The new sign:** one hexagon, on Start and in Welcome.
 - Files shows the size of a disk in GB.
 - What opens Windows programs is tried alone first, on Intel and on ARM, in three minutes.
 

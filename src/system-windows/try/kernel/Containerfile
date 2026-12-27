@@ -1,0 +1,6 @@
+# The smallest whole system with the part that opens Windows programs: its own kernel and its own guards (SELinux),
+# which a container doesn't have.
+FROM quay.io/fedora/fedora-bootc:44
+COPY system/windows-programs /tmp/windows-programs
+RUN bash /tmp/windows-programs/setup.sh && dnf -y install xorg-x11-server-Xvfb && dnf clean all && useradd -m -G wheel p; systemctl set-default graphical.target
+RUN rm -rf /tmp/windows-programs /var/cache/* /var/lib/dnf

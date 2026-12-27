@@ -55,7 +55,10 @@ export const SEAMS = {
     ["ghost.classList.toggle('copying', ev.altKey)", "ghost.classList.toggle('copying', ev.altKey || ev.ctrlKey)"],
     ['target(ev)?._drop?.(ids, ev.altKey)', 'target(ev)?._drop?.(ids, ev.altKey || ev.ctrlKey)'],
   ],
-  'js/art/glyphs.js': [['const P = {', 'export const P = {']],
+  'js/art/glyphs.js': [
+    // ANY OS is one hexagon now, the flower of seven is ANY network. Goes when the shared desktop has the new sign too
+    ['/** A hexagon with soft corners, flat side up, as path text. The ANY sign and its icon are both made of it. */\nexport function hexagon(x, y, r, soft = r * .24) {\n  const at = k => [x + r * Math.cos(k * Math.PI / 3), y + r * Math.sin(k * Math.PI / 3)], f = n => +n.toFixed(2);\n', '/** A hexagon with soft corners, as path text: flat side up, or with turn = .5 standing on its point. */\nexport function hexagon(x, y, r, soft = r * .24, turn = 0) {\n  const at = k => [x + r * Math.cos((k + turn) * Math.PI / 3), y + r * Math.sin((k + turn) * Math.PI / 3)], f = n => +n.toFixed(2);\n'],
+    ['// Our sign: six cells of the ANY network with one in the middle, the computer that holds them.\nexport const LOGO = around(12, 12, 7.7).map(([x, y]) => hexagon(x, y, 3.85)).join(\'\') + hexagon(12, 12, 3.85);\n', '/** Our sign: one cell of the ANY network, standing on its point. */\nexport const sign = (x, y, r) => hexagon(x, y, r, r * .22, .5);\nexport const LOGO = sign(12, 12, 11);\n'],['const P = {', 'export const P = {']],
   'js/art/app-icons.js': [
     ['const ICONS = {', 'export const ICONS = {'], ['const THINGS = {', 'export const THINGS = {'],
     ["const kind = node.kind === 'folder' ? 'folder' :", "const kind = THINGS[node.id] ? node.id : node.kind === 'folder' ? 'folder' :"],

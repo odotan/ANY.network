@@ -34,3 +34,24 @@ jobs:
           i686-w64-mingw32-g++ -municode -mwindows -static -O2 hello.cpp -o hello32.exe && x86_64-w64-mingw32-g++ -municode -mwindows -static -O2 hello.cpp -o hello.exe && makensis -V2 setup.nsi
       - name: Put the part in and open them
         run: sudo podman run --rm --privileged -v ./system/windows-programs:/part:ro -v ./try:/try:ro quay.io/fedora/fedora:44 bash -c 'bash /part/setup.sh && bash /try/programs.sh /try && { [ $(uname -m) = aarch64 ] || bash /try/mono.sh; }'
+  system:
+    name: In a whole system
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: node build.mjs
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends g++-mingw-w64-x86-64-win32 g++-mingw-w64-i686-win32 nsis qemu-utils mtools dosfstools gdisk python3-pil podman qemu-system-x86 ovmf
+          sudo chmod 666 /dev/kvm
+      - name: Two small Windows programs, our own
+        working-directory: src/system-windows/try
+        run: i686-w64-mingw32-g++ -municode -mwindows -static -O2 hello.cpp -o hello32.exe && x86_64-w64-mingw32-g++ -municode -mwindows -static -O2 hello.cpp -o hello.exe && makensis -V2 setup.nsi
+      - run: sudo podman build -t localhost/try:latest -f try/kernel/Containerfile .
+      - run: |
+          mkdir -p out && sudo podman run --rm --privileged --security-opt label=type:unconfined_t -v ./out:/output -v /var/lib/containers/storage:/var/lib/containers/storage quay.io/centos-bootc/bootc-image-builder:latest --type raw --rootfs ext4 localhost/try:latest
+          sudo chown -R "$USER" out
+      - run: |
+          mkdir -p "$RUNNER_TEMP/test" && cp ../system-mac/system/test/start.py "$RUNNER_TEMP/test/" && { cat try/kernel/check.sh; tar cz -C try hello.exe hello32.exe setup.exe | base64; } > "$RUNNER_TEMP/test/check.sh"
+          python3 "$RUNNER_TEMP/test/start.py" out/image/disk.raw pictures --minutes 12
