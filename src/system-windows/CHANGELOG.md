@@ -1,5 +1,15 @@
 # Change log
 
+## 0.5.0 (Dec 26, 2026)
+One system with ANY OS (Mac style): this one stands on it and adds its own style and Windows programs. Nothing is copied any more.
+
+- **Files for two Macs**, the MacBook Pro of 2018 and the 12-inch MacBook, beside PC and ARM. All start from a USB stick and leave the computer's own disk alone.
+- **Wi-Fi:** its sign on the taskbar opens the list of networks and asks for the password.
+- **Keys** for sound and light, a time zone in Settings, and Linux apps that go dark with the desktop.
+- **Buttons at the right** in Linux apps that draw their own title bar, too.
+- Fixed: the first Windows program waited for a question about Mono, a part that was already here under an older name.
+- The start-up test uses the desktop with the keyboard: Start, Files, a Windows program, an installer, and opening what it installed from Start.
+
 ## 0.4.3 (Dec 26, 2026)
 The part that was missing for the desktop to start.
 

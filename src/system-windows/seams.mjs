@@ -1,10 +1,10 @@
 // The few places where the shared desktop has to ask the style something.
-// Each is an exact text in base/, replaced while building. The build stops when one no longer
+// Each is an exact text in ANY OS (../system-mac/desktop), replaced while building. The build stops when one no longer
 // fits. ANY OS can take them in as they are: with an empty style nothing changes there.
 const useStyle = from => [from, `${from}\nimport { style } from '${'../core/style.js'}';`];
 export const SEAMS = {
   'js/core/system.js': [
-    ["VERSION = '0.4.0'", "VERSION = '%VERSION%'"],
+    [/VERSION = '[^']+'/, "VERSION = '%VERSION%'"],
     ["const KEY = 'ours:';", "const KEY = 'any-start:';"],
   ],
   'js/core/settings.js': [

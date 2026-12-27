@@ -14,6 +14,8 @@ import { say, hear } from './link.js';
 import { live, openMenu, closeMenus, menuOpen } from './menu.js';
 import { openReal } from './forward.js';
 import { system } from './system.js';
+import './networks.js';
+import { machineKeys } from './machine.js';
 openReal(shell);
 shell.overview = () => host.kwin('Overview');
 shell.off = () => { shell.close(); host.power('off'); };
@@ -32,7 +34,7 @@ hear(m => {
   }
 });
 startBar(); startDock();
-host.shortcut.connect(name => ({ find: () => shell.find(), apps: () => shell.apps(), lock: () => shell.lock(), notices: () => shell.notices(), controls: () => shell.controls(), dock: () => settings.flip('dockHide'), force: () => wm.open('activity'), settings: () => wm.open('settings'),
+host.shortcut.connect(name => ({ ...machineKeys, find: () => shell.find(), apps: () => shell.apps(), lock: () => shell.lock(), notices: () => shell.notices(), controls: () => shell.controls(), dock: () => settings.flip('dockHide'), force: () => wm.open('activity'), settings: () => wm.open('settings'),
   quit: () => wm.active?.close(), hide: () => wm.active?.minimize(), minimize: () => wm.active?.minimize() }[name]?.()));
 
 /* The machine's own volume, light and radios follow the controls, and the other way round */

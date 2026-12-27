@@ -1,15 +1,18 @@
 #!/bin/sh
 # Starts ANY OS in this style: the same window manager and the same program as the other
 # style, with other pages, other keys and another window frame.
-export XDG_CURRENT_DESKTOP=KDE KDE_SESSION_VERSION=6 XDG_SESSION_TYPE=wayland QT_QPA_PLATFORM=wayland
-export QT_QUICK_CONTROLS_STYLE=Basic MOZ_ENABLE_WAYLAND=1 ELECTRON_OZONE_PLATFORM_HINT=auto
+export XDG_CURRENT_DESKTOP=ANY:KDE KDE_SESSION_VERSION=6 XDG_SESSION_TYPE=wayland QT_QPA_PLATFORM=wayland
+export QT_QPA_PLATFORMTHEME=kde QT_QUICK_CONTROLS_STYLE=Basic MOZ_ENABLE_WAYLAND=1 ELECTRON_OZONE_PLATFORM_HINT=auto
 HERE=/usr/share/any-os/start; CONF="${XDG_CONFIG_HOME:-$HOME/.config}"; mkdir -p "$CONF"
 # The two styles use other keys. Whoever changes style gets that style's own; within one style your changes stay.
 if [ "$(cat "$CONF/any-os-style" 2>/dev/null)" != start ]; then
-  for f in kwinrc kglobalshortcutsrc; do cp "$HERE/session/$f" "$CONF/$f"; done
+  for f in kwinrc kglobalshortcutsrc kcminputrc; do cp "$HERE/session/$f" "$CONF/$f"; done
+  # Title bars that GTK apps draw themselves: the three buttons at the right, as everywhere here
+  for v in 3 4; do mkdir -p "$CONF/gtk-$v.0"; cp "$HERE/session/gtk-settings.ini" "$CONF/gtk-$v.0/settings.ini"; : >"$CONF/gtk-$v.0/gtk.css"; done
+  command -v gsettings >/dev/null && gsettings set org.gnome.desktop.wm.preferences button-layout ':minimize,maximize,close' 2>/dev/null
   echo start >"$CONF/any-os-style"
 fi
-RUN="/usr/bin/any-shell --desktop $HERE/desktop --real $HERE/real"
+RUN="$HERE/session/any-start-inside"
 # With a person's own services running (sound, portals), the window manager joins their bus. Without, it brings one.
 if [ -S "${XDG_RUNTIME_DIR:-/nowhere}/bus" ]; then
   export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"

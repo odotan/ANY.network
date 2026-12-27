@@ -3,7 +3,7 @@ name: ANY OS (Start)
 on:
   push:
     branches: [main]
-    paths: [src/system-windows/**, .github/workflows/any-os-start.yml]
+    paths: [src/system-windows/**, .github/workflows/any-os-start.yml]      # it stands on src/system-mac, and is made again by hand when only that changed
   workflow_dispatch:
 permissions:
   contents: read
@@ -35,9 +35,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: PC and Intel, machine: pc, on: ubuntu-24.04 }
-          - { name: Intel Macs with T2, machine: t2, on: ubuntu-24.04 }
-          - { name: ARM and Apple M chips, machine: arm, on: ubuntu-24.04-arm }
+          - { name: PC, machine: pc, file: PC, on: ubuntu-24.04 }
+          - { name: MacBook Pro 2018, machine: t2, file: MacBook-Pro-2018, on: ubuntu-24.04 }
+          - { name: MacBook 12-inch 2017, machine: mb12, file: MacBook-12-inch-2017, on: ubuntu-24.04 }
+          - { name: ARM and Apple M chips, machine: arm, file: ARM, on: ubuntu-24.04-arm }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -45,12 +46,15 @@ jobs:
         run: |
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/.ghcup || true
           sudo apt-get update -q
-          sudo apt-get install -qy --no-install-recommends qemu-utils imagemagick mtools dosfstools podman g++-mingw-w64-x86-64-win32 nsis ${{ matrix.machine == 'arm' && 'qemu-system-arm qemu-efi-aarch64 ipxe-qemu' || 'qemu-system-x86 ovmf' }}
+          sudo apt-get install -qy --no-install-recommends qemu-utils mtools dosfstools gdisk python3-pil podman g++-mingw-w64-x86-64-win32 nsis ${{ matrix.machine == 'arm' && 'qemu-system-arm qemu-efi-aarch64 ipxe-qemu' || 'qemu-system-x86 ovmf' }}
           sudo chmod 666 /dev/kvm || echo "no KVM here"
           df -h / ; podman --version
       - run: node build.mjs
-      - name: Build the system
-        run: sudo podman build --build-arg MACHINE=${{ matrix.machine }} -t localhost/any-os-start:latest -f image/Containerfile .
+      - name: Build ANY OS, which this stands on
+        working-directory: src/system-mac
+        run: sudo podman build --build-arg MACHINE=${{ matrix.machine }} -t localhost/any-os-mac:latest -f system/image/Containerfile .
+      - name: Build this style on it
+        run: sudo podman build -t localhost/any-os-start:latest -f image/Containerfile .
       - name: What went in
         run: |
           mkdir -p out && sudo podman image prune -f >/dev/null
@@ -60,15 +64,15 @@ jobs:
         working-directory: src/system-windows/try
         run: x86_64-w64-mingw32-g++ -municode -mwindows -static -O2 hello.cpp -o hello.exe && makensis -V2 setup.nsi
       - name: Open a Windows program
-        run: sudo podman run --rm --privileged --tmpfs /tmp -v ./try:/try:ro -e HOME=/tmp/home localhost/any-os-start:latest bash -c 'mkdir -p $HOME; time open-windows-program /try/hello.exe quiet && time open-windows-program /try/setup.exe /S && find $HOME -name hello.exe | grep . || { tail -40 $HOME/.local/state/windows-programs/last.log; exit 1; }'
+        run: sudo podman run --rm --privileged --tmpfs /tmp -v ./try:/try:ro -e HOME=/tmp/home localhost/any-os-start:latest bash -c 'mkdir -p $HOME; time open-windows-program /try/hello.exe quiet && time open-windows-program /try/setup.exe /S && find $HOME -name hello.exe | grep . || { tail -40 $HOME/.local/state/windows-programs/last.log; [ $(uname -m) != aarch64 ] || bash /try/arm-why.sh; exit 1; }'
       - name: Make the disk
         run: |
-          sudo podman run --rm --privileged --security-opt label=type:unconfined_t -v ./image/disk.toml:/config.toml:ro -v ./out:/output -v /var/lib/containers/storage:/var/lib/containers/storage \
+          sudo podman run --rm --privileged --security-opt label=type:unconfined_t -v ../system-mac/system/image/disk.toml:/config.toml:ro -v ./out:/output -v /var/lib/containers/storage:/var/lib/containers/storage \
             quay.io/centos-bootc/bootc-image-builder:latest --type raw --rootfs ext4 localhost/any-os-start:latest
           sudo podman images --digests; sudo chown -R "$USER" out
-          V=$(node -p "require('./package.json').version"); mv out/image/disk.raw "out/any-os-start-$V-${{ matrix.machine }}.img"; ls -lsh out; df -h /
+          V=$(node -p "require('./package.json').version"); mv out/image/disk.raw "out/ANY-OS-Start-$V-${{ matrix.file }}.img"; bash ../system-mac/system/image/stick.sh out/*.img ${{ matrix.machine }}; ls -lsh out; df -h /
       - name: Start it
-        run: python3 try/start.py out/*.img pictures --log ${{ matrix.machine == 'arm' && '--arm --minutes 60 --settle 240' || '--minutes 15' }}
+        run: bash try/pack.sh "$RUNNER_TEMP/test" && python3 "$RUNNER_TEMP/test/start.py" out/*.img pictures --show ${{ matrix.machine == 'arm' && '--arm --minutes 75 --settle 200' || '--minutes 20' }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -77,8 +81,10 @@ jobs:
             src/system-windows/pictures/*.png
             src/system-windows/pictures/serial.log
             src/system-windows/out/parts.tsv
+      - name: Pack it
+        run: xz -T0 -6 --verbose out/*.img 2>&1 | tail -1; ls -l out/*.xz; sha256sum out/*.xz
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: any-os-start-${{ matrix.machine }}
-          path: src/system-windows/out/*.img
-          retention-days: 30
+          path: src/system-windows/out/*.img.xz
+          archive: false
+          retention-days: 90

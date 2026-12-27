@@ -1,1 +1,0 @@
-{ "KPlugin": { "Id": "os.any.frame", "Name": "ANY OS", "Description": "Window frames for ANY OS", "EnabledByDefault": true }, "org.kde.kdecoration3": { "blur": false, "kcmodule": false, "defaultTheme": "" } }

@@ -1,0 +1,5 @@
+#!/bin/sh
+# The desktop, inside the window manager. First the person's own services (file choosers, sound) learn where the screen is.
+dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XAUTHORITY 2>/dev/null
+HERE=/usr/share/any-os/start
+exec /usr/bin/any-shell --desktop "$HERE/desktop" --real "$HERE/real" "$@"

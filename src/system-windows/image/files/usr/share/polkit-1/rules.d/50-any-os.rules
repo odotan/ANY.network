@@ -1,4 +1,0 @@
-// The person at the screen may turn the computer off, use its Wi-Fi and set its clock without a password.
-polkit.addRule(function (action, subject) {
-  if (subject.local && subject.active && subject.isInGroup('wheel') && /^org\.freedesktop\.(login1|NetworkManager|timedate1|locale1|UPower|bolt)\./.test(action.id)) return polkit.Result.YES;
-});

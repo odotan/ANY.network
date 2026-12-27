@@ -5,3 +5,5 @@
 .solo .dialog-back { border-radius: var(--r-win); overflow: hidden; }
 /* Readable also where the graphics can’t blur what is behind */
 .solo .win-cap { background: color-mix(in srgb, var(--side) 90%, transparent); }
+/* How far sound or light went: over the taskbar here, not under a menu bar */
+[data-part=shell] .osd { top: auto; bottom: 64px; }

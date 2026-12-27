@@ -105,7 +105,8 @@ function drawTray() {
   const time = now.toLocaleTimeString('en', { hour: 'numeric', minute: '2-digit', hourCycle: settings.get('clock24') ? 'h23' : 'h12' });
   const tip = [on ? 'Online' : 'Offline', `Volume ${settings.get('volume')}%`, b && `Battery ${Math.round(b.level * 100)}%`].filter(Boolean).join('\n');
   fill(tray,
-    h('button.bar-item.tb-quick', { type: 'button', title: tip, 'aria-label': 'Quick settings', onclick: () => shell.controls() }, glyph(on ? 'wifi' : 'offline'), glyph(settings.get('volume') ? 'sound' : 'mute'),
+    shell.networks && h('button.bar-item.tb-net', { type: 'button', title: on ? system.network || 'Online' : 'Offline', 'aria-label': 'Networks', onclick: e => shell.networks(e.currentTarget) }, glyph(on ? 'wifi' : 'offline')),
+    h('button.bar-item.tb-quick', { type: 'button', title: tip, 'aria-label': 'Quick settings', onclick: () => shell.controls() }, !shell.networks && glyph(on ? 'wifi' : 'offline'), glyph(settings.get('volume') ? 'sound' : 'mute'),
       b && h('span.batt', h('i', { class: b.charging ? 'on' : '' }, h('b', { style: { width: `${Math.max(8, b.level * 100)}%` } })))),
     h('button.bar-item.tb-clock', { type: 'button', title: now.toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), 'aria-label': 'Notifications and calendar', onclick: () => shell.notices() }, h('span', time), h('span', now.toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' }))),
     h('button.bar-item.tb-bell', { type: 'button', title: settings.get('quiet') ? 'Do not disturb is on' : 'Notifications', 'aria-label': 'Notifications', onclick: () => shell.notices() }, glyph(settings.get('quiet') ? 'moon' : 'bell')),

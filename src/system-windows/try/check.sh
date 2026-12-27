@@ -1,30 +1,41 @@
 #!/bin/bash
-# Runs inside the started system, only when a test hands it in (see start.py). It looks whether the
-# desktop is there, opens a Windows program and an installer as the person would, and says what it saw.
+# Runs inside the started system, only when a test hands it in (see ../../system-mac/system/test/start.py, which
+# types on the keyboard and takes the pictures that this asks for). It looks whether the desktop is there and
+# uses it the way a person would: Start, Files, a Windows program, an installer, and what the installer put in Start.
 say() { echo "ANY-CHECK $*" | tee /dev/console /dev/ttyS0 /dev/ttyAMA0 2>/dev/null; }
 # As the person, inside their running desktop: with everything the desktop itself was started with
-as() { mapfile -d '' -t env <"/proc/$(pgrep -x any-shell | head -1)/environ"; runuser -u friend -- env -i "${env[@]}" "$@"; }
-here=$(dirname "$0")
-for i in $(seq 45); do pgrep -x any-shell >/dev/null && pgrep -x kwin_wayland >/dev/null && break; sleep 2; done
+as() { mapfile -d '' -t env <"/proc/$(pgrep -x any-shell | head -1)/environ"; runuser -u any -- env -i "${env[@]}" "$@"; }
+S=${SETTLE:-20}; home=/var/home/any; me=$0
+for i in $(seq 60); do pgrep -x any-shell >/dev/null && pgrep -x kwin_wayland >/dev/null && break; sleep 2; done
 . /usr/lib/os-release; say "system $PRETTY_NAME, Linux $(uname -r) on $(uname -m)"
 pgrep -x kwin_wayland >/dev/null && say "ok windows" || say "NO windows"
 pgrep -x any-shell >/dev/null && say "ok desktop" || say "NO desktop"
-sleep "${SETTLE:-25}"; say "picture desktop"; sleep 6
-[ -n "$(pgrep -x any-shell)" ] || { say "NO desktop left to try programs in"; set -- none; }
+why() {
+  for p in $(coredumpctl --no-pager -q list 2>/dev/null | awk 'NR>1{print $(NF-1)}' | sort -u | head -3); do coredumpctl --no-pager -q info -1 "$p" 2>/dev/null | grep -A24 -m1 'Stack trace' | cut -c1-170 | while read -r l; do say "why $l"; done; done
+  journalctl -b --no-pager -o cat -t any-os | head -30 | cut -c1-220 | while read -r l; do say "session $l"; done
+}
+if ! pgrep -x any-shell >/dev/null; then why; say end; sleep 3; systemctl poweroff; exit; fi
+
+[ "$(blockdev --getro /dev/nvme0n1)" = 1 ] && say "ok the computer's own disk is closed for writing" || say "NO the computer's own disk is open for writing"
+sleep $((S * 2)); say "picture 1-desktop"; sleep 5
+say "press alt+f4"; sleep 3; say "press meta_l"; sleep $((S / 4)); say "picture 2-start"; sleep 5
+say "write files"; sleep $((S / 4)); say "press ret"; sleep "$S"; say "picture 3-files"; sleep 5; say "press alt+f4"; sleep 3
+
+if [ "$(uname -m)" = x86_64 ]; then      # on ARM this is tried before the disk is made: here it would take an hour
+  say "wine $(wine --version)"; get=$home/Downloads; mkdir -p "$get"; sed '1,/^__FILES__$/d' "$me" | base64 -d | tar xz -C "$get"; chown -R any: "$get"
+  try() { local t=$SECONDS; as timeout 240 open-windows-program "$@" >/tmp/w.log 2>&1; local c=$?; echo "$((SECONDS - t)) seconds"; return $c; }
+  t=$(try "$get/hello.exe" quiet) && say "ok Windows program, first time $t" || { say "NO Windows program, $t"; say "picture x-windows-program"; tail -6 /tmp/w.log | while read -r l; do say "  $l"; done; }
+  t=$(try "$get/setup.exe" /S); drive=$home/.local/share/windows-programs/drive_c; [ -e "$drive/Program Files/Hello Test/hello.exe" ] && say "ok Windows installer, $t" || say "NO Windows installer, $t"
+  for i in $(seq 15); do found=$(find "$home/.local/share/applications" -name 'Hello Test.desktop' 2>/dev/null | head -1); [ -n "$found" ] && break; sleep 2; done
+  [ -n "$found" ] && say "ok it is in the list of apps after $((i * 2)) seconds" || say "NO it isn't in the list of apps"
+  sleep 5; say "press meta_l"; sleep 4; say "write hello"; sleep 4; say "picture 4-start-finds-it"; sleep 4; say "press ret"; sleep 12
+  pgrep -f 'Hello Test.hello.exe' >/dev/null && say "ok opened from Start" || say "NO not opened from Start"; say "picture 5-windows-program"; sleep 5
+fi
+(as gnome-text-editor >/dev/null 2>&1 &); sleep "$S"; pgrep -f gnome-text-editor >/dev/null && say "ok Linux app" || say "NO Linux app"; say "picture 6-linux-app"; sleep 5
+say "press meta_l+tab"; sleep $((S / 2)); say "picture 7-all-windows"; sleep 5
+say "disk $(df -h --output=used,avail /sysroot | tail -1), memory $(free -h | awk 'NR==2{print $3 " of " $2}')"
 say "failed units: $(systemctl --failed --plain --no-legend | awk '{print $1}' | paste -sd ' ')"
-say "disk $(df -h --output=used,avail /sysroot | tail -1)"
-if [ "${1:-}" != none ] && [ -e "$here/hello.exe" ] && command -v wine >/dev/null; then
-  say "wine $(wine --version)"
-  mkdir -p /var/home/friend/Downloads; cp "$here"/hello.exe "$here"/setup.exe /var/home/friend/Downloads/; chown -R friend: /var/home/friend/Downloads
-  as open-windows-program /var/home/friend/Downloads/hello.exe quiet >/tmp/w.log 2>&1 && say "ok Windows program" || { say "NO Windows program"; tail -5 /tmp/w.log | while read -r l; do say "  $l"; done; }
-  as open-windows-program /var/home/friend/Downloads/setup.exe /S >/tmp/w.log 2>&1; sleep 4
-  ls /var/home/friend/.local/share/applications/wine/Programs/*/*.desktop >/dev/null 2>&1 && say "ok Windows installer" || say "NO Windows installer"
-  (as open-windows-program /var/home/friend/Downloads/hello.exe >/dev/null 2>&1 &) ; sleep 12; say "picture program"; sleep 6
-fi
-if coredumpctl --no-pager -q list >/dev/null 2>&1; then
-  say "stopped: $(coredumpctl --no-pager -q list | awk 'NR>1{print $(NF-1)}' | sort | uniq -c | paste -sd ' ')"
-  for p in $(coredumpctl --no-pager -q list | awk 'NR>1{print $(NF-1)}' | sort -u | head -3); do coredumpctl --no-pager -q info "$p" 2>/dev/null | grep -A28 -m1 'Stack trace' | cut -c1-170 | while read -r l; do say "trace $l"; done; done
-fi
-journalctl -b --no-pager -o cat -t any-os | head -45 | cut -c1-240 | while read -r l; do say "session $l"; done
-journalctl -b --no-pager -p err -o cat | grep -v '^ *#[0-9]\|Stack trace' | cut -c1-200 | sort | uniq -c | sort -rn | head -14 | while read -r l; do say "err $l"; done
-say "end"; sleep 3; systemctl poweroff
+say "stopped by itself: $(coredumpctl --no-pager -q list 2>/dev/null | awk 'NR>1{print $(NF-1)}' | sort | uniq -c | paste -sd ' ')"
+why
+say "end"; sleep 3; systemctl poweroff; exit
+__FILES__

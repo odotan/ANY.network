@@ -1,14 +1,11 @@
 # What others made
 
 ## In this folder
-| What | Where | Made by | License |
-|---|---|---|---|
-| Inter: the letters | `base/fonts/inter.woff2` | github.com/rsms/inter | OFL 1.1, beside the file |
-| JetBrains Mono: letters of one width | `base/fonts/mono.woff2` | github.com/JetBrains/JetBrainsMono | OFL 1.1, beside the file |
-
-Everything else in this folder is our own, icons, pictures and sounds included. Nothing of Microsoft's or Apple's is in here or in the system. Windows is a trademark of Microsoft. We use the name only to say which programs open.
+Nothing. Everything in this folder is our own, icons, pictures and sounds included. The letters (Inter and JetBrains Mono) and the desktop itself come from ANY OS (Mac style), whose list is [there](../system-mac/THIRD-PARTY.md). Nothing of Microsoft's or Apple's is in here or in the system. Windows is a trademark of Microsoft. We use the name only to say which programs open.
 
 ## In the system the recipe makes
+What ANY OS (Mac style) brings is in its own list. This one adds Wine, fonts, and on ARM FEX (github.com/FEX-Emu/FEX, MIT), and has the most important parts of both:
+
 Nothing below is changed by us. Every package comes signed from the project that makes it. The full list, with each package's exact version, license, home and source package, is written into the system at `/usr/share/any-os/parts.tsv` and kept with every build.
 
 | What | What it does | Home | License |

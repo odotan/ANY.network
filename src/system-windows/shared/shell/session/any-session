@@ -1,7 +1,0 @@
-#!/bin/sh
-# Starts ANY OS: the window manager, and our desktop in it.
-export XDG_CURRENT_DESKTOP=KDE XDG_SESSION_TYPE=wayland QT_QPA_PLATFORM=wayland
-export QT_QUICK_CONTROLS_STYLE=Basic GTK_THEME_VARIANT= MOZ_ENABLE_WAYLAND=1 ELECTRON_OZONE_PLATFORM_HINT=auto
-CONF="${XDG_CONFIG_HOME:-$HOME/.config}"; mkdir -p "$CONF"
-for f in kwinrc kglobalshortcutsrc; do [ -e "$CONF/$f" ] || cp "/usr/share/any-os/session/$f" "$CONF/$f"; done
-exec dbus-run-session -- kwin_wayland --xwayland --no-lockscreen --exit-with-session /usr/bin/any-shell "$@"

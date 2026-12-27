@@ -1,62 +1,27 @@
-# The recipe for ANY OS with a Start button. One file for three kinds of computer:
-#   MACHINE=pc    PCs, older Intel Macs, and virtual machines on them
-#   MACHINE=t2    Intel Macs from 2018 to 2020, with Apple's T2 chip
-#   MACHINE=arm   ARM: a virtual machine (UTM) on every Mac with an M chip, and ARM computers
-# Made from this folder, after `node build.mjs`:
-#   podman build --build-arg MACHINE=pc -t any-os-start:pc -f image/Containerfile .
-# The base, the package list and shared/ follow ANY OS (Mac style), so that one image can hold both.
+# ANY OS with a Start button: ANY OS (Mac style) as its own recipe makes it, with this style
+# and the part that opens Windows programs on top. Everything about the computer itself (drivers,
+# Macs, Wi-Fi, the USB stick) is written once, in ../system-mac/system/image. From this folder,
+# after `node build.mjs`, and after that recipe made localhost/any-os-mac for the same kind of computer:
+#   podman build -t any-os-start -f image/Containerfile .
 ARG FEDORA=44
-
-# 1. Our own programs
 FROM quay.io/fedora/fedora:${FEDORA} AS make
-RUN dnf -y install cmake ninja-build gcc-c++ extra-cmake-modules qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtwebengine-devel qt6-qtwebchannel-devel \
-      kf6-kwindowsystem-devel kf6-kconfig-devel kf6-kcoreaddons-devel kf6-kglobalaccel-devel kf6-kiconthemes-devel layer-shell-qt-devel kwayland-devel kdecoration-devel
-COPY shared/shell /src/system/shell
-COPY base /src/desktop
+RUN dnf -y install cmake ninja-build gcc-c++ extra-cmake-modules qt6-qtbase-devel kf6-kcoreaddons-devel kdecoration-devel
 COPY system/style/frame /src/frame
-RUN cmake -G Ninja -S /src/system/shell -B /b -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr && cmake --build /b && DESTDIR=/out cmake --install /b \
- && cmake -G Ninja -S /src/frame -B /f -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr && cmake --build /f && DESTDIR=/out cmake --install /f
+RUN cmake -G Ninja -S /src/frame -B /f -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr && cmake --build /f && DESTDIR=/out cmake --install /f
 
-# 2. The system
-FROM quay.io/fedora/fedora-bootc:${FEDORA}
-ARG MACHINE=pc
-RUN dnf -y install --setopt=install_weak_deps=False \
-      kwin kwin-wayland qt6-qtwayland xorg-x11-server-Xwayland layer-shell-qt qt6-qtwebengine qt6-qtwebchannel qt6-qtsvg kf6-kwindowsystem kf6-kglobalaccel kf6-kiconthemes kwayland kdecoration kglobalacceld \
-      mesa-dri-drivers mesa-vulkan-drivers mesa-libEGL mesa-libGL mesa-libgbm libglvnd-gles libglvnd-egl libglvnd-glx libglvnd-opengl \
-      pipewire pipewire-pulseaudio pipewire-alsa wireplumber alsa-sof-firmware NetworkManager-wifi wpa_supplicant bluez upower power-profiles-daemon \
-      xdg-desktop-portal xdg-desktop-portal-kde xdg-utils polkit-kde plasma-integration plasma-breeze kde-cli-tools breeze-icon-theme breeze-cursor-theme adwaita-icon-theme gsettings-desktop-schemas dconf greetd flatpak \
-      firefox konsole loupe papers showtime gnome-text-editor \
-      rsms-inter-fonts google-noto-sans-vf-fonts google-noto-sans-hebrew-vf-fonts google-noto-sans-arabic-vf-fonts google-noto-color-emoji-fonts linux-firmware \
- && dnf -y install --setopt=install_weak_deps=False '*/qml/org/kde/milou/qmldir' \
- && dnf clean all
+FROM localhost/any-os-mac:latest
+# libglvnd-gles: KWin stops while starting when it is missing
+RUN dnf -y install --setopt=install_weak_deps=False libglvnd-gles kde-cli-tools && dnf clean all
 COPY system/windows-programs /tmp/windows-programs
 RUN LIST=$(sed 's/#.*//' /tmp/windows-programs/packages.txt); [ "$(uname -m)" != aarch64 ] || LIST=$(echo "$LIST" | grep -vx 'wine *'); \
     dnf -y install --setopt=install_weak_deps=False $LIST && dnf clean all && bash /tmp/windows-programs/install.sh
 RUN [ "$(uname -m)" != aarch64 ] || bash /tmp/windows-programs/arm.sh
-
-# Intel Macs with the T2 chip: the kernel and helpers of the t2linux project
-RUN if [ "$MACHINE" = t2 ]; then \
-      dnf -y install 'dnf5-command(copr)' && dnf -y copr enable sharpenedblade/t2linux \
-      && dnf -y swap --from-repo=copr:copr.fedorainfracloud.org:sharpenedblade:t2linux kernel kernel \
-      && dnf -y install t2linux-config t2linux-scripts t2fanrd t2linux-audio && systemctl enable t2fanrd \
-      && rpm -ql t2linux-config && KVER=$(ls /usr/lib/modules | tail -1) && cd "/usr/lib/modules/$KVER" \
-      && { grep -h bce modules.builtin modules.dep || { echo "This kernel has no driver for the T2 chip"; exit 1; }; } \
-      && BCE=$(find . -name '*bce*.ko*' | head -1) && { [ -z "$BCE" ] || echo "add_drivers+=\" $(basename "${BCE%%.ko*}") hid-apple \"" > /usr/lib/dracut/dracut.conf.d/any-t2.conf; } \
-      && mkdir -p /usr/lib/bootc/kargs.d && echo 'kargs = ["intel_iommu=on", "iommu=pt", "mem_sleep_default=s2idle"]' > /usr/lib/bootc/kargs.d/t2.toml \
-      && mkdir -p /var/roothome && dracut --force --no-hostonly --reproducible --add ostree "/usr/lib/modules/$KVER/initramfs.img" "$KVER" && dnf clean all; fi
-
+RUN bash /tmp/windows-programs/parts.sh
 COPY --from=make /out/ /
 COPY desktop /tmp/style/desktop
 COPY system/style /tmp/style/system/style
-RUN bash /tmp/style/system/style/install.sh
-COPY image/files/ /
-# Our own name. The makers of the base ask that a changed copy doesn't carry theirs, nor their logo.
-RUN dnf -y swap fedora-logos generic-logos || dnf -y install generic-logos; \
-    V=$(sed -n 's/^VERSION_ID=//p' /usr/lib/os-release) \
- && sed -i -e 's/^NAME=.*/NAME="ANY OS"/' -e 's/^PRETTY_NAME=.*/PRETTY_NAME="ANY OS (Start), test build"/' -e '/^LOGO=/d' -e '/^\(REDHAT\|SUPPORT\|BUG\)_/d' -e 's#^HOME_URL=.*#HOME_URL="https://any.network/os"#' -e '/^DOCUMENTATION_URL=/d' /usr/lib/os-release \
- && echo "ANY OS on base $V" \
- && systemctl enable greetd NetworkManager bluetooth && systemctl set-default graphical.target \
- && (systemctl disable sshd.service bootc-fetch-apply-updates.timer 2>/dev/null || true)
-# What is inside, with each part's version, license and home
-RUN mkdir -p /usr/share/any-os && rpm -qa --qf '%{NAME}\t%{VERSION}-%{RELEASE}\t%{LICENSE}\t%{URL}\t%{SOURCERPM}\n' | sort > /usr/share/any-os/parts.tsv && wc -l /usr/share/any-os/parts.tsv
+# This style is the one that starts
+RUN bash /tmp/style/system/style/install.sh && sed -i 's#/usr/bin/any-session#/usr/bin/any-start-session#' /etc/greetd/config.toml && grep -c any-start-session /etc/greetd/config.toml \
+ && sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="ANY OS (Start), test build"/' /usr/lib/os-release
+RUN rpm -qa --qf '%{NAME}\t%{VERSION}-%{RELEASE}\t%{LICENSE}\t%{URL}\t%{SOURCERPM}\n' | sort > /usr/share/any-os/parts.tsv && wc -l /usr/share/any-os/parts.tsv
 RUN rm -rf /tmp/style /tmp/windows-programs /var/log/* /var/cache/* /var/lib/dnf && bootc container lint
