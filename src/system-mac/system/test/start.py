@@ -23,7 +23,7 @@ digest = lambda: subprocess.run(['sha256sum', inside], check=True, capture_outpu
 before = digest()
 kvm = os.access('/dev/kvm', os.W_OK) and not a.arm
 qmp, log = os.path.join(a.out, 'qmp'), os.path.join(a.out, 'serial.log')
-cmd = (['qemu-system-aarch64', '-M', 'virt', '-cpu', 'max,pauth-impdef=on', '-bios', '/usr/share/qemu-efi-aarch64/QEMU_EFI.fd'] if a.arm else
+cmd = (['qemu-system-aarch64', '-M', 'virt', '-cpu', 'cortex-a76', '-bios', '/usr/share/qemu-efi-aarch64/QEMU_EFI.fd'] if a.arm else
        ['qemu-system-x86_64', '-M', 'q35', '-cpu', 'host' if kvm else 'max', '-drive', 'if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd', '-drive', f'if=pflash,format=raw,snapshot=on,file=/usr/share/OVMF/OVMF_VARS_4M.fd'])
 cmd += (['-accel', 'kvm'] if kvm else ['-accel', 'tcg,thread=multi']) + ['-smp', '4', '-m', '6G', '-device', 'qemu-xhci',
         # the disk is a USB stick, as it will be, beside a disk of the computer's own, whose every byte is compared afterwards

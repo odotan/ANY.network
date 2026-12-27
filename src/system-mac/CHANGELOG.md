@@ -1,5 +1,11 @@
 # Change log
 
+## 0.6.2 (Dec 27, 2026)
+Nothing new to see on the desktop. The ARM builds are tested on the kind of chip they are for.
+
+- The start test for ARM imitates a Cortex-A76, the design inside the Snapdragon 7c, instead of a chip that doesn't exist yet. Firefox stopped on that one.
+- A check that passed could also count as failed on ARM.
+
 ## 0.6.1 (Dec 27, 2026)
 A file of its own for an ARM laptop: Samsung's Galaxy Book Go of 2021 with the Snapdragon 7c Gen 2.
 
