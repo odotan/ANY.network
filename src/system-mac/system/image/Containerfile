@@ -3,6 +3,7 @@
 #   MACHINE=t2    Intel Macs from 2018 to 2020, with Apple's T2 chip
 #   MACHINE=mb12  the 12-inch MacBook of 2016 and 2017
 #   MACHINE=arm   ARM: a virtual machine (UTM) on every Mac with an M chip, and ARM computers
+#   MACHINE=bookgo  Samsung's Galaxy Book Go of 2021, with the Snapdragon 7c Gen 2
 # Made from the folder above this one:
 #   podman build --build-arg MACHINE=pc -t any-os:pc -f system/image/Containerfile .
 # M1 and M2 Macs starting from their own disk need the Asahi project's kernel: a build of its own, not made yet.
@@ -57,6 +58,15 @@ RUN if [ "$MACHINE" = mb12 ]; then \
 # The Macs' own files need no other maker's: leaving those out halves the download
 RUN if [ "$MACHINE" = t2 ] || [ "$MACHINE" = mb12 ]; then \
       gone=$(rpm -qa --qf '%{NAME}\n' | grep -E '^(nvidia-gpu|atheros|mt7xxx|realtek|qcom-.*|qcom|iwlwifi-.*|iwlegacy|nxpwireless|libertas|tiwilink|mediatek|mrvlprestera|mlxsw_spectrum|netronome|liquidio|qed|dvb|cirrus-audio)-?firmware$' | sort -u); echo "without: $gone"; [ -z "$gone" ] || rpm -e --nodeps $gone; fi
+
+# The Galaxy Book Go: Linux has no description of it, so ours goes beside the kernel (stick.sh puts it on the start line)
+COPY system/image/bookgo/ /tmp/bookgo/
+RUN if [ "$MACHINE" = bookgo ]; then \
+      cp -r /tmp/bookgo/files/. / && chmod 755 /usr/libexec/any-os/bookgo && install -Dm644 /tmp/bookgo/*.dtb -t /usr/share/any-os/ && dnf -y install qcom-firmware atheros-firmware \
+      && (dnf -y install rmtfs || echo "without rmtfs") && (dnf -y install tqftpserv || echo "without tqftpserv") && (dnf -y install qrtr || echo "without qrtr") \
+      && systemctl enable any-bookgo && for u in rmtfs tqftpserv; do systemctl enable $u || echo "without the service $u"; done; dnf clean all; \
+      KVER=$(ls /usr/lib/modules | tail -1); for o in PINCTRL_SC7180 SC_GCC_7180 SC_DISPCC_7180 SC_GPUCC_7180 INTERCONNECT_QCOM_SC7180 PHY_QCOM_QUSB2 PHY_QCOM_QMP_COMBO USB_DWC3_QCOM I2C_QCOM_GENI I2C_HID_OF DRM_MSM DRM_TI_SN65DSI86 DRM_PANEL_EDP REGULATOR_QCOM_RPMH SPMI_MSM_PMIC_ARB QCOM_PDC SCSI_UFS_QCOM LEDS_QCOM_LPG BACKLIGHT_PWM ATH10K_SNOC QCOM_Q6V5_PAS QCOM_PD_MAPPER BATTERY_SBS SND_SOC_SC7180 VIDEO_QCOM_VENUS; do echo "bookgo $(grep -E "^CONFIG_$o=" /usr/lib/modules/$KVER/config || echo "without $o")"; done; \
+    fi; rm -rf /tmp/bookgo
 
 COPY --from=sound /out/ /
 COPY --from=make /out/ /

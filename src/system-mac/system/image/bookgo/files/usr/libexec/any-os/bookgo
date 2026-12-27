@@ -1,0 +1,15 @@
+#!/bin/bash
+# The graphics and Wi-Fi of the Galaxy Book Go run on files signed by Samsung, which only its own Windows has and which
+# may not be passed on. "Files for ANY OS" on the stick copies them from the person's own Windows to the stick. This takes
+# them from there, and only then wakes the parts that ask for them. Runs at every start, before the desktop.
+set -u
+tr '\0' '\n' < /proc/device-tree/compatible 2>/dev/null | grep -qx samsung,galaxy-book-go || exit 0
+to=/var/lib/any-os/firmware; its=$to/qcom/sc7180/samsung/galaxy-book-go; mkdir -p "$its" /run/any-os
+if [ ! -s "$its/qcmpss7180_nm.mbn" ]; then
+  at=$(mktemp -d); if mount -o ro /dev/disk/by-label/ANY\\x20OS "$at" 2>/dev/null; then cp "$at"/from-windows/*.mbn "$its/" 2>/dev/null; umount "$at"; fi; rmdir "$at"
+fi
+if [ -s "$its/qcmpss7180_nm.mbn" ]; then rm -f /run/any-os/wifi-step; else echo windows > /run/any-os/wifi-step; fi
+printf %s "$to" > /sys/module/firmware_class/parameters/path
+modprobe msm; modprobe venus_core
+[ -s "$its/qcmpss7180_nm.mbn" ] && modprobe qcom_q6v5_pas
+udevadm settle -t 10; exit 0

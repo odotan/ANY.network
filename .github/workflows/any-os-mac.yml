@@ -26,6 +26,7 @@ jobs:
           - { name: MacBook 12-inch 2017, machine: mb12, file: MacBook-12-inch-2017, on: ubuntu-24.04 }
           - { name: PC, machine: pc, file: PC, on: ubuntu-24.04 }
           - { name: ARM and Apple M chips, machine: arm, file: ARM, on: ubuntu-24.04-arm }
+          - { name: Samsung Galaxy Book Go 2021, machine: bookgo, file: Samsung-Galaxy-Book-Go-7c, on: ubuntu-24.04-arm }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -33,7 +34,7 @@ jobs:
         run: |
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/.ghcup || true
           sudo apt-get update -q
-          sudo apt-get install -qy --no-install-recommends qemu-utils mtools dosfstools gdisk python3-pil podman ${{ matrix.machine == 'arm' && 'qemu-system-arm qemu-efi-aarch64 ipxe-qemu' || 'qemu-system-x86 ovmf' }}
+          sudo apt-get install -qy --no-install-recommends qemu-utils mtools dosfstools gdisk python3-pil podman ${{ endsWith(matrix.on, 'arm') && 'qemu-system-arm qemu-efi-aarch64 ipxe-qemu' || 'qemu-system-x86 ovmf' }}
           sudo chmod 666 /dev/kvm || echo "no KVM here"
           df -h / ; podman --version
       - name: Build the system
@@ -50,7 +51,10 @@ jobs:
           sudo podman images --digests; sudo chown -R "$USER" out
           V=$(sed -n "s/.*VERSION = '\(.*\)'.*/\1/p" desktop/js/core/system.js); mv out/image/disk.raw "out/ANY-OS-$V-${{ matrix.file }}.img"; bash system/image/stick.sh out/*.img ${{ matrix.machine }}; ls -lsh out; df -h /
       - name: Start it
-        run: python3 system/test/start.py out/*.img pictures --show ${{ matrix.machine == 'arm' && '--arm --minutes 75 --settle 200' || '--minutes 15' }}
+        run: python3 system/test/start.py out/*.img pictures --show ${{ endsWith(matrix.on, 'arm') && '--arm --minutes 75 --settle 200' || '--minutes 15' }}
+      - name: The computer's own description
+        if: matrix.machine == 'bookgo'
+        run: sudo bash system/image/bookgo/line.sh out/*.img
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

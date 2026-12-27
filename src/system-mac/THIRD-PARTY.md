@@ -33,4 +33,6 @@ The build for Intel Macs with the T2 chip takes its kernel and helpers from the 
 
 The build for the 12-inch MacBook has the sound driver of github.com/leifliddy/macbook12-audio-driver (GPL 2 or later) at commit `e204ce5649c9a48b2e73109a0d102139b75b66bb`, built with the kernel's own sound code from kernel.org.
 
+The build for the Galaxy Book Go has `system/image/bookgo/sc7180-samsung-galaxy-book-go.dts`, the draft of github.com/hexdump0815/linux-mainline-qcom-kernel (BSD 3-Clause) at commit `d26d45153cede2f08df9dd95b8dc8fe7b92e7140`, with corrections of ours. The facts behind those were measured by the owners who write at github.com/xbill9/kernel_vibe_coding; none of its files is in here. It is built with the descriptions in Linux 7.3 (GPL 2 or BSD). No file of Samsung's or Qualcomm's own Windows is in it.
+
 The build itself uses bootc-image-builder (github.com/osbuild/bootc-image-builder, Apache 2.0), QEMU (GPL 2), neither of which is in the system.

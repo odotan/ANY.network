@@ -1,0 +1,10 @@
+[Unit]
+Description=Graphics and Wi-Fi of the Galaxy Book Go
+Before=NetworkManager.service greetd.service rmtfs.service tqftpserv.service
+After=local-fs.target systemd-udev-settle.service
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/any-os/bookgo
+[Install]
+WantedBy=multi-user.target

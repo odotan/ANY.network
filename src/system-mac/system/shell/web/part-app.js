@@ -11,6 +11,7 @@ import { menus } from '/js/shell/bar.js';
 import '/js/shell/desktop.js';
 import { say, hear, number } from './link.js';
 import { flat, runAt, openMenu } from './menu.js';
+import { appIcon } from './app-icons.js';
 import { forward } from './forward.js';
 forward(shell);
 const how = JSON.parse(host.how), id = new URLSearchParams(location.search).get('app');
@@ -32,6 +33,14 @@ Object.assign(win, {
 host.title(win.title || win.app.name); win.draw();
 addEventListener('resize', () => { win.draw(); glassSoon(); });
 host.closeAsked.connect(() => win.close());
+
+/* The window's own picture, for the overview */
+const pictureSoon = later(() => {
+  const img = new Image(), c = Object.assign(document.createElement('canvas'), { width: 256, height: 256 });
+  img.onload = () => { c.getContext('2d').drawImage(img, 0, 0, 256, 256); host.icon(c.toDataURL()); };
+  img.src = appIcon(id).querySelector(document.documentElement.dataset.mode === 'dark' ? '.night' : '.day').src;
+}, 300);
+pictureSoon(); new MutationObserver(pictureSoon).observe(document.documentElement, { attributeFilter: ['data-mode'] });
 
 /* Glass: the whole window when it is see-through, otherwise its side list */
 const glassSoon = later(() => {
