@@ -1,5 +1,10 @@
 # Change log
 
+## 0.1.14 (2026-12-28)
+
+- **ANY OS 0.4.0** also opens inside its tab on aftpeople.net, with the same login. A tab of another site keeps its things apart, so one press brings the login over from here.
+- There's one page about ANY OS now, its own on aftpeople.net. The one at any.network/os/about is gone, and the preview of the app that runs any system is at any.network/os/preview.
+
 ## 0.1.13 (2026-12-28)
 
 - ANY OS 0.3.1: the 13 words of a login stand in rows of three with a Copy button, and every step of logging in is as light as the first screen.

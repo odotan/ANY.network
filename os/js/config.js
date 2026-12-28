@@ -1,7 +1,20 @@
 // The one place that says which version this is and where the storage is.
-export const VERSION = '0.3.1';
+export const VERSION = '0.4.0';
 /** Empty: everything stays on its device, and a file carries them over. An address: they meet there. */
 export const STORAGE = 'https://data.any.network';
 /** What to type on another device to get here. */
 export const HERE = () => (location.host + location.pathname).replace(/(index\.html|\/)$/, '').replace(/\/$/, '');
+/** The sites that may have the OS in a tab of theirs. */
+const HOSTS = ['https://aftpeople.net'], LOCAL = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+/**
+ * Where this page stands: '' on its own, the name of the site around it, or null in a place that isn't one of ours.
+ * What is kept in a tab of another site is apart from what is kept here, and Safari forgets it when it closes.
+ */
+export const around = () => {
+  if (parent === window) return '';
+  const ok = o => HOSTS.includes(o) || LOCAL.test(o) && LOCAL.test(location.origin), KEY = 'any-os-around';
+  let up = location.ancestorOrigins ? [...location.ancestorOrigins] : document.referrer ? [new URL(document.referrer).origin] : [];
+  try { if (up[0] === location.origin) up = [sessionStorage.getItem(KEY)]; else if (up[0]) sessionStorage.setItem(KEY, up[0]); } catch { /* it asks again next time */ }
+  return up.length && up.every(ok) ? new URL(up[0]).hostname : null;
+};
 export const LOOKS = { mac: { name: 'A Mac', like: 'Like a Mac', title: 'ANY OS, like a mac', path: 'mac/index.html' }, start: { name: 'Windows', like: 'Like Windows', title: 'ANY OS, like windows', path: 'start/index.html' } };

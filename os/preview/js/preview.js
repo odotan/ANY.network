@@ -35,12 +35,6 @@ const app = makeApp(host);
 const main = makeWindow({ body: app.el, cls: 'main' });
 app.front = () => { main.style.zIndex = ++top; };
 
-/** Our two desktops can be used in the browser. On our own page they are tabs beside this one. */
-function use(style) {
-  let tab = null; try { tab = parent.document.getElementById(`t-${style}`); } catch { /* shown somewhere else */ }
-  if (tab) tab.click(); else location.href = style === 'mac' ? 'any-os/index.html' : '../windows/index.html';
-}
-
 /** ANY OS Mac style is real here: the desktop itself. Other systems are drawn, and the window says so. */
 function screen(system) {
   const m = host.get(system), any = m.version === 'any-os-mac';
@@ -51,7 +45,7 @@ function screen(system) {
     h('h3', 'This is only a picture'),
     h('p', `Nothing runs in this window, so there is nothing to press. In the app, ${name} ${m.installer ? 'starts with its own installer here' : 'runs here'}.`),
     h('p', 'These you can use right now:'),
-    h('div', button('Mac style', () => use('mac'), 'main'), button('Windows style', () => use('windows'), 'main'), button('Tiny Linux', () => { host.off(system); if (host.get('linux')?.version !== TINY) host.setTiny(); host.start('linux'); }, 'main')))));
+    h('div', button('Your own OS', () => { location.href = '../'; }, 'main'), button('Tiny Linux', () => { host.off(system); if (host.get('linux')?.version !== TINY) host.setTiny(); host.start('linux'); }, 'main')))));
 }
 function open(system) {
   const old = wins.get(system); if (old) { old.classList.remove('asleep'); old.style.zIndex = ++top; return; }

@@ -2,9 +2,9 @@
 name: ANY OS
 on:
   push:
-    paths: [src/os/**, os/about/**, .github/workflows/any-os.yml]
+    paths: [src/os/**, os/preview/**, .github/workflows/any-os.yml]
   pull_request:
-    paths: [src/os/**, os/about/**, .github/workflows/any-os.yml]
+    paths: [src/os/**, os/preview/**, .github/workflows/any-os.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
-      - run: sh tools/make-site.sh "$RUNNER_TEMP/os" && diff -r "$RUNNER_TEMP/os" ../../os/about
+      - run: sh tools/make-site.sh "$RUNNER_TEMP/os" && diff -r "$RUNNER_TEMP/os" ../../os/preview
   computer:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.on }}

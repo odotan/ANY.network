@@ -7,7 +7,8 @@ import { online, nearby } from './online.js';
 import { makePhrase, fromWords, tidy, keysOf } from './phrase.js';
 import { offer, accept, arrived } from './hand-over.js';
 import { wrap, unwrap } from './carry.js';
-import { STORAGE, LOOKS, VERSION, HERE } from './config.js';
+import { STORAGE, LOOKS, VERSION, HERE, around } from './config.js';
+import { bring, lending, lend } from './bring.js';
 import { door } from './door.js';
 
 const $ = q => document.querySelector(q), stage = $('#stage'), calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -16,14 +17,16 @@ const page = (() => { try { return parent !== window && parent.anyStorage || nul
 const place = page && /^any:(\w+)$/.exec(window.name)?.[1];
 const own = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]storage=([^&]*)/.exec(location.search)?.[1];   // only for tests on this computer; empty means none
 const storage = page ? nearby(page) : own ? online(decodeURIComponent(own)) : STORAGE && own !== '' ? online(STORAGE) : null;
-let store, sync, live = null, shut = false;
+const site = page ? '' : around();                      // the site this page is a tab of, or ''
+const lent = lending(), key = arrived();                // what this page was opened for
+let store, sync, live = null, shut = false, made = false;
 
 const NAMES = [['f/', 'files'], ['n/', 'notes'], ['e/', 'events'], ['s/', 'settings'], ['l/', 'settings']];
 /** What one look gets to talk with. When the other look takes over, the old one is no longer heard. */
 function handle(look, frame) {
-  const me = { look, frame, ears: new Set(), eyes: new Set(), save_: null, home: api,
+  const me = { look, frame, ears: new Set(), eyes: new Set(), save_: null, born: Date.now(), home: api,
     load: name => store.load(name, look),
-    save: (name, v) => live !== me || me.dead ? true : store.save(name, v, look),
+    save(name, v) { if (live !== me || me.dead) return true; const was = store.last, r = store.save(name, v, look); if (store.last !== was && ['files', 'notes', 'events'].includes(name) && Date.now() - me.born > 4000) made = true; return r; },
     on: fn => me.ears.add(fn), onState: fn => { me.eyes.add(fn); return () => me.eyes.delete(fn); },
     ready(save) { me.save_ = save; me.ready_ = true; me.done?.(); },
     src: hash => store.url(hash), has: hash => store.blobs.has(hash), keepFile: f => store.keepBlob(f), blob: hash => store.blobs.get(hash),
@@ -57,7 +60,7 @@ function listen() {
 function begin(s) { store = s; sync = new Sync(store, storage, { flush, changed: () => api.changed() }); listen(); }
 
 export const api = {
-  LOOKS, VERSION, attach(win) { return live?.frame.contentWindow === win ? live : null; },
+  LOOKS, VERSION, site, attach(win) { return live?.frame.contentWindow === win ? live : null; },
   changed() { for (const f of live?.eyes || []) f(); },
   get look() { return live?.look; }, get signedIn() { return !!store?.meta.keys; }, get storage() { return storage?.address || ''; }, get guest() { return !store.keep; },
   get state() { return { state: sync.state, why: sync.why, at: sync.at, size: sync.size, room: sync.room, now: sync.now, over: Object.keys(sync.over), shut: !!store.meta.shut }; },
@@ -78,9 +81,9 @@ export const api = {
   },
   /** Opens the desktop of a phrase here. file: one that was carried over. mine: false on somebody else's computer. */
   async signIn(text, more) { const r = await fromWords(tidy(text)); return r.ok ? api.enter(r.secret, more) : r; },
-  async enter(secret, { file, mine = true } = {}) {
+  async enter(secret, { file, mine = true, keys } = {}) {
     try {
-      const keys = await keysOf(secret), brought = file && await unwrap(file, secret);
+      keys ||= await keysOf(secret); const brought = file && await unwrap(file, secret);
       if (!file) {
         if (!storage) return { ok: false, needsFile: true, why: LANG('This phrase is right. Now give me the file you saved on the other device.') };
         const there = await storage.visit({ box: keys.box, pass: keys.pass, since: 1e15 });
@@ -98,11 +101,13 @@ export const api = {
       begin(next); if (storage) await sync.run(); if (aside.length) await setAside(aside);
       if (store.empty) throw new Error(sync.why || LANG('Your OS didn’t arrive.'));
     } catch (e) { console.warn(e); return { ok: false, why: e.message }; }
-    door.close(); open(store.recs.get('x/look')?.v || store.meta.look || 'mac'); return { ok: true };
+    door.close(); open(store.recs.get('x/look')?.v || store.meta.look || 'mac'); if (lent) door.open('lend'); return { ok: true };
   },
   /** The same desktop on a phone, without typing: a code to read with its camera, once. */
   offer: (secret, used) => storage && offer(storage, secret, used),
   accept: (key, more) => accept(storage, key).then(r => r.ok ? api.enter(r.secret, more) : r),
+  /** In a tab of another site: the login comes over from this page's own address, in a window that asks first. */
+  bring: () => bring(site, keys => api.enter(null, { keys })), lend: () => lend(store.meta.keys), get lent() { return lent; }, get any() { return !store.empty || !!store.meta.look; },
   /** The whole desktop as one scrambled file. */
   async carry() { flush(); windows(); return wrap(store, store.meta.keys); },
   /** Takes everything off this device. In the storage it stays, and the phrase brings it back. */
@@ -126,11 +131,19 @@ async function offline() {
   if (page || !('serviceWorker' in navigator) || !isSecureContext) return;
   try {
     const reg = await Promise.race([navigator.serviceWorker.register('sw.js'), new Promise(r => setTimeout(r, 1500))]);
-    if (reg?.waiting && navigator.serviceWorker.controller) { navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true }); reg.waiting.postMessage('go'); await new Promise(r => setTimeout(r, 4000)); }
+    if (!reg || !navigator.serviceWorker.controller) return;
+    const take = worker => { navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true }); worker.postMessage('go'); };
+    if (lent || key) return;                             // it was opened for something, and that comes first
+    if (reg.waiting) { take(reg.waiting); return await new Promise(r => setTimeout(r, 4000)); }
+    // One that comes while nobody has touched anything yet takes over at once.
+    reg.addEventListener('updatefound', () => { const w = reg.installing; w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.userActivation && !navigator.userActivation.hasBeenActive) take(w); }); });
+    reg.update().catch(() => {});
   } catch (e) { console.warn(e); }
 }
+addEventListener('beforeunload', e => { if (site && made && !api.signedIn && !shut) e.preventDefault(); });   // only a login keeps it
 addEventListener('pagehide', () => { if (shut) return; flush(); store?.leave(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && !shut && store) { flush(); windows(); store.leave(); if (sync.on) sync.run(); } });
+if (site === null) { door.start(api); door.open('outside'); await new Promise(() => {}); }
 await offline();
 begin(await new Store('any-desktop' + (place ? ':' + place : '')).open());
 store.onfull = () => live?.ears.forEach(f => f('full'));
@@ -138,6 +151,6 @@ door.start(api);
 api.begin = (look, from) => { open(look, from, true); navigator.storage?.persist?.().catch?.(() => {}); };
 // Only now can others ask for anything: the first screen is up before a press can come.
 window.anyHome = api;
-const key = arrived(); if (key && storage) door.open('arrive', key);
+if (key && storage) door.open('arrive', key); else if (lent) door.open('lend');
 else if (store.empty && !store.meta.look) door.open('first'); else open(store.meta.look || 'mac');
 export { open };

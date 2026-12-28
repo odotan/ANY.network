@@ -1,5 +1,15 @@
 # Change log
 
+## 0.4.0 (Dec 28, 2026)
+**It opens inside its tab on aftpeople.net too.** Browsers keep what a page saves inside another site apart from what it saves at its own address, and Safari forgets the first when it closes. So the first screen says it there, and **Open it here** brings the login over: a small window at any.network/os asks, and with a yes the same OS is open in both. The keys go from any.network to any.network only; the site around the tab never sees them.
+
+- Whatever somebody made in such a tab before comes along in a folder of its own. Without a login, the browser asks before the tab closes over it.
+- No other site can have the OS inside it. There it shows only a button that opens it at its own address.
+- On a low screen the two pictures get smaller, so that logging in is on the first screen without scrolling.
+- A new version takes over as soon as the page is opened, as long as nobody has touched anything yet.
+- Welcome, Settings and the Terminal say the version of the whole, not that of one look.
+- **About ANY OS** leads to its page on aftpeople.net.
+
 ## 0.3.1 (Dec 28, 2026)
 - **The 13 words stand in rows of three**, read like a line of text, and **Copy** puts all of them on the clipboard, in order, with a space between. **Log in** takes them pasted in one go, also with line breaks, extra spaces or numbers in between.
 - **Every step of logging in looks like the first screen now**: light blue with dark words, in the same size and with the same buttons, also when the computer is set to dark.
