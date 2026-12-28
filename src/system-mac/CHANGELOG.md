@@ -41,7 +41,7 @@ ANY OS is a real system now, not only a page in a browser. The same desktop, fro
 - Welcome says what is still missing in the real system: installing to the computer's own disk, a name and password, an app store.
 
 ## 0.4.0 (Dec 26, 2026)
-The name is now **ANY OS**, one of the ANY family (Ofir's name). It replaces us and usOS everywhere: page title, system menu, Welcome, About, the terminal, the welcome file and every app's About.
+The name is now **ANY OS**, one of the ANY family. It replaces us and usOS everywhere: page title, system menu, Welcome, About, the terminal, the welcome file and every app's About.
 
 - **New sign:** six bright cells in the colors of the ANY family, held together by one of glass. It is in the menu bar, the dock, Welcome, About and the lock screen, and takes the place of the bear. It is drawn for ANY OS; the ANY logo itself is not changed.
 - One name instead of two, written in one place, `js/core/system.js`:
@@ -53,7 +53,7 @@ export const NAME = 'ANY OS';
 - A welcome file saved under an earlier name gets the new title. Everything saved still opens.
 
 ## 0.3.0 (Dec 26, 2026)
-The name is now **us**, and the system is **usOS** (Ofir's name). It shows in the page title, the system menu, Welcome, About, the terminal, the welcome file and every app's About.
+The name is now **us**, and the system is **usOS**. It shows in the page title, the system menu, Welcome, About, the terminal, the welcome file and every app's About.
 
 - The name is written in one place, `js/core/system.js`:
 
