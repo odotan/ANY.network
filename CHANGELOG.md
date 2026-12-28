@@ -1,5 +1,9 @@
 # Change log
 
+## 0.1.10 (2026-12-28)
+
+- The page for names that have nothing yet says the same about ANY OS as the front page.
+
 ## 0.1.9 (2026-12-28)
 
 - **any.network/os opens your OS itself:** log in, or pick the look of a Mac or of Windows. It's no longer called desktop, since it opens on a phone just as well, and its old address is gone. What was made there is still there. It's at 0.3.0.
