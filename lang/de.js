@@ -101,7 +101,6 @@ LANG.words({
 "Connect with ANY network!": "Verbinde dich mit ANY network!",
 "Make sense of all the social networks out there. It is not “yet another network”, it is ANY network yet.": "Bring Ordnung in all die sozialen Netzwerke da draußen. Es ist nicht „noch ein Netzwerk“, es ist ANY network: jedes von ihnen.",
 "Your own OS, on any device": "Dein OS, auf jedem Gerät",
-"Any system on any computer": "Jedes System, jeder Computer",
 "A game of saying hi": "Ein Spiel, um Hi zu sagen",
 "A little round wallet": "Eine kleine runde Wallet",
 "The app on the phones is in the making.": "Die App auf den Handys ist im Entstehen.",

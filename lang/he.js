@@ -101,7 +101,6 @@ LANG.words({
 "Connect with ANY network!": "התחברו לכל רשת עם ANY network!",
 "Make sense of all the social networks out there. It is not “yet another network”, it is ANY network yet.": "סוף סוף סדר בכל הרשתות החברתיות. זאת לא ״עוד רשת אחת״, זאת ANY network: כל רשת שתרצו.",
 "Your own OS, on any device": "ה-OS שלכם, בכל מכשיר",
-"Any system on any computer": "כל מערכת על כל מחשב",
 "A game of saying hi": "משחק של להגיד היי",
 "A little round wallet": "ארנק קטן ועגול",
 "The app on the phones is in the making.": "האפליקציה לטלפון עוד בהכנה.",

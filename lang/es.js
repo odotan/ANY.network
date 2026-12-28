@@ -101,7 +101,6 @@ LANG.words({
 "Connect with ANY network!": "¡Conecta con ANY network!",
 "Make sense of all the social networks out there. It is not “yet another network”, it is ANY network yet.": "Pon orden entre todas las redes sociales que hay. No es “una red más”: es ANY network, la que tú quieras.",
 "Your own OS, on any device": "Tu propio sistema, donde sea",
-"Any system on any computer": "Cualquier sistema, donde sea",
 "A game of saying hi": "Un juego de decir hola",
 "A little round wallet": "Una pequeña billetera redonda",
 "The app on the phones is in the making.": "La app para teléfonos está en camino.",

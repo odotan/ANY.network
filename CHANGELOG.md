@@ -1,5 +1,9 @@
 # Change log
 
+## 0.1.11 (2026-12-28)
+
+- The languages hold only sentences that the site still uses.
+
 ## 0.1.10 (2026-12-28)
 
 - The page for names that have nothing yet says the same about ANY OS as the front page.

@@ -101,7 +101,6 @@ LANG.words({
 "Connect with ANY network!": "تواصلوا مع ANY network!",
 "Make sense of all the social networks out there. It is not “yet another network”, it is ANY network yet.": "مكان واحد يرتّب كل الشبكات الاجتماعية من حولكم. ليست «شبكة أخرى وحسب»، بل أي شبكة تريدونها: ANY network.",
 "Your own OS, on any device": "نظامكم، على أي جهاز",
-"Any system on any computer": "أي نظام على أي كمبيوتر",
 "A game of saying hi": "لعبة تحيات",
 "A little round wallet": "محفظة صغيرة مستديرة",
 "The app on the phones is in the making.": "تطبيق الهاتف قيد الإعداد.",

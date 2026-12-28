@@ -101,7 +101,6 @@ LANG.words({
 "Connect with ANY network!": "用 ANY network 联系起来！",
 "Make sense of all the social networks out there. It is not “yet another network”, it is ANY network yet.": "把外面那么多社交网络理清楚。它不是“又多一个网络”，而是 ANY network：哪个网络都行。",
 "Your own OS, on any device": "你的系统，任何设备都能用",
-"Any system on any computer": "在任何电脑上用任何系统",
 "A game of saying hi": "一个互相打招呼的游戏",
 "A little round wallet": "一个小圆钱包",
 "The app on the phones is in the making.": "手机上的应用正在制作中。",

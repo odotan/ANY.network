@@ -101,7 +101,6 @@ LANG.words({
 "Connect with ANY network!": "ANY network से जुड़िए!",
 "Make sense of all the social networks out there. It is not “yet another network”, it is ANY network yet.": "दुनिया भर के सोशल नेटवर्क अब आसानी से समझिए। यह “एक और नेटवर्क” नहीं है। यह ANY network है, यानी इनमें से कोई भी।",
 "Your own OS, on any device": "आपका OS, हर डिवाइस पर",
-"Any system on any computer": "किसी भी कंप्यूटर पर कोई भी सिस्टम",
 "A game of saying hi": "हाय कहने का एक गेम",
 "A little round wallet": "एक छोटा गोल वॉलेट",
 "The app on the phones is in the making.": "फ़ोन वाला ऐप अभी बन रहा है।",

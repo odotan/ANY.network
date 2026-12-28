@@ -101,7 +101,6 @@ LANG.words({
 "Connect with ANY network!": "Будь на связи с ANY network!",
 "Make sense of all the social networks out there. It is not “yet another network”, it is ANY network yet.": "Разберись во всех соцсетях сразу. Это не «ещё одна сеть», это любая из них: ANY network.",
 "Your own OS, on any device": "Твоя система, везде",
-"Any system on any computer": "Любая система, любой компьютер",
 "A game of saying hi": "Игра, в которой говорят привет",
 "A little round wallet": "Маленький круглый кошелёк",
 "The app on the phones is in the making.": "Приложение для телефонов ещё делается.",

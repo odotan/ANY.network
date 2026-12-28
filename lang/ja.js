@@ -101,7 +101,6 @@ LANG.words({
 "Connect with ANY network!": "ANY networkでつながろう！",
 "Make sense of all the social networks out there. It is not “yet another network”, it is ANY network yet.": "世の中にたくさんあるSNSを、わかりやすくまとめます。「またひとつ増えたネットワーク」ではなく、どのネットワークにもつながるANY networkです。",
 "Your own OS, on any device": "自分のOSを、どの端末でも",
-"Any system on any computer": "どのパソコンでも、どのOSも",
 "A game of saying hi": "あいさつをし合うゲーム",
 "A little round wallet": "小さな丸いウォレット",
 "The app on the phones is in the making.": "スマホ用のアプリは制作中です。",
