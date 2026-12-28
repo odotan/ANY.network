@@ -11,7 +11,7 @@ import { glyph, logo } from '../art/glyphs.js';
 import { wm, getApp, ZONE_NAMES } from './wm.js';
 import { shell } from './shell.js';
 import { seeSource } from '../apps/source.js';
-import { homeItems, loginItems, home } from '../core/home.js';
+import { homeItems, loginLines, home } from '../core/home.js';
 import { sign } from './sign.js';
 
 const edit = cmd => () => { try { document.execCommand(cmd); } catch { /* the browser said no */ } };
@@ -25,7 +25,7 @@ function systemMenu() {
   const recent = shell.recent().map(id => files.get(id)).filter(Boolean);
   return [
     { t: `About ${NAME}`, run: () => wm.open('settings', 'about') }, '-',
-    { t: 'System settings…', run: () => wm.open('settings') }, ...homeItems(), ...loginItems(),
+    { t: 'System settings…', run: () => wm.open('settings') }, ...homeItems(), ...loginLines(),
     { t: 'Recent items', off: !recent.length, sub: recent.map(n => ({ t: n.name, run: () => shell.openFile(n.id) })) }, '-',
     { t: 'Force quit…', k: '⌥⌘⎋', run: () => wm.open('activity') }, '-',
     { t: 'Sleep', run: shell.sleep }, { t: 'Restart…', run: async () => { if (await ask({ title: 'Restart now?', text: 'Your windows come back as they are.', yes: 'Restart' })) { wm.saveNow(); files.saveNow(); system.restart(); } } }, '-',

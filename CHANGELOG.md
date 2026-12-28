@@ -1,5 +1,9 @@
 # Change log
 
+## 0.1.8 (2026-12-28)
+
+- **The Windows look of the desktop fits narrow windows and tablets:** its apps and its clock no longer lie on top of each other, and its battery sign is whole again. The desktop is at 0.2.4.
+
 ## 0.1.7 (2026-12-28)
 
 - **Logging in is on for the desktop in the browser.** 13 words open the same desktop on any computer or phone, and it saves online while you work, scrambled first. The desktop is at 0.2.3.

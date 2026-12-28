@@ -26,5 +26,7 @@ export const loginItems = () => {
   if (!api.storage) return [{ t: 'My other devices…', glyph: 'share', run: open }];
   return api.signedIn ? [{ t: 'My login…', glyph: 'cloud', run: open }, { t: 'Log out…', glyph: 'out', run: () => api.show('leave') }] : [{ t: 'Save online or log in…', glyph: 'cloudup', run: () => api.show('account') }];
 };
+/** The same for menus whose other lines carry no signs. */
+export const loginLines = () => loginItems().map(({ glyph, ...i }) => i);
 /** What the desktop's own menus get from here. */
 export const homeItems = () => !home ? [] : [{ t: `Change to ${otherLook().name === 'A Mac' ? 'the Mac look' : 'the Windows look'}`, run: () => home.home.switchTo(otherLook().id) }];

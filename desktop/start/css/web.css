@@ -7,6 +7,14 @@
 .set .lang { --lang-height: 32px; --lang-round: 9px; --lang-paper: var(--field); } .set .lang select { border-width: 0; padding: 0 32px 0 36px; font-size: var(--f); font-weight: 500; } .set .lang svg { width: 17px; height: 17px; inset-inline-start: 11px; } .set .lang::after { width: 7px; height: 7px; border-width: 0 2px 2px 0; inset-inline-end: 14px; }
 @media (pointer: coarse) { .set .lang { --lang-height: 40px; } }
 
+/* The middle of the taskbar stays in the middle as long as there's room, then gives way to the right side. */
+@media (min-width: 700px) {
+  [data-align=middle] #bar-right { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, max-content) minmax(max-content, 1fr); } [data-align=middle] .tb-mid { position: static; translate: none; grid-column: 2; } [data-align=middle] .tb-tray { grid-column: 3; justify-self: end; }
+  .tb-apps { overflow-x: auto; scrollbar-width: none; }
+  .tb-tray .batt { display: flex; }
+}
+@media (min-width: 700px) and (max-width: 1100px) { [data-find=box] .tb-find { width: 42px; padding: 0; justify-content: center; } [data-find=box] .tb-find span { display: none; } }
+
 /* ---- On a phone ---- */
 #phonebar, .ph-home { display: none; }
 @media (max-width: 699px) {

@@ -1,5 +1,10 @@
 # Change log
 
+## 0.2.4 (Dec 28, 2026)
+- **In the Windows look** the open apps and the clock no longer lie on top of each other in a narrow window or on a tablet. With less room the search field shrinks to its sign, and the apps scroll.
+- The battery in the Windows look is a battery again, not a broken bracket.
+- **My login** and **Log out** line up with the other lines of the menu they stand in, in both looks. They carried a sign where no other line has one.
+
 ## 0.2.3 (Dec 28, 2026)
 **Logging in and saving online are on.** **Get my login** gives 13 words for paper, and they open the same desktop on any computer or phone. Everything saves while you work, scrambled in the browser before it leaves.
 

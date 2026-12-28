@@ -19,7 +19,7 @@ import { wm, allApps, getApp, thumb } from './wm.js';
 import { results, openFind, fileIcon } from './find.js';
 import { closeOffer } from './snap.js';
 import { shell } from './shell.js';
-import { homeItems, loginItems } from '../core/home.js';
+import { homeItems, loginLines } from '../core/home.js';
 
 const up = el => animate(el, [{ opacity: 0, translate: '0 26px' }, { opacity: 1, translate: '0 0' }], { duration: 190 });
 const pinTo = (id, key, words) => { const now = settings.get(key), on = now.includes(id); return { t: on ? words[1] : words[0], glyph: 'pin', run: () => settings.set(key, on ? now.filter(p => p !== id) : [...now, id]) }; };
@@ -55,7 +55,7 @@ function start(words = '') {
   const pick = n => { const r = rows[n]; if (r) run(r.run)(); };
   function draw(q = box.input.value) { q = q.trim(); el?.classList.toggle('finding', !!q); q ? found(q) : views[page](); if (!q) rows = []; }
   const me = settings.get('userName');
-  const foot = h('div.st-foot', h('button.st-me', { type: 'button', onclick: e => openMenu([{ t: 'Change my name…', run: run(() => wm.open('settings', 'about')) }, ...[...homeItems(), ...loginItems()].map(i => ({ ...i, run: run(i.run) })), { t: 'Lock', run: run(shell.lock) }], { anchor: e.currentTarget, up: true }) }, h('i', me[0]?.toUpperCase() || '?'), me),
+  const foot = h('div.st-foot', h('button.st-me', { type: 'button', onclick: e => openMenu([{ t: 'Change my name…', run: run(() => wm.open('settings', 'about')) }, ...[...homeItems(), ...loginLines()].map(i => ({ ...i, run: run(i.run) })), { t: 'Lock', run: run(shell.lock) }], { anchor: e.currentTarget, up: true }) }, h('i', me[0]?.toUpperCase() || '?'), me),
     tool('gear', 'Settings', run(() => wm.open('settings'))), tool('power', 'Power', e => openMenu(powerItems(), { anchor: e.currentTarget, up: true })));
   let el = glass(h('div.start', { role: 'dialog', 'aria-label': 'Start', data: { align: settings.get('barAlign') } }, box, body, foot));
   const opened = show('start', el, e => {
