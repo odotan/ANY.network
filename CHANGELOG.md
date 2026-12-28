@@ -1,5 +1,9 @@
 # Change log
 
+## 0.1.12 (2026-12-28)
+
+- Two of the small shapes on the front page no longer stand behind its words.
+
 ## 0.1.11 (2026-12-28)
 
 - The languages hold only sentences that the site still uses.
