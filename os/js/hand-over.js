@@ -1,4 +1,4 @@
-// A new device without typing 13 words. The device that knows the phrase leaves it in the storage for a few
+// A new device without typing 12 words. The device that knows the phrase leaves it in the storage for a few
 // minutes, scrambled with a key for one use, and shows that key as a code. The camera of the other device
 // reads the code; the phrase is taken out once, and erased there. The storage sees neither of them.
 import { keysOf, hide, seal, unseal, makeKey, keyText, fromKeyText, hex } from './phrase.js';

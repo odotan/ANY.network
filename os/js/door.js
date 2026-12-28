@@ -28,8 +28,9 @@ const rows = words => {
     b.textContent = LANG('Copied'); clearTimeout(b.wait); b.wait = setTimeout(() => { b.textContent = LANG('Copy'); }, 2500);
   }, 'quiet');
   b.setAttribute('aria-live', 'polite');
-  return el('div.thirteen', { dir: 'ltr' }, el('ol.words', { translate: false, lang: 'en' }, words.map(w => el('li', {}, w))), b);
+  return el('div.phrase', { dir: 'ltr' }, el('ol.words', { translate: false, lang: 'en' }, words.map(w => el('li', {}, w))), b);
 };
+const wallet = () => el('p.about', {}, LANG('These words are for your OS only. Never type a crypto wallet’s words here.'));
 /** Back to where one came from: the desktop, the first screen, or the question of another tab. */
 const back = () => { door.close(); if (api.lent) door.open('lend'); else if (!api.look) door.open('first'); };
 /** In a tab of another site: one's own OS comes in from its own address, with one press. */
@@ -51,7 +52,7 @@ const PAGES = {
   lend: () => {
     const away = press(LANG('Cancel'), () => window.close(), 'quiet'), site = api.lent;
     if (api.signedIn) return sheet(LANG('Open this OS on {site} too?', { site }), el('p', {}, LANG('It’s the same OS in both places. What you change in one shows in the other.')), el('div.row', {}, away, press(LANG('Open it there'), () => api.lend())));
-    if (!api.any) return sheet(LANG('There’s no OS in this browser yet'), el('p', {}, LANG('Log in with your 13 words, or go back and start one there.')), el('div.row', {}, away, press(LANG('Log in'), () => door.open('enter'))));
+    if (!api.any) return sheet(LANG('There’s no OS in this browser yet'), el('p', {}, LANG('Log in with your 12 words, or go back and start one there.')), el('div.row', {}, away, press(LANG('Log in'), () => door.open('enter'))));
     return sheet(LANG('First, a login for your OS'), el('p', {}, LANG('With it, the same OS opens here, on {site} and on your phone.', { site })), el('div.row', {}, away, press(LANG('Get my login'), () => door.open('make'))));
   },
 
@@ -63,7 +64,7 @@ const PAGES = {
     const box = el('div.page'), words = [], page = (...kids) => box.replaceChildren(sheet(...kids));
     async function show() {
       words.splice(0, 99, ...await api.makePhrase());
-      page(LANG('Write these 13 words on paper'), el('p', {}, LANG('They are your login on any device, and they’re shown only now. Anyone who has them has your OS. If they’re lost, nobody can bring it back, not even us.')), rows(words),
+      page(LANG('Write these 12 words on paper'), el('p', {}, LANG('They are your login on any device, and they’re shown only now. Anyone who has them has your OS. If they’re lost, nobody can bring it back, not even us.')), rows(words), wallet(),
         el('div.row', {}, press(LANG('Cancel'), back, 'quiet'), press(LANG('They’re on paper'), check)));
     }
     function check() {
@@ -71,14 +72,14 @@ const PAGES = {
       const ask = [...words.keys()].sort(() => Math.random() - .5).slice(0, 2).sort((a, b) => a - b), got = {}, note = el('p.note', { role: 'status' });
       const go = press(LANG('Use this phrase'), work(async () => { say(note, LANG('One moment.')); const r = await api.usePhrase(words); if (!r.ok) return say(note, r.why, true); words.fill(''); door.open('made', r.secret); })); go.disabled = true;
       page(LANG('Look at your paper'), ...ask.map(i => { const right = words[i], opts = [right, ...pickOther(right, 3)].sort(); return el('div.ask', {}, el('p', {}, LANG('Word {n}, in row {row}', { n: i + 1, row: Math.floor(i / 3) + 1 })), el('div.chips', { translate: false, dir: 'ltr', lang: 'en' }, opts.map(w => el('button.chip', { type: 'button', onclick: e => { for (const c of e.currentTarget.parentNode.children) c.classList.toggle('on', c === e.currentTarget); got[i] = w; const all = ask.every(j => got[j]), ok = ask.every(j => got[j] === words[j]); go.disabled = !ok; say(note, all && !ok ? LANG('One of these isn’t what your paper should say. Look again.') : '', true); } }, w)))); }), note,
-        el('div.row', {}, press(LANG('Show the words again'), () => page(LANG('Your 13 words'), rows(words), el('div.row', {}, press(LANG('They’re on paper'), check))), 'quiet'), go));
+        el('div.row', {}, press(LANG('Show the words again'), () => page(LANG('Your 12 words'), rows(words), el('div.row', {}, press(LANG('They’re on paper'), check))), 'quiet'), go));
     }
     show(); return box;
   },
   made: secret => {
     if (!api.storage) return sheet(LANG('This OS is yours everywhere'), el('p', {}, LANG('Save your OS as one file and take it to the other device. There, type your phrase and give it the file.')), el('div.row', {}, press(LANG('Save my OS as a file'), saveFile, 'quiet'), press(LANG('Done'), back)));
     const head = el('h2', {}, LANG('You’re logged in')), box = el('div.hand'), saved = api.state.state === 'stuck' || api.state.state === 'away' ? LANG('Your OS goes online as soon as there is a connection.') : LANG('Your OS is online now, and stays saved while you work.');
-    const typed = () => el('p', {}, ...LANG.nodes('On another device, open {address} and log in with your 13 words.', { address: el('b.address', { translate: false, dir: 'ltr' }, api.here) }));
+    const typed = () => el('p', {}, ...LANG.nodes('On another device, open {address} and log in with your 12 words.', { address: el('b.address', { translate: false, dir: 'ltr' }, api.here) }));
     const show = async () => {
       try {
         const o = await api.offer(secret, { used: () => { head.textContent = LANG('It’s open on your other device'); box.replaceChildren(el('p', {}, LANG('What you change on one shows on the other.'))); }, over: () => box.replaceChildren(typed()) });
@@ -99,7 +100,7 @@ const PAGES = {
 
   enter: () => {
     const note = el('p.note', { role: 'status' }), chips = el('div.chips', { translate: false, dir: 'ltr', lang: 'en' }), of = n => LANG('{n} of {all}', { n, all: COUNT }), count = el('span.count', {}, of(0));
-    const field = el('textarea', { id: 'phrase', rows: 4, spellcheck: false, autocomplete: 'off', dir: 'ltr', lang: 'en', translate: false, placeholder: LANG('your 13 words, with spaces between'), 'aria-label': LANG('Your phrase'), 'autocapitalize': 'none', 'autocorrect': 'off', 'data-1p-ignore': '', oninput: draw, onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); go.click(); } if (e.key === 'Tab' && chips.firstChild) { e.preventDefault(); chips.firstChild.click(); } } });
+    const field = el('textarea', { id: 'phrase', rows: 4, spellcheck: false, autocomplete: 'off', dir: 'ltr', lang: 'en', translate: false, placeholder: LANG('your 12 words, with spaces between'), 'aria-label': LANG('Your phrase'), 'autocapitalize': 'none', 'autocorrect': 'off', 'data-1p-ignore': '', oninput: draw, onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); go.click(); } if (e.key === 'Tab' && chips.firstChild) { e.preventDefault(); chips.firstChild.click(); } } });
     const [box, tick] = mineTick(), file = el('input', { type: 'file', id: 'carried', hidden: true, onchange: () => { say(note, file.files[0] ? LANG('{file} is ready.', { file: file.files[0].name }) : ''); go.click(); } }), give = press(LANG('Give it the file'), () => file.click(), 'quiet'); give.hidden = true;
     function draw() {
       const parts = field.value.toLowerCase().split(/[^a-z]+/), typing = parts.at(-1), n = parts.filter(Boolean).length; say(note);
@@ -108,13 +109,13 @@ const PAGES = {
     }
     const go = press(LANG('Open my OS'), work(async () => {
       say(note, LANG('Getting your OS.')); const r = await api.signIn(field.value, { file: file.files[0], mine: !box.checked });
-      if (r.ok) { field.value = ''; return; } if (r.wallet) field.value = ''; say(note, r.why, !r.needsFile); give.hidden = !r.needsFile && !file.files[0]; count.textContent = of(tidy(field.value).length);
+      if (r.ok) { field.value = ''; return; } say(note, r.why, !r.needsFile); give.hidden = !r.needsFile && !file.files[0]; count.textContent = of(tidy(field.value).length);
     })); go.disabled = true;
     setTimeout(() => field.focus());
-    return sheet(LANG('Log in'), el('p', {}, LANG('Type or paste your 13 words. The first four letters of each are enough.')), el('div.field', {}, field, count), chips,
+    return sheet(LANG('Log in'), el('p', {}, LANG('Type or paste your 12 words. The first four letters of each are enough.')), wallet(), el('div.field', {}, field, count), chips,
       tick, note, file, el('div.row', {}, press(LANG('Cancel'), back, 'quiet'), api.site && bringIt(note), give, go));
   },
-  leave: () => { const note = el('p.note', { role: 'status' }); return sheet(api.storage ? LANG('Log out on this device?') : LANG('Take your OS off this device?'), el('p', {}, api.storage ? LANG('Your files, notes and settings leave this browser. Your 13 words bring them back, here or anywhere.') : LANG('Your files, notes and settings leave this browser. Without online storage, only a file you saved can bring them back.')), note,
+  leave: () => { const note = el('p.note', { role: 'status' }); return sheet(api.storage ? LANG('Log out on this device?') : LANG('Take your OS off this device?'), el('p', {}, api.storage ? LANG('Your files, notes and settings leave this browser. Your 12 words bring them back, here or anywhere.') : LANG('Your files, notes and settings leave this browser. Without online storage, only a file you saved can bring them back.')), note,
     el('div.row', {}, press(LANG('Cancel'), () => door.close(), 'quiet'), !api.storage && press(LANG('Save a file first'), saveFile, 'quiet'), press(api.storage ? LANG('Log out') : LANG('Take it off'), work(async () => { say(note, LANG('Sending the last changes.')); const r = await api.leave(); if (!r.ok) say(note, r.why, true); }), 'risk'))); },
 };
 const pickOther = (w, n) => { const s = new Set(); while (s.size < n) { const x = WORDS[Math.floor(Math.random() * WORDS.length)]; if (x !== w) s.add(x); } return [...s]; };

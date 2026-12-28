@@ -1,5 +1,13 @@
 # Change log
 
+## 0.4.1 (Dec 28, 2026)
+**A login is 12 words now, by the BIP-39 standard.** The same 128 random bits as before, with the standard's own check, so any BIP-39 tool can check the words. The phrases of 13 words from the first tests no longer open anything on a new device. A device that is logged in stays logged in, and **Get new words** in Settings gives it 12.
+
+- The words stand in four rows of three, with **Copy** under them.
+- Both pages with words say what they are for: only for the OS, and never a place for a crypto wallet's words.
+- The words are checked against the test vectors of BIP-39.
+- **Log in** no longer shows a button for a file that nobody has to give.
+
 ## 0.4.0 (Dec 28, 2026)
 **It opens inside its tab on aftpeople.net too.** Browsers keep what a page saves inside another site apart from what it saves at its own address, and Safari forgets the first when it closes. So the first screen says it there, and **Open it here** brings the login over: a small window at any.network/os asks, and with a yes the same OS is open in both. The keys go from any.network to any.network only; the site around the tab never sees them.
 

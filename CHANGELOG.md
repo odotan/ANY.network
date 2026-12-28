@@ -1,5 +1,9 @@
 # Change log
 
+## 0.1.15 (2026-12-28)
+
+- ANY OS 0.4.1: a login is 12 words now, by the BIP-39 standard, in four rows of three.
+
 ## 0.1.14 (2026-12-28)
 
 - **ANY OS 0.4.0** also opens inside its tab on aftpeople.net, with the same login. A tab of another site keeps its things apart, so one press brings the login over from here.

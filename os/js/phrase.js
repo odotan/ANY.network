@@ -1,17 +1,17 @@
-// The phrase: 13 words that are the name and the key of one desktop at the same time.
-// 128 random bits and a check of 15 bits. Everything else is made from it, on the device.
+// The phrase: 12 words that are the name and the key of one OS at the same time. It is a BIP-39 mnemonic
+// (github.com/bitcoin/bips): 128 random bits and a check of 4 bits. Everything else is made from the bits, on the device.
 import { WORDS } from './words.js';
 
-export const COUNT = 13;
+export const COUNT = 12;
 const enc = new TextEncoder(), at = new Map(WORDS.map((w, i) => [w, i]));
-const sha = async (...parts) => new Uint8Array(await crypto.subtle.digest('SHA-256', join(...parts)));
+const sha = async bytes => new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
 export function join(...parts) { const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let i = 0; for (const p of parts) { out.set(p, i); i += p.length; } return out; }
 export const hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('');
-const check = async secret => { const s = await sha(enc.encode('ANY OS desktop phrase 1'), secret); return (s[0] << 7) | (s[1] >> 1); };
+const check = async secret => (await sha(secret))[0] >> 4;
 
 export async function toWords(secret) {
   let n = 0n; for (const b of secret) n = n << 8n | BigInt(b);
-  n = n << 15n | BigInt(await check(secret));
+  n = n << 4n | BigInt(await check(secret));
   return Array.from({ length: COUNT }, (_, i) => WORDS[Number(n >> BigInt(11 * (COUNT - 1 - i)) & 2047n)]);
 }
 export const makePhrase = () => toWords(crypto.getRandomValues(new Uint8Array(16)));
@@ -21,14 +21,13 @@ export const tidy = text => text.toLowerCase().normalize('NFKD').split(/[^a-z]+/
 export const isWord = w => at.has(w);
 export const starting = w => w ? WORDS.filter(x => x.startsWith(w)).slice(0, 4) : [];
 
-/** {ok, secret} or {ok: false, why, wallet}. */
+/** {ok, secret} or {ok: false, why}. The check lets one wrong phrase in sixteen through, so ok says nothing about whether anything is kept under it. */
 export async function fromWords(list) {
-  if ([12, 15, 18, 21, 24].includes(list.length) && list.every(isWord)) return { ok: false, wallet: true, why: LANG('That is {n} words, like a wallet’s. Never type a wallet’s words here or on any page that asks. Nothing was kept.', { n: list.length }) };
   const odd = list.findIndex(w => !isWord(w));
   if (odd >= 0) return { ok: false, why: LANG('Word {n}, “{word}”, isn’t one of ours. Look at its spelling.', { n: odd + 1, word: list[odd] }) };
   if (list.length !== COUNT) return { ok: false, why: LANG(list.length === 1 ? 'A phrase has {all} words. Here is {n}.' : 'A phrase has {all} words. Here are {n}.', { all: COUNT, n: list.length }) };
   let n = 0n; for (const w of list) n = n << 11n | BigInt(at.get(w));
-  const want = Number(n & 32767n); n >>= 15n;
+  const want = Number(n & 15n); n >>= 4n;
   const secret = new Uint8Array(16); for (let i = 15; i >= 0; i--) { secret[i] = Number(n & 255n); n >>= 8n; }
   return await check(secret) === want ? { ok: true, secret } : { ok: false, why: LANG('Every word is one of ours, but together they don’t fit. One is wrong, or two changed places.') };
 }
