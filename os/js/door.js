@@ -6,6 +6,13 @@ import { LOOKS } from './config.js';
 import { qrPath } from './qr.js';
 
 let api, over = null, busy = false, leaving = null;
+/**
+ * To the page around this one, when the OS is a part of it: { height } as tall as this, { screen: true } as tall as the view,
+ * { to } this line at the top of the view, { top: true } back up to the start, if that is above the view.
+ */
+export const tell = what => parent.postMessage(what, '*');
+const measure = () => { if (over?.firstChild && !api.look) tell({ height: Math.ceil(over.firstChild.offsetHeight + 40) }); };
+const grown = new ResizeObserver(measure);
 export function el(tag, props = {}, ...kids) {
   const [name, ...cls] = tag.split('.'), e = document.createElement(name); e.className = cls.join(' ');
   for (const [k, v] of Object.entries(props)) if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k in e && k !== 'list') e[k] = v; else e.setAttribute(k, v);
@@ -39,8 +46,8 @@ const bringIt = note => press(LANG('Open it here'), work(async () => { say(note,
 const work = fn => async e => { if (busy) return; busy = true; const b = e.currentTarget; b.disabled = true; try { await fn(e); } finally { busy = false; b.disabled = false; } };
 
 const PAGES = {
-  first: () => { const note = el('p.note', { role: 'status' }); return el('div.first', {}, tongue(),
-    el('header', {}, sign(), el('h1', {}, LANG('Your own OS, on any device')), el('p', {}, LANG('Pick how it should feel. You can change that any time, and everything stays in its place.'))),
+  first: () => { const note = el('p.note', { role: 'status' }); return el('div.first', {}, !api.part && tongue(),
+    el('header', {}, !api.part && [sign(), el('h1', {}, LANG('Your own OS, on any device'))], el('p', {}, LANG('Pick how it should feel. You can change that any time, and everything stays in its place.'))),
     el('div.looks', {}, Object.entries(LOOKS).map(([id, l]) => el('button.look-card', { type: 'button', onclick: e => { const r = e.currentTarget.getBoundingClientRect(); api.begin(id, [r.left + r.width / 2, r.top + r.height / 2]); } }, el('img', { src: `pictures/${id}.webp`, alt: '', width: 960, height: 600 }), el('b', {}, LANG(l.like))))),
     el('footer', {}, el('span', {}, LANG('Already have your OS?')), api.site ? [bringIt(note), press(LANG('Log in'), () => door.open('enter'), 'quiet')] : press(LANG('Log in'), () => door.open('enter')),
       api.site ? [note, el('p.about', {}, LANG('What you make here stays in this tab, and some browsers forget it when they close. With a login it’s the same OS here, at {address} and on your phone.', { address: api.here }))] : el('a.about', { href: 'https://aftpeople.net/#any-os' }, LANG('About ANY OS')))); },
@@ -124,9 +131,12 @@ export async function saveFile() {
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
 
-const shut = () => { leaving?.(); leaving = null; over?.remove(); over = null; };
+const shut = () => { grown.disconnect(); leaving?.(); leaving = null; over?.remove(); over = null; };
 export const door = {
   start(a) { api = a; api.saveFile = saveFile; addEventListener('keydown', e => { if (e.key === 'Escape' && over && !/^(first|lend|outside)$/.test(over.dataset.page) && !busy) back(); }); },
-  open(page, arg) { shut(); over = el('div.door', { role: 'dialog', 'aria-modal': 'true', 'data-page': page }, PAGES[page](arg)); document.body.append(over); (over.querySelector('.press:not(:disabled):not(.quiet)') || over.querySelector('button:not(:disabled)'))?.focus({ preventScroll: true }); if (page !== 'first') over.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 160 }); },
+  open(page, arg) { shut(); over = el('div.door', { role: 'dialog', 'aria-modal': 'true', 'data-page': page }, PAGES[page](arg)); document.body.append(over);
+    // Around the OS stands the card of aftpeople.net, in dark blue. So the first screen and the login window are the same pair, turned around.
+    over.classList.toggle('night', !!(api.part || api.lent)); over.classList.toggle('bare', api.part && !api.look); if (api.part && !api.look) { grown.observe(over.firstChild); measure();  /* out of view, a browser doesn't look by itself */ if (page !== 'first') tell({ top: true }); }
+    (over.querySelector('.press:not(:disabled):not(.quiet)') || over.querySelector('button:not(:disabled)'))?.focus({ preventScroll: true }); if (page !== 'first') over.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 160 }); },
   close(only) { if (over && (!only || over.dataset.page === only)) shut(); },
 };

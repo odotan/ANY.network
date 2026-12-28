@@ -28,7 +28,7 @@
 <body>
 <div id="stage"></div>
 <noscript>ANY OS needs JavaScript.</noscript>
-<script>LANG.page();</script>
+<script>LANG.page(); if (parent !== window && /[?&]part\b/.test(location.search)) document.documentElement.classList.add('part');</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

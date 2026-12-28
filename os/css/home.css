@@ -15,6 +15,11 @@ h1, h2, p { margin: 0; text-wrap: pretty; }
 /* The first screen and every step of logging in: one look, always the light one. */
 .door { --bg: var(--light); --ink: var(--dark); color-scheme: light; position: fixed; inset: 0; z-index: 5; display: grid; overflow: auto; padding: 20px; background: var(--bg); color: var(--ink); }
 
+.door.night { --bg: var(--dark); --ink: var(--light); color-scheme: dark; }
+.night .code { padding: 10px; border-radius: 14px; background: var(--ink); color: var(--bg); }
+/* As a part of another page, this one has no ground of its own and is as tall as what stands in it. */
+.part, .part body { color-scheme: normal; background: none; }
+.door.bare { background: none; overflow: visible; color-scheme: normal; } .bare .looks { width: min(100%, 760px); } .bare .first { gap: 24px; }
 .tongue { --lang-paper: var(--bg); --lang-line: var(--ink); --lang-round: 22px; position: absolute; top: 20px; inset-inline-end: 20px; }
 @media (max-width: 640px) { .tongue { top: 14px; inset-inline-end: 14px; } .tongue .lang::after { display: none; } .tongue .lang, .tongue .lang select { width: 44px; } .tongue .lang select { padding: 0; color: transparent; } .tongue .lang svg { inset-inline-start: 11px; } }
 .first { margin: auto; width: min(100%, 1040px); display: grid; gap: clamp(20px, 4vh, 40px); }
@@ -56,7 +61,7 @@ textarea { width: 100%; padding: 14px 14px 30px; border-radius: 16px; border: 2p
 textarea::placeholder { color: inherit; opacity: .6; }
 .count { position: absolute; inset-inline-end: 14px; bottom: 8px; font-size: 14px; }
 .tick { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
-.tick input { width: 22px; height: 22px; margin: 2px 0 0; appearance: none; border: 2px solid currentColor; border-radius: 7px; flex: none; display: grid; place-items: center; }
+.tick input { width: 22px; height: 22px; margin: 2px 0 0; appearance: none; color: inherit; border: 2px solid currentColor; border-radius: 7px; flex: none; display: grid; place-items: center; }
 .tick input:checked { background: var(--ink); } .tick input:checked::after { content: ''; width: 6px; height: 11px; border: solid var(--bg); border-width: 0 2.5px 2.5px 0; rotate: 45deg; translate: 0 -1px; }
 .tick small { display: block; font-size: 14px; }
 .note:empty { display: none; }

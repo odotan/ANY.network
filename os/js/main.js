@@ -9,7 +9,7 @@ import { offer, accept, arrived } from './hand-over.js';
 import { wrap, unwrap } from './carry.js';
 import { STORAGE, LOOKS, VERSION, HERE, around } from './config.js';
 import { bring, lending, lend } from './bring.js';
-import { door } from './door.js';
+import { door, tell } from './door.js';
 
 const $ = q => document.querySelector(q), stage = $('#stage'), calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // In the preview, two devices sit on one page and share the storage that page holds.
@@ -18,10 +18,16 @@ const place = page && /^any:(\w+)$/.exec(window.name)?.[1];
 const own = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]storage=([^&]*)/.exec(location.search)?.[1];   // only for tests on this computer; empty means none
 const storage = page ? nearby(page) : own ? online(decodeURIComponent(own)) : STORAGE && own !== '' ? online(STORAGE) : null;
 const site = page ? '' : around();                      // the site this page is a tab of, or ''
+const part = !!site && document.documentElement.classList.contains('part');   // a piece of the page around it, below its words
 const lent = lending(), key = arrived();                // what this page was opened for
 let store, sync, live = null, shut = false, made = false;
 
 const NAMES = [['f/', 'files'], ['n/', 'notes'], ['e/', 'events'], ['s/', 'settings'], ['l/', 'settings']];
+/** In a tab of another site, nothing takes the keyboard before somebody has touched the OS: the page around it may be in use. */
+const untouched = () => !!site && navigator.userActivation?.hasBeenActive === false;
+function waits(win) {
+  for (const it of [win, win.HTMLElement.prototype]) { const focus = it.focus; it.focus = function (how) { if (!untouched()) focus.call(it === win ? win : this, how); }; }
+}
 /** What one look gets to talk with. When the other look takes over, the old one is no longer heard. */
 function handle(look, frame) {
   const me = { look, frame, ears: new Set(), eyes: new Set(), save_: null, born: Date.now(), home: api,
@@ -40,6 +46,7 @@ function windows() { const s = store?.recs.get('d/session')?.v; if (s && JSON.st
 
 function open(look, from, first) {
   const old = live, frame = document.createElement('iframe'), me = handle(look, frame);
+  if (part && !old) { tell({ screen: true }); if (from) tell({ to: 0 }); }
   flush(); store.setMeta('look', look); if (store.recs.get('x/look')?.v !== look && (old || first)) store.put('x/look', look);
   Object.assign(frame, { src: LOOKS[look].path, title: LANG(LOOKS[look].title), allow: 'fullscreen; clipboard-write; autoplay' }); frame.className = 'look coming';
   if (old) old.frame.inert = true;
@@ -60,7 +67,7 @@ function listen() {
 function begin(s) { store = s; sync = new Sync(store, storage, { flush, changed: () => api.changed() }); listen(); }
 
 export const api = {
-  LOOKS, VERSION, site, attach(win) { return live?.frame.contentWindow === win ? live : null; },
+  LOOKS, VERSION, site, part, attach(win) { if (live?.frame.contentWindow !== win) return null; if (site) { waits(win); win.document.documentElement.classList.add('tabbed'); } return live; },
   changed() { for (const f of live?.eyes || []) f(); },
   get look() { return live?.look; }, get signedIn() { return !!store?.meta.keys; }, get storage() { return storage?.address || ''; }, get guest() { return !store.keep; },
   get state() { return { state: sync.state, why: sync.why, at: sync.at, size: sync.size, room: sync.room, now: sync.now, over: Object.keys(sync.over), shut: !!store.meta.shut }; },
@@ -143,6 +150,7 @@ async function offline() {
 addEventListener('beforeunload', e => { if (site && made && !api.signedIn && !shut) e.preventDefault(); });   // only a login keeps it
 addEventListener('pagehide', () => { if (shut) return; flush(); store?.leave(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && !shut && store) { flush(); windows(); store.leave(); if (sync.on) sync.run(); } });
+if (site) waits(window);
 if (site === null) { door.start(api); door.open('outside'); await new Promise(() => {}); }
 await offline();
 begin(await new Store('any-desktop' + (place ? ':' + place : '')).open());

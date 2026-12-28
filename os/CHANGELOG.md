@@ -1,5 +1,12 @@
 # Change log
 
+## 0.4.3 (Dec 28, 2026)
+**It can stand right on its tab on aftpeople.net, below the words, with nothing to open first.** The tab asks for it with `part` in the address. The first screen then has no ground of its own, in the same dark blue and light blue as the tab, and is as tall as what stands in it. An open OS is as tall as the view.
+
+- The wheel and a finger go past it to the page around it, wherever there is nothing to scroll in the OS itself.
+- In a tab, it takes the keyboard only after somebody has touched it.
+- The small login window has the same dark blue.
+
 ## 0.4.2 (Dec 28, 2026)
 - Inside the tab on aftpeople.net, the first screen fits without scrolling on a laptop too.
 

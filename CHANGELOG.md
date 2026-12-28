@@ -1,5 +1,9 @@
 # Change log
 
+## 0.1.17 (2026-12-28)
+
+- ANY OS 0.4.3: it can stand right on its tab on aftpeople.net, below the words, in the tab's own dark blue, and the page around it scrolls past it.
+
 ## 0.1.16 (2026-12-28)
 
 - ANY OS 0.4.2: its first screen fits without scrolling inside the tab on aftpeople.net.

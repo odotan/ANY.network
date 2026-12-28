@@ -37,3 +37,7 @@
   [data-app=draw] .win-title, [data-app=files] .win-bar .field { display: none; } [data-app=draw] .ink { margin-inline: -1px; }
 }
 @media (max-width: 699px) { .menu.glass { --g-a: 90%; } .ov-top { display: none !important; } .ph-app { text-align: center; align-content: start; line-height: 1.2; } }
+
+/* ---- In a tab of another site ---- */
+/* The page around it goes on scrolling when there's nothing to scroll here. */
+.tabbed, .tabbed body { overscroll-behavior: auto; }
