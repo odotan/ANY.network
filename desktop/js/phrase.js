@@ -49,6 +49,11 @@ export async function keysOf(secret) {
   };
 }
 
+/** A key for one use, short enough for a code that a phone's camera reads. */
+export const makeKey = () => crypto.getRandomValues(new Uint8Array(16));
+export const keyText = b => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+export const fromKeyText = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+
 /** The name a thing has in the mailbox. */
 export const hide = async (keys, name) => hex(new Uint8Array(await crypto.subtle.sign('HMAC', keys.name, enc.encode(name))).slice(0, 20));
 

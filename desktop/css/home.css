@@ -21,11 +21,13 @@ h1, h2, p { margin: 0; text-wrap: pretty; }
 .sign { width: 52px; height: 52px; }
 h1 { font-size: clamp(28px, 5vw, 46px); line-height: 1.08; font-weight: 750; letter-spacing: -.02em; }
 .first header p { max-width: 34em; font-size: 17px; }
+.first footer { font-size: 17px; }
 .looks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; }
 .look-card { border: 0; padding: 10px 10px 14px; border-radius: 22px; background: var(--ink); color: var(--bg); display: grid; gap: 12px; text-align: center; transition: translate .2s; }
 .look-card img { width: 100%; height: auto; border-radius: 14px; display: block; }
 .look-card b { font-size: 19px; }
-@media (max-width: 640px) { .looks { gap: 14px; } .look-card { padding: 8px 8px 12px; gap: 8px; } .look-card img { aspect-ratio: 16 / 8.4; object-fit: cover; object-position: top; } }
+/* On a phone the two looks stand side by side, so that logging in is on the first screen too. */
+@media (max-width: 640px) { .looks { grid-template-columns: 1fr 1fr; gap: 12px; } .look-card { padding: 7px 7px 11px; gap: 8px; } .look-card img { aspect-ratio: 1 / 1.12; object-fit: cover; object-position: left top; } .look-card b { font-size: 17px; } }
 @media (hover: hover) { .look-card:hover { translate: 0 -4px; } }
 .first footer { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: center; }
 
@@ -52,3 +54,9 @@ textarea::placeholder { color: inherit; opacity: .6; }
 .tick small { display: block; font-size: 14px; }
 .note:empty { display: none; }
 .note.bad { font-weight: 600; }
+/* A code needs dark squares on a light ground, so its sheet is the light one in both modes. */
+.sheet.light { --bg: var(--light); --ink: var(--dark); }
+.hand { display: grid; grid-template-columns: auto 1fr; gap: 14px 20px; align-items: center; } .hand > p { grid-column: 1 / -1; }
+.code { width: 172px; height: 172px; }
+.address { overflow-wrap: anywhere; }
+@media (max-width: 480px) { .hand { grid-template-columns: 1fr; } }

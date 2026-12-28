@@ -1,5 +1,11 @@
 # Change log
 
+## 0.1.4 (2026-12-28)
+
+- **The desktop in the browser is at 0.2.0:** it's ready for a login of 13 words that opens the same desktop on any computer or phone, and for saving online while you work. Both are switched on when the mailbox behind them runs. Its own change log says more.
+- The code of that mailbox is in `desktop/mailbox/`. It keeps scrambled things only.
+- The new sentences are in all eleven languages.
+
 ## 0.1.3 (2026-12-28)
 
 - **any.network in eleven languages:** the front page, ANY OS and its desktop in the browser open in the language of the visitor's browser: English, Spanish, Portuguese, French, German, Russian, Hebrew, Arabic, Hindi, Chinese or Japanese. A menu on each page changes it, and the pick is kept in that browser. Hebrew and Arabic run from right to left.

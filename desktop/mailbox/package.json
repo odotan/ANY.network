@@ -1,0 +1,8 @@
+{
+  "name": "any-os-mailbox",
+  "private": true,
+  "type": "module",
+  "description": "Keeps the desktops of ANY OS the same on every device, without being able to read them",
+  "scripts": { "deploy": "wrangler deploy" },
+  "devDependencies": { "wrangler": "4.177.0" }
+}

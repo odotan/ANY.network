@@ -61,7 +61,7 @@ const MORE = [
   'Today, {time}', 'Yesterday, {time}', 'Tomorrow, {time}', '· Pinned',
   'Battery {n}%, charging', 'Battery {n}%', 'Volume {n}%', 'Search the web for “{words}”', 'Search {place}', '{words}, search in {place}', 'Tag: {tag}', 'Inside {folder}',
   'Version {n}', '{w} by {h}', '{n} files', '{n} settings read.', 'Paste it to anyone who uses ANY OS.', 'Your browser, ANY OS desktop {version}', '{size} in this browser.',
-  'The same on every device. Looked at {time}.', 'It didn’t get through: {why} It tries again by itself.', '{size}. No app here opens this kind yet.',
+  'Sending “{file}”, {n}%', 'Getting “{file}”, {n}%', 'Not saved online yet: {why} It tries again by itself.', '{size} of {all} used.', '{size}. No app here opens this kind yet.',
   'Quit {app}?', 'End {app}?', '{n} lines', '{n} words', '{n} found', '{n} replaced', '{n} more', 'In {folder}. Saved as you type.', 'All of {file}.',
   'This is ANY OS', 'ANY OS with a Start button', 'Press {keys} or {others}', 'Your browser keeps a few for itself. {alt} works in place of {key}.',
   'Your browser and computer keep a few. Alt stands in for the Start key.', 'Your browser and computer keep a few. Alt stands in for the Start key, and on a Mac ⌘ is the Start key.',

@@ -13,6 +13,8 @@ import { appIcon } from '../art/app-icons.js';
 import { glyph, logo } from '../art/glyphs.js';
 import { wm, getApp, thumb, narrow } from './wm.js';
 import { shell } from './shell.js';
+import { home } from '../core/home.js';
+import { sign } from './sign.js';
 
 export const BAR = 48;
 style.area = () => ({ x: 0, y: 0, w: innerWidth, h: innerHeight - (settings.get('dockHide') ? 0 : BAR) });
@@ -104,7 +106,7 @@ function drawTray() {
   const b = system.battery, on = settings.get('wifi') && system.online, now = new Date();
   const time = now.toLocaleTimeString('en', { hour: 'numeric', minute: '2-digit', hourCycle: settings.get('clock24') ? 'h23' : 'h12' });
   const tip = [on ? 'Online' : 'Offline', `Volume ${settings.get('volume')}%`, b && `Battery ${Math.round(b.level * 100)}%`].filter(Boolean).join('\n');
-  fill(tray,
+  fill(tray, sign(),
     h('button.bar-item.tb-quick', { type: 'button', title: tip, 'aria-label': 'Quick settings', onclick: () => shell.controls() }, glyph(on ? 'wifi' : 'offline'), glyph(settings.get('volume') ? 'sound' : 'mute'),
       b && h('span.batt', h('i', { class: b.charging ? 'on' : '' }, h('b', { style: { width: `${Math.max(8, b.level * 100)}%` } })))),
     h('button.bar-item.tb-clock', { type: 'button', title: now.toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), 'aria-label': 'Notifications and calendar', onclick: () => shell.notices() }, h('span', time), h('span', now.toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' }))),
@@ -131,7 +133,7 @@ export function startDock() {
   for (const id of ['barAlign', 'barFind', 'barViews', 'dockHide']) settings.on(id, lay);
   settings.on('pins', drawApps); wm.onChange(drawApps); addEventListener('resize', () => { lay(); hidePeek(); });
   for (const id of ['clock24', 'wifi', 'quiet', 'volume']) settings.on(id, drawTray); system.changed.on(drawTray); setInterval(drawTray, 5000);
-  lay(); drawApps(); drawTray();
+  lay(); drawApps(); drawTray(); home?.onState(drawTray);
   wm.dockSpot = w => (made.get(w.app.id) || bar).getBoundingClientRect();
   startKey();
 }

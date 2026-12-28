@@ -1,5 +1,17 @@
 # Change log
 
+## 0.2.0 (Dec 28, 2026)
+**Your own login, and a desktop that saves itself online.** It's switched on as soon as the mailbox it saves to is running. Until then the desktop is kept in the browser, and one scrambled file carries it over.
+
+- **Get my login** gives 13 words to write on paper. They open the same desktop on any computer or phone, with **Log in** on the first screen.
+- **A phone gets in by a code.** The computer shows it, the phone's camera reads it. It works once, within ten minutes, and what it leads to is scrambled too.
+- **Everything saves while you work.** A small cloud in the menu bar or the taskbar says how it stands. What changes on one device shows on the others within seconds.
+- Big files travel in the background, in pieces, and go on where they stopped. A file that finds no room online stays on the device, and Settings says which one it is.
+- Words that were replaced or erased open nothing any more, on every device.
+- **On a phone:** Log in is on the first screen without scrolling, Welcome has tips for fingers, Draw's tools and long titles fit, a PDF opens in the phone's own viewer, and the Home button always leads home.
+- The mailbox (`mailbox/`) now gives each desktop a small database of its own on Cloudflare, up to 500 MB, and never more than the free 5 GB in all.
+- Fixed: a big file that was erased and brought in again didn't reach the other devices.
+
 ## 0.1.1 (Dec 28, 2026)
 **The desktop speaks eleven languages.** English, Spanish, Portuguese, French, German, Russian, Hebrew, Arabic, Hindi, Chinese and Japanese.
 

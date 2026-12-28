@@ -8,6 +8,8 @@ import { glyph } from '../art/glyphs.js';
 import { button, seg } from '../ui/parts.js';
 import { defineApp, wm } from '../shell/wm.js';
 import { shell } from '../shell/shell.js';
+import { tips } from '../shell/tips.js';
+import { home } from '../core/home.js';
 const alt = isMac ? '⌥' : 'Alt';
 const PAGES = {
   try: [['find', `Press ${label('⌘Space')} or ${alt}${isMac ? ' ' : '+'}Space`, 'Apps, files, sums, and every menu command.', () => shell.find()], ['windows', 'Drag a window to an edge', 'It fills half the screen. A corner gives a quarter.'], ['eye', 'Pick a file and press Space', 'You see inside without opening it.', () => wm.open('files', 'documents')], ['desk', 'See every window at once', 'Desktops along the top. Drag windows between them.', () => shell.overview()], ['look', 'Slide the glass', 'From clear to solid, in Controls at the top right.', () => shell.controls()], ['code', 'Open the code of any app', 'It is in the app’s own menu: See how it’s made.']],
@@ -16,7 +18,7 @@ const PAGES = {
 };
 function open(win) {
   let at = 'try'; const list = h('div.wel-list');
-  const draw = () => fill(list, PAGES[at].map(([g, t, s, run]) => h(run ? 'button.wel-row' : 'div.wel-row', run ? { type: 'button', onclick: run } : {}, h('i', glyph(g)), h('span', h('b', t), h('small', s)), run && glyph('fwd'))));
-  win.set({ see: true, flat: true, title: '', right: [], body: h('div.wel', h('div.wel-top', h('span.ic', appIcon('welcome')), h('h1', `This is ${NAME}`), h('p', 'It works the way you already know, on any computer.')), h('div.wel-seg', seg([['try', 'Try this'], ['better', 'What’s better'], ['missing', 'Still missing']], at, v => { at = v; draw(); }, 'Pages')), list, h('div.wel-foot', h('small', `${NAME} ${VERSION}`), !system.real && button('Use the whole screen', () => system.fullScreen(true)), button('Start', () => win.close(), 'main'))) }); draw();
+  const draw = () => fill(list, tips(at, PAGES[at]).map(([g, t, s, run]) => h(run ? 'button.wel-row' : 'div.wel-row', run ? { type: 'button', onclick: run } : {}, h('i', glyph(g)), h('span', h('b', t), h('small', s)), run && glyph('fwd'))));
+  win.set({ see: true, flat: true, title: '', right: [], body: h('div.wel', h('div.wel-top', h('span.ic', appIcon('welcome')), h('h1', `This is ${NAME}`), h('p', 'It works the way you already know, on any computer.')), h('div.wel-seg', seg([['try', 'Try this'], ['better', 'What’s better'], ['missing', 'Still missing']], at, v => { at = v; draw(); }, 'Pages')), list, h('div.wel-foot', h('small', `${NAME} ${VERSION}`), !system.real && button('Use the whole screen', () => system.fullScreen(true)), button('Start', () => win.close(), 'main'))) }); draw(); const off = home?.onState(draw); win.onclose = () => off?.();
 }
 defineApp({ id: 'welcome', name: 'Welcome', source: 'welcome.js', size: [520, 620], min: [340, 420], single: true, about: 'What to try first.', words: 'help start tour', open });

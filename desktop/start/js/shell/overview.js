@@ -30,7 +30,7 @@ export function closeOverview() { if (!el) return; off(); const e = el; el = nul
 function draw(first) {
   const wins = wm.shown().concat(onlyApp ? wm.of(onlyApp).filter(w => w.space !== wm.spaces[wm.current] && !w.min) : []).filter(w => !onlyApp || w.app.id === onlyApp);
   const small = innerWidth < 700, top = onlyApp ? 50 : small ? 130 : 196, area = { x: small ? 14 : 50, y: top, w: innerWidth - (small ? 28 : 100), h: innerHeight - top - (small ? 110 : 120) };
-  const spots = pack(wins.map(w => ({ id: w.id, w: w.el.offsetWidth || w.w, h: w.el.offsetHeight || w.h })).sort((a, b) => a.id - b.id), area.w, area.h, small ? 26 : 44);
+  const spots = pack(wins.map(w => ({ id: w.id, w: w.el.offsetWidth || w.w, h: w.el.offsetHeight || w.h })).sort((a, b) => a.id - b.id), area.w, area.h, small ? 42 : 44);
   const strip = !onlyApp && glass(h('div.ov-top', wm.spaces.map((s, i) => {
     const pic = h('span.pic', h('img', { src: art(settings.get('wallpaper'), isDark()), alt: '' }));
     const k = (small ? 92 : 148) / innerWidth;

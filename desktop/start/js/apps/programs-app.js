@@ -6,6 +6,7 @@ import { glyph } from '../art/glyphs.js';
 import { style } from '../core/style.js';
 import { seg, search, empty } from '../ui/parts.js';
 import { defineApp, wm } from '../shell/wm.js';
+import { home } from '../core/home.js';
 
 const count = k => PROGRAMS.filter(p => p.kind === k).length;
 const isProgram = name => /\.(exe|msi)$/i.test(name);
@@ -28,7 +29,7 @@ function open(win, arg) {
   win.save = () => asked ? { name: asked } : null;
   asked ? win.ask(asked) : draw();
 }
-defineApp({ id: 'programs', name: 'Windows apps', source: 'programs-app.js', size: [720, 600], min: [360, 340], single: true, about: 'Which Windows programs work here.', words: 'wine exe compatibility photoshop office games install', open });
+defineApp({ id: 'programs', hidden: !!home, name: 'Windows apps', source: 'programs-app.js', size: [720, 600], min: [360, 340], single: true, about: 'Which Windows programs work here.', words: 'wine exe compatibility photoshop office games install', open });
 
 /** A program someone double-clicked, or dropped in from the computer. True when it is one. */
 style.runs = name => { if (!isProgram(name)) return false; wm.open('programs', { name })?.ask(name); return true; };

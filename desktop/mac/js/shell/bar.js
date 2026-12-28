@@ -11,7 +11,8 @@ import { glyph, logo } from '../art/glyphs.js';
 import { wm, getApp, ZONE_NAMES } from './wm.js';
 import { shell } from './shell.js';
 import { seeSource } from '../apps/source.js';
-import { homeItems, home } from '../core/home.js';
+import { homeItems, loginItems, home } from '../core/home.js';
+import { sign } from './sign.js';
 
 const edit = cmd => () => { try { document.execCommand(cmd); } catch { /* the browser said no */ } };
 export const EDIT = [
@@ -24,7 +25,7 @@ function systemMenu() {
   const recent = shell.recent().map(id => files.get(id)).filter(Boolean);
   return [
     { t: `About ${NAME}`, run: () => wm.open('settings', 'about') }, '-',
-    { t: 'System settings…', run: () => wm.open('settings') }, ...homeItems(), home && { t: 'My other devices…', run: () => wm.open('settings', 'home') },
+    { t: 'System settings…', run: () => wm.open('settings') }, ...homeItems(), ...loginItems(),
     { t: 'Recent items', off: !recent.length, sub: recent.map(n => ({ t: n.name, run: () => shell.openFile(n.id) })) }, '-',
     { t: 'Force quit…', k: '⌥⌘⎋', run: () => wm.open('activity') }, '-',
     { t: 'Sleep', run: shell.sleep }, { t: 'Restart…', run: async () => { if (await ask({ title: 'Restart now?', text: 'Your windows come back as they are.', yes: 'Restart' })) { wm.saveNow(); files.saveNow(); system.restart(); } } }, '-',
@@ -114,7 +115,7 @@ function drawStatus() {
   const now = new Date(), t = now.toLocaleTimeString('en', { hour: 'numeric', minute: '2-digit', hourCycle: settings.get('clock24') ? 'h23' : 'h12' });
   fill($('#bar-right'),
     settings.get('quiet') && icon('moon', 'Do not disturb is on', () => settings.flip('quiet')),
-    b && h('button.bar-item.batt', { type: 'button', title: `Battery ${Math.round(b.level * 100)}%${b.charging ? ', charging' : ''}`, onclick: () => shell.controls() }, h('span.hide-narrow', `${Math.round(b.level * 100)}%`), h('i', { class: b.charging ? 'on' : '' }, h('b', { style: { width: `${Math.max(8, b.level * 100)}%` } }))),
+    sign(), b && h('button.bar-item.batt', { type: 'button', title: `Battery ${Math.round(b.level * 100)}%${b.charging ? ', charging' : ''}`, onclick: () => shell.controls() }, h('span.hide-narrow', `${Math.round(b.level * 100)}%`), h('i', { class: b.charging ? 'on' : '' }, h('b', { style: { width: `${Math.max(8, b.level * 100)}%` } }))),
     icon(on ? 'wifi' : 'offline', on ? system.network || 'Online' : 'Offline', e => shell.networks ? shell.networks(e.currentTarget) : shell.controls()),
     icon('find', 'Find', () => shell.find()), icon('controls', 'Controls', () => shell.controls()),
     h('button.bar-item.clock', { type: 'button', 'aria-label': 'Notifications and widgets', onclick: () => shell.notices() }, h('span.hide-narrow', now.toLocaleDateString('en', { weekday: 'short', day: 'numeric', month: 'short' })), h('span', t)));
@@ -124,7 +125,7 @@ export function startBar() {
   bar.append(h('div', { id: 'bar-left', role: 'menubar' }), h('div', { id: 'bar-right' }));
   bar.addEventListener('mousedown', e => e.preventDefault());
   onContext(bar, e => openMenu([{ t: 'Menu bar settings…', run: () => wm.open('settings', 'dock') }], { x: e.clientX, y: e.clientY }));
-  wm.onChange(drawMenus); drawMenus(); drawStatus();
+  wm.onChange(drawMenus); drawMenus(); drawStatus(); home?.onState(drawStatus);
   setInterval(drawStatus, 5000); system.changed.on(drawStatus);
   for (const id of ['clock24', 'wifi', 'quiet']) settings.on(id, drawStatus);
 }

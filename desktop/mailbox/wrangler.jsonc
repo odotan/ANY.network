@@ -1,0 +1,12 @@
+// How Cloudflare runs the mailbox of ANY OS desktops. It holds no key: whatever comes in is scrambled already.
+{
+  "name": "any-os-mailbox",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "mailbox.any.network", "custom_domain": true }],
+  "durable_objects": { "bindings": [{ "name": "DESKTOP", "class_name": "Desktop" }, { "name": "ROOM", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Desktop", "Room"] }],
+  "observability": { "enabled": false }
+}

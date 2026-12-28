@@ -20,5 +20,11 @@ export const newId = () => 'n' + [...crypto.getRandomValues(new Uint8Array(6))].
 export const middle = e => { const r = e?.currentTarget?.getBoundingClientRect?.() || e?.target?.getBoundingClientRect?.(); return r && r.width ? [r.left + r.width / 2, r.top + r.height / 2] : [innerWidth / 2, innerHeight / 2]; };
 /** The other look, for menus: {id, name}. */
 export const otherLook = () => { const [id, l] = Object.entries(home.home.LOOKS).find(([k]) => k !== home.look); return { id, ...l }; };
+/** The login in the desktop's own menus. */
+export const loginItems = () => {
+  const api = home?.home, open = () => import('../shell/wm.js').then(({ wm }) => wm.open('settings', 'home')); if (!api) return [];
+  if (!api.mailbox) return [{ t: 'My other devices…', glyph: 'share', run: open }];
+  return api.signedIn ? [{ t: 'My login…', glyph: 'cloud', run: open }, { t: 'Log out…', glyph: 'out', run: () => api.show('leave') }] : [{ t: 'Save online or log in…', glyph: 'cloudup', run: () => api.show('account') }];
+};
 /** What the desktop's own menus get from here. */
 export const homeItems = () => !home ? [] : [{ t: `Change to ${otherLook().name === 'A Mac' ? 'the Mac look' : 'the Windows look'}`, run: () => home.home.switchTo(otherLook().id) }];
