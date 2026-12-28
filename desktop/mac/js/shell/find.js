@@ -18,7 +18,8 @@ const KINDS = [['apps', 'icons', 'Apps', '⌘1'], ['files', 'folder', 'Files', '
 const picks = system.load('picks') || {};
 
 /** How well words match: the start of a word counts most, then letters in order. */
-export function score(text, q) {
+export const score = (text, q) => Math.max(plain(text, q), LANG.now === 'en' ? 0 : plain(LANG(text), q));
+function plain(text, q) {
   text = text.toLowerCase(); q = q.toLowerCase().trim(); if (!q) return 1;
   if (text === q) return 100; if (text.startsWith(q)) return 80 - text.length / 40;
   const at = text.search(new RegExp('(^|[^\\p{L}\\p{N}])' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'u')); if (at >= 0) return 62 - at / 40;

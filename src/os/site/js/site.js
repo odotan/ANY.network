@@ -14,14 +14,17 @@ function show(tab, look) {
 }
 tabs.forEach((t, i) => {
   t.onclick = () => show(t);
-  t.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) show(tabs[(i + d + tabs.length) % tabs.length], true); };
+  t.onkeydown = e => { const d = { ArrowRight: LANG.rtl ? -1 : 1, ArrowLeft: LANG.rtl ? 1 : -1 }[e.key]; if (d) show(tabs[(i + d + tabs.length) % tabs.length], true); };
 });
 show(tabs[0]);
+
+const link = (text, href) => Object.assign(el('a', text), { href });
+$('#foot').append(...LANG.nodes('ANY OS is part of {any}. It is built on {qemu} and Linux. macOS and Windows belong to Apple and Microsoft: you bring your own, from them.', { any: link('ANY network', '../'), qemu: link('QEMU', 'https://www.qemu.org') }));
 
 const c = await (await fetch(new URL('../app/catalog.json', import.meta.url))).json();
 const row = (name, speed) => el('div', '', el('dt', name), el('dd', speed));
 $('#kinds').append(...Object.entries(c.computers).map(([kind, k]) => {
-  const rows = [...c.systems.map(s => c.guests[c.offers[kind][s.id]]), c.other[kind]].map(g => row(g.name, c.levels.work[g.work]));
-  const box = el('article', '', el('h3', k.name), el('small', k.chip), el('dl', '', ...rows)); box.className = 'kind'; return box;
+  const rows = [...c.systems.map(s => c.guests[c.offers[kind][s.id]]), c.other[kind]].map(g => row(LANG(g.name), LANG(c.levels.work[g.work])));
+  const box = el('article', '', el('h3', LANG(k.name)), el('small', LANG(k.chip)), el('dl', '', ...rows)); box.className = 'kind'; return box;
 }));
-$('#why').textContent = `${c.guests['any-os-mac'].why} These are the speeds to expect; we measure each one as its system starts to run.`;
+$('#why').textContent = LANG(c.guests['any-os-mac'].why) + ' ' + LANG('These are the speeds to expect; we measure each one as its system starts to run.');

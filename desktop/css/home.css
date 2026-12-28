@@ -14,6 +14,8 @@ h1, h2, p { margin: 0; text-wrap: pretty; }
 .door { position: fixed; inset: 0; z-index: 5; display: grid; overflow: auto; padding: 20px; background: var(--bg); }
 .door:not([data-page=first]) { background: color-mix(in srgb, var(--ink) 45%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 
+.tongue { --lang-paper: var(--bg); --lang-line: var(--ink); --lang-round: 22px; position: absolute; top: 20px; inset-inline-end: 20px; }
+@media (max-width: 640px) { .tongue { top: 14px; inset-inline-end: 14px; } .tongue .lang::after { display: none; } .tongue .lang, .tongue .lang select { width: 44px; } .tongue .lang select { padding: 0; color: transparent; } .tongue .lang svg { inset-inline-start: 11px; } }
 .first { margin: auto; width: min(100%, 1040px); display: grid; gap: clamp(20px, 4vh, 40px); }
 .first header { display: grid; justify-items: center; text-align: center; gap: 10px; }
 .sign { width: 52px; height: 52px; }
@@ -43,7 +45,7 @@ h1 { font-size: clamp(28px, 5vw, 46px); line-height: 1.08; font-weight: 750; let
 .field { position: relative; }
 textarea { width: 100%; padding: 14px 14px 30px; border-radius: 16px; border: 2px solid currentColor; background: transparent; font-size: 18px; line-height: 1.5; resize: none; display: block; }
 textarea::placeholder { color: inherit; opacity: .6; }
-.count { position: absolute; right: 14px; bottom: 8px; font-size: 14px; }
+.count { position: absolute; inset-inline-end: 14px; bottom: 8px; font-size: 14px; }
 .tick { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
 .tick input { width: 22px; height: 22px; margin: 2px 0 0; appearance: none; border: 2px solid currentColor; border-radius: 7px; flex: none; display: grid; place-items: center; }
 .tick input:checked { background: var(--ink); } .tick input:checked::after { content: ''; width: 6px; height: 11px; border: solid var(--bg); border-width: 0 2.5px 2.5px 0; rotate: 45deg; translate: 0 -1px; }

@@ -1,6 +1,7 @@
 // Notes: a list on the left, the note on the right, saved as you type.
 import { h, fill, later } from '../core/dom.js';
 import { system } from '../core/system.js';
+import { inWords } from '../core/start-files.js';
 import { tool, tools, search, empty } from '../ui/parts.js';
 import { when } from '../ui/fileview.js';
 import { onContext } from '../core/dom.js';
@@ -17,6 +18,7 @@ function tidy(html) {
   return walk(doc.body);
 }
 const START = [{ id: 1, html: '<h2>Things to try</h2><ul class="todo"><li>Drag a window to the edge</li><li class="did">Open Notes</li><li>Turn on dark in Controls</li></ul><div>Tap the circle beside a line to tick it.</div>', at: Date.now(), pin: true }, { id: 2, html: '<h2>For the picnic</h2><div>Blanket, lemons, bread, the good knife</div>', at: Date.now() - 864e5 }];
+for (const n of START) n.html = inWords(n.html);
 let notes = system.load('notes') || (system.save('notes', START), START);
 const keep = later(() => system.save('notes', notes), 300);
 const views = new Set(), redraw = me => views.forEach(v => v !== me && v());

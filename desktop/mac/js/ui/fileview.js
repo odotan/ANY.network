@@ -74,12 +74,12 @@ export class FileView {
     input.addEventListener('blur', () => end(true)); input.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') end(true); if (e.key === 'Escape') end(false); });
     fill(el, input); input.focus(); const dot = n.name.lastIndexOf('.'); input.setSelectionRange(0, n.kind !== 'folder' && dot > 0 ? dot : n.name.length);
   }
-  newFolder() { const n = files.add(this.folder() || 'documents', { name: 'New folder', kind: 'folder' }); this.pick([n.id]); this.draw(); this.rename(n.id); }
-  newFile() { const n = files.add(this.folder() || 'documents', { name: 'New text.txt' }); this.pick([n.id]); this.draw(); this.rename(n.id); }
+  newFolder() { const n = files.add(this.folder() || 'documents', { name: LANG('New folder'), kind: 'folder' }); this.pick([n.id]); this.draw(); this.rename(n.id); }
+  newFile() { const n = files.add(this.folder() || 'documents', { name: LANG('New text.txt') }); this.pick([n.id]); this.draw(); this.rename(n.id); }
   toTrash() { const l = this.ids.filter(id => !files.isFixed(id)); if (l.length) { files.trash(l); play('drop'); } }
   copy(cut) { clipFiles = { ids: this.ids, cut }; this.draw(); }
   async paste() { if (!clipFiles.ids.length || !this.folder()) return; const got = clipFiles.cut ? files.move(clipFiles.ids, this.folder()) : files.copy(clipFiles.ids, this.folder()); if (clipFiles.cut) clipFiles = { ids: [], cut: false }; this.pick(got); this.draw(); }
-  groupIn() { const l = this.ids; const f = files.add(this.folder(), { name: 'New folder with items', kind: 'folder' }); files.move(l, f.id); this.pick([f.id]); this.draw(); this.rename(f.id); }
+  groupIn() { const l = this.ids; const f = files.add(this.folder(), { name: LANG('New folder with items'), kind: 'folder' }); files.move(l, f.id); this.pick([f.id]); this.draw(); this.rename(f.id); }
 
   /** The commands for what is picked. The Files menus and the right-click menu are both made of these. */
   acts() {

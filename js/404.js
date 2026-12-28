@@ -4,5 +4,5 @@
   if (small !== pathname) location.replace(small + search + hash);
   let name = pathname.split('/')[1] || '';
   try { name = decodeURIComponent(name); } catch {}
-  if (name && name.length <= 24) document.getElementById('what').textContent = `There’s nothing at “${name}” yet`;
+  if (name && name.length <= 24) document.getElementById('what').textContent = LANG('There’s nothing at “{name}” yet', { name });
 }

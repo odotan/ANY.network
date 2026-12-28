@@ -1,5 +1,15 @@
 # Change log
 
+## 0.1.1 (Dec 28, 2026)
+**The desktop speaks eleven languages.** English, Spanish, Portuguese, French, German, Russian, Hebrew, Arabic, Hindi, Chinese and Japanese.
+
+- It opens in the language of the browser. The menu on the first screen changes it, and so does **Settings > My desktop**, in both looks. The pick is kept in that browser.
+- Menus, windows, Settings, Files and every app are translated. The Terminal stays in English, as its commands are.
+- Whatever somebody wrote or named stays as it is, also when it's called like a menu.
+- **The phrase of 13 words is in English in every language**, because the words are the key.
+- In Hebrew and Arabic, words and lists run from right to left. Windows, dock and taskbar stay where they are.
+- Search finds apps and settings by their English names and by those of the language.
+
 ## 0.1.0 (Dec 28, 2026)
 The first version: your desktop in any browser.
 

@@ -10,6 +10,8 @@ Every part of the site is a folder. `any.network/os` is ANY OS, and `os.any.netw
 - `os/`: ANY OS. It has its own files, change log and version.
 - `desktop/`: the ANY OS desktop as your own computer in any browser: one set of files with the look of a Mac or of Windows, kept on the device. It has its own change log and version, in `desktop/CHANGELOG.md` and `desktop/js/config.js`.
 - `jonemo/`, `app/`, `puck/`: they only lead on to https://jonemo.com. `www/` leads to the front page.
+- `lang/`: the languages of every page. The site opens in the visitor's own language, and a menu changes it; the pick is kept in the browser, and nothing is asked or sent anywhere for it. `lang.js` and `lang.css` are the same on every site, from [aftp](https://github.com/ODOTAN/aftp/tree/main/lang), where a README says how they work. `looks.js` and `looks.css` are for the inside of the two desktops and of the app's preview: they translate what those write, and leave alone what somebody wrote or named. One file for each language holds its words, with the English sentence as the key.
+- `tools/lang.mjs`: `node tools/lang.mjs` checks that no sentence is missing in any language. `--list` writes them all.
 - `images/`: from the original design. `link-preview.png`: the picture that shows when someone sends the link.
 - `fonts/`: Nunito, from [google/fonts](https://github.com/google/fonts) at commit `d50d12f162efc7bde4ce60f64b03949c56c9f317`, cut down to Latin letters. Its license, the SIL Open Font License, is beside it.
 - `CNAME`: the domain that GitHub Pages serves the site on. `.nojekyll`: every folder is served as it is.

@@ -1,5 +1,12 @@
 # Change log
 
+## 0.1.3 (2026-12-28)
+
+- **any.network in eleven languages:** the front page, ANY OS and its desktop in the browser open in the language of the visitor's browser: English, Spanish, Portuguese, French, German, Russian, Hebrew, Arabic, Hindi, Chinese or Japanese. A menu on each page changes it, and the pick is kept in that browser. Hebrew and Arabic run from right to left.
+- The languages are the same shared part as on aftpeople.net and hiu.sh: `lang/lang.js`, and one list of sentences for each language. `node tools/lang.mjs` checks that none is missing. A sentence that isn't in a list shows in English.
+- The ANY OS app that people download is the same as before. Only its preview on this site is translated.
+- The desktop is at 0.1.1; its own change log says more.
+
 ## 0.1.2 (2026-12-28)
 
 - Tidied a remark in the style sheet. The site looks and works the same.

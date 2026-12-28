@@ -23,14 +23,14 @@ export const starting = w => w ? WORDS.filter(x => x.startsWith(w)).slice(0, 4) 
 
 /** {ok, secret} or {ok: false, why, wallet}. */
 export async function fromWords(list) {
-  if ([12, 15, 18, 21, 24].includes(list.length) && list.every(isWord)) return { ok: false, wallet: true, why: `That is ${list.length} words, like a wallet’s. Never type a wallet’s words here or on any page that asks. Nothing was kept.` };
+  if ([12, 15, 18, 21, 24].includes(list.length) && list.every(isWord)) return { ok: false, wallet: true, why: LANG('That is {n} words, like a wallet’s. Never type a wallet’s words here or on any page that asks. Nothing was kept.', { n: list.length }) };
   const odd = list.findIndex(w => !isWord(w));
-  if (odd >= 0) return { ok: false, why: `Word ${odd + 1}, “${list[odd]}”, isn’t one of ours. Look at its spelling.` };
-  if (list.length !== COUNT) return { ok: false, why: `A phrase has ${COUNT} words. Here ${list.length === 1 ? 'is' : 'are'} ${list.length}.` };
+  if (odd >= 0) return { ok: false, why: LANG('Word {n}, “{word}”, isn’t one of ours. Look at its spelling.', { n: odd + 1, word: list[odd] }) };
+  if (list.length !== COUNT) return { ok: false, why: LANG(list.length === 1 ? 'A phrase has {all} words. Here is {n}.' : 'A phrase has {all} words. Here are {n}.', { all: COUNT, n: list.length }) };
   let n = 0n; for (const w of list) n = n << 11n | BigInt(at.get(w));
   const want = Number(n & 32767n); n >>= 15n;
   const secret = new Uint8Array(16); for (let i = 15; i >= 0; i--) { secret[i] = Number(n & 255n); n >>= 8n; }
-  return await check(secret) === want ? { ok: true, secret } : { ok: false, why: 'Every word is one of ours, but together they don’t fit. One is wrong, or two changed places.' };
+  return await check(secret) === want ? { ok: true, secret } : { ok: false, why: LANG('Every word is one of ours, but together they don’t fit. One is wrong, or two changed places.') };
 }
 
 /**

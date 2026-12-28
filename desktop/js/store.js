@@ -118,7 +118,7 @@ export class Store {
   bothChanged(winner, lost) {
     const a = winner.v; if (!winner.k.startsWith('f/') || !a || !lost || a.kind !== 'text' || lost.kind !== 'text' || a.data === lost.data || !lost.data?.trim()) return;
     const id = 'n' + this.meta.device + Date.now().toString(36), [, stem, ext = ''] = /^(.+?)(\.\w{1,5})?$/.exec(lost.name);
-    this.put('f/' + id, { ...lost, id, parent: a.parent, name: `${stem} (other device)${ext}`.slice(0, 120) }); this.extra = true;
+    this.put('f/' + id, { ...lost, id, parent: a.parent, name: `${stem} (${LANG('other device')})${ext}`.slice(0, 120) }); this.extra = true;
   }
   tell(keys) { for (const f of this.listeners) f(keys); }
 

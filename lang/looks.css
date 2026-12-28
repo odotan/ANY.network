@@ -1,0 +1,24 @@
+/* Words from right to left inside the two desktops and the preview of the app: each block of words turns around, its place on the screen doesn't. */
+[data-words=rtl] :is(.dialog, .notice, .controls, .hints, .find, .start, .set, .win-side, .fhead, .frow, .empty, .crumbs, .fa-tree, .fa-pane, .fa-foot, .fa-cmds, .pc, .dock-tip, .w-month, .ph-home, .view-plain, .quick, .wel, .cal, .act, .findbar, .web-start, .web-out, .app, #side, .only section, .t-wait, .t-note, .sleep, .w-bar > b) { direction: rtl; }
+[data-words=rtl] :is(.dialog, .notice, .side-row, .find-row, .tile, .set small, .set-note, .st-row, .st-file, .st-hit, .st-head, .st-me, .tree-row, .pc-tile, .fhead button) { text-align: start; }
+/* a menu opens its next one to the right, so its arrow and its keys stay there */
+[data-words=rtl] .mi .t { direction: rtl; text-align: right; }
+[data-words=rtl] .mi.head { justify-content: flex-end; }
+[data-words=rtl] :is(.crumbs > .gl, .st-head .gl, .twist .gl, .wel-row > .gl, .sh-top .gl) { scale: -1 1; }
+[data-words=rtl] :is(kbd, .setup, .switch, .slide, .part, .act-chart, .mini) { direction: ltr; }
+/* what sticks to one side of its line changes sides with it */
+[data-words=rtl] :is(.crumbs .right, .cal-day b) { margin-inline: auto 0; }
+[data-words=rtl] :is(.act-row > :nth-child(n+2), .cal-wd, .ctl output) { text-align: end; }
+[data-words=rtl] .state { right: auto; left: 12px; }
+[data-words=rtl] .slow { box-shadow: 0 0 0 .5px var(--rim-d), inset -5px 0 var(--f2); }
+[data-words=rtl] .slow.good { box-shadow: 0 0 0 .5px var(--rim-d), inset -5px 0 var(--f3); }
+/* whatever somebody wrote runs its own way */
+.note, .note-row, .write, .page, .fn, .pv, .peek-in pre, .can-select, .cal-ev span, .web-tab span, .c-tape span { unicode-bidi: plaintext; }
+[data-words=rtl] :is(.note, .page) { direction: rtl; }
+[data-words=rtl] :is(.note, .page) :is(h1, h2, h3, div, p, li) { unicode-bidi: plaintext; }
+[data-words=rtl] :is(.note, .page) :is(ul, ol) { padding-inline: 26px 0; }
+[data-words=rtl] :is(.note, .page) li { text-align: right; }
+[data-words=rtl] .todo li::before { left: auto; right: -25px; }
+[data-words=rtl] :is(.bar-item span, #lock .day, .win-title b, .win-cap b, .ov-space > span, .ov-name, .bar-title) { unicode-bidi: plaintext; }
+/* the letters between the apps in Start are those of the English names */
+html:not([lang=en]) .st-letter { display: none; }

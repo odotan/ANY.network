@@ -38,7 +38,7 @@ function windows() { const s = store?.recs.get('d/session')?.v; if (s && JSON.st
 function open(look, from, first) {
   const old = live, frame = document.createElement('iframe'), me = handle(look, frame);
   flush(); store.setMeta('look', look); if (store.recs.get('x/look')?.v !== look && (old || first)) store.put('x/look', look);
-  Object.assign(frame, { src: LOOKS[look].path, title: `ANY OS, ${LOOKS[look].like.toLowerCase()}`, allow: 'fullscreen; clipboard-write; autoplay' }); frame.className = 'look coming';
+  Object.assign(frame, { src: LOOKS[look].path, title: LANG(LOOKS[look].title), allow: 'fullscreen; clipboard-write; autoplay' }); frame.className = 'look coming';
   if (old) old.frame.inert = true;
   live = me; stage.append(frame);
   me.done = async () => {
@@ -79,10 +79,10 @@ export const api = {
     try {
       const keys = await keysOf(r.secret), brought = file && await unwrap(file, r.secret);
       if (!file) {
-        if (!mailbox) return { ok: false, needsFile: true, why: 'This phrase is right. Now give me the file you saved on the other device.' };
+        if (!mailbox) return { ok: false, needsFile: true, why: LANG('This phrase is right. Now give me the file you saved on the other device.') };
         const there = await mailbox.visit({ box: keys.box, pass: keys.pass, since: 1e15 });
-        if (there.status === 404) return { ok: false, why: 'Nothing is kept under this phrase. Look at the words again, or open the first device so that it can send.' };
-        if (there.status !== 200) throw new Error(there.body?.why || 'The mailbox doesn’t answer.');
+        if (there.status === 404) return { ok: false, why: LANG('Nothing is kept under this phrase. Look at the words again, or open the first device so that it can send.') };
+        if (there.status !== 200) throw new Error(LANG(there.body?.why || 'The mailbox doesn’t answer.'));
       }
       // From here on this device changes over. Whatever somebody made here before comes along.
       flush(); if (live) live.dead = true; sync.keys = null; clearTimeout(sync.timer);
@@ -93,14 +93,14 @@ export const api = {
       for (const x of brought?.recs || []) next.put(x.k, x.v, { t: x.t, seq: 0, dirty: true });
       next.setMeta('keys', keys); next.setMeta('cursor', 0); next.setMeta('sent', []);
       begin(next); if (mailbox) await sync.run(); if (aside.length) await setAside(aside);
-      if (store.empty) throw new Error(sync.why || 'The desktop didn’t arrive.');
+      if (store.empty) throw new Error(sync.why || LANG('The desktop didn’t arrive.'));
     } catch (e) { console.warn(e); return { ok: false, why: e.message }; }
     door.close(); open(store.recs.get('x/look')?.v || store.meta.look || 'mac'); return { ok: true };
   },
   /** The whole desktop as one scrambled file. */
   async carry() { flush(); windows(); return wrap(store, store.meta.keys); },
   /** Takes everything off this device. In the mailbox it stays, and the phrase brings it back. */
-  async leave() { flush(); windows(); if (sync.on) { await sync.run(); if (sync.state !== 'same') return { ok: false, why: 'The last changes couldn’t be sent, so nothing was taken away. Try again when you’re online.' }; } shut = true; sync.stop(); live = null; await store.wipe(); location.reload(); return { ok: true }; },
+  async leave() { flush(); windows(); if (sync.on) { await sync.run(); if (sync.state !== 'same') return { ok: false, why: LANG('The last changes couldn’t be sent, so nothing was taken away. Try again when you’re online.') }; } shut = true; sync.stop(); live = null; await store.wipe(); location.reload(); return { ok: true }; },
   async erase() { shut = true; if (sync.keys && mailbox) await mailbox.visit({ box: sync.keys.box, pass: sync.keys.pass, erase: true }).catch(() => {}); live = null; await store.wipe(); location.reload(); },
 };
 /** Files somebody made here before opening another desktop. They come along in a folder of their own. */
@@ -110,7 +110,7 @@ function ownFiles() {
 }
 async function setAside(list) {
   const ids = new Map(list.map(({ x }) => [x.id, 'n' + crypto.randomUUID().slice(0, 13).replace('-', '')])), t = Date.now(), box = 'n' + crypto.randomUUID().slice(0, 13).replace('-', '');
-  store.put('f/' + box, { id: box, name: 'From this device', kind: 'folder', parent: 'desktop', made: t, changed: t, tags: [] });
+  store.put('f/' + box, { id: box, name: LANG('From this device'), kind: 'folder', parent: 'desktop', made: t, changed: t, tags: [] });
   for (const { x, blob } of list) { if (blob) await store.setBlob(x.data.slice(5), blob); const id = ids.get(x.id); store.put('f/' + id, { ...x, id, parent: ids.get(x.parent) || box }); }
   store.tell(['f/' + box]);
 }

@@ -22,7 +22,7 @@ export class Sync {
   async id(name) { if (!this.names.has(name)) this.names.set(name, await hide(this.keys, name)); return this.names.get(name); }
 
   /** Is there a desktop under this phrase? */
-  async exists() { const r = await this.mailbox.visit({ box: this.keys.box, pass: this.keys.pass, since: 1e15 }); if (r.status === 404) return false; if (r.status !== 200) throw new Error(r.body?.why || 'The mailbox doesn’t answer.'); return true; }
+  async exists() { const r = await this.mailbox.visit({ box: this.keys.box, pass: this.keys.pass, since: 1e15 }); if (r.status === 404) return false; if (r.status !== 200) throw new Error(LANG(r.body?.why || 'The mailbox doesn’t answer.')); return true; }
 
   async run() {
     if (this.busy) { this.again = true; return this.busy; }
@@ -48,7 +48,7 @@ export class Sync {
       if (this.keys !== keys) return;
       // The mailbox lost this desktop or began again. This device still has all of it, and puts it back.
       if (status === 404 || (status === 200 && store.meta.cursor && (body.made || body.seq < store.meta.cursor))) { for (const r of store.recs.values()) if (!r.k.startsWith('d/')) { r.dirty = true; r.seq = 0; store.write(r); } store.setMeta('cursor', 0); store.setMeta('sent', []); store.setMeta('gone', []); if (status === 404 && !store.recs.size) return; continue; }
-      if (status !== 200) throw new Error(body?.why || `The mailbox said ${status}.`);
+      if (status !== 200) throw new Error(body?.why ? LANG(body.why) : LANG('The mailbox said {status}.', { status }));
       if (send.length || body.items.length) this.moved = Date.now();
       if (drop.length) store.setMeta('gone', (store.meta.gone || []).slice(150));
       const got = []; for (const i of body.items) { if (!i.data) continue; try { got.push({ ...unpack(await unseal(keys, i.id, i.data)), seq: i.seq }); } catch { /* a piece of something bigger, or not ours */ } }
@@ -76,7 +76,7 @@ export class Sync {
     for (let i = 0; i * PIECE < blob.size; i++) {
       const id = await this.id(`b/${m[1]}/${i}`), data = await seal(this.keys, id, new Uint8Array(await blob.slice(i * PIECE, (i + 1) * PIECE).arrayBuffer()));
       const r = await this.mailbox.visit({ box: this.keys.box, pass: this.keys.pass, since: 1e15, put: [{ id, was: 0, data, big: true }] });
-      if (r.status !== 200) throw new Error(r.body?.why || 'A file could not be sent.');   // refused only means that it is there already
+      if (r.status !== 200) throw new Error(LANG(r.body?.why || 'A file could not be sent.'));   // refused only means that it is there already
     }
     this.store.setMeta('sent', [...(this.store.meta.sent || []), m[1]]);
   }

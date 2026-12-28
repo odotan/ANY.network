@@ -9,8 +9,10 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/tokens.css?v=0.1.2">
-<link rel="stylesheet" href="/css/page.css?v=0.1.2">
+<link rel="stylesheet" href="/css/tokens.css?v=0.1.3">
+<link rel="stylesheet" href="/css/page.css?v=0.1.3">
+<link rel="stylesheet" href="/lang/lang.css?v=0.1.3">
+<script src="/lang/lang.js?v=0.1.3"></script>
 </head>
 <body>
 <svg class="shapes" aria-hidden="true">
@@ -27,8 +29,11 @@
       <svg class="hex line" style="--x:765.9;--y:932.1;--h:29;--tilt:-5deg;color:var(--sky)"><use href="#hex"/></svg>
   </div>
   <header class="logo"><a href="/"><img src="/images/any-logo.svg" alt="ANY network"></a></header>
+  <div class="tongue wide" data-lang-menu></div>
   <main class="hero">
-    <h1 id="what">There’s nothing<br>here yet</h1>
+    <div class="tongue small" data-lang-menu></div>
+    <h1 id="what" class="lines">There’s nothing
+here yet</h1>
     <p class="intro">Nobody has made this page so far. <a href="/" style="text-decoration:underline;text-underline-offset:.2em">Go to the front page</a></p>
     <ul class="parts" aria-label="On ANY network">
         <li><a href="/os/"><span class="tile" style="--c:var(--sky)"><svg viewBox="0 0 93.13 107.25" aria-hidden="true"><use href="#hex"/></svg><span class="sign"><svg viewBox="-7 -3 107 113" aria-hidden="true"><path d="M0 76V31.2C0 28.1 1.7 25.2 4.3 23.6L42.2 1.2C44.9-.4 48.2-.4 50.9 1.2L88.8 23.6C91.5 25.2 93.1 28.1 93.1 31.2V76C93.1 79.2 91.5 82.1 88.8 83.7L50.9 106.1C48.2 107.7 44.9 107.7 42.2 106.1L4.3 83.7C1.7 82.1 0 79.2 0 76Z" fill="none" stroke="currentColor" stroke-width="13"/></svg></span></span><b>ANY OS</b><span class="what">Any system on any computer</span></a></li>
@@ -60,6 +65,7 @@
   <span class="by">a project by</span>
   <picture><source media="(max-width: 1023px)" srcset="/images/aftp-logo-stack.svg"><img class="aftp-logo" src="/images/aftp-logo-line.svg" alt="Automatic for the People"></picture>
 </a>
-<script src="/js/404.js?v=0.1.2"></script>
+<script>LANG.page();</script>
+<script src="/js/404.js?v=0.1.3"></script>
 </body>
 </html>

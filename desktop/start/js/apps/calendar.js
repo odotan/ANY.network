@@ -9,7 +9,7 @@ import { appIcon } from '../art/app-icons.js';
 import { remoteOn } from '../core/home.js';
 const COLORS = ['#2f6fe4', '#df5a49', '#3f8f4a', '#8653c9', '#c98612'];
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-let list = system.load('events') || (() => { const d = n => { const x = new Date(); x.setDate(x.getDate() + n); return iso(x); }; return [{ id: 1, day: d(1), time: '10:00', title: 'Walk by the lake', color: 2 }, { id: 2, day: d(4), time: '19:30', title: 'Dinner', color: 1 }]; })();
+let list = system.load('events') || (() => { const d = n => { const x = new Date(); x.setDate(x.getDate() + n); return iso(x); }; return [{ id: 1, day: d(1), time: '10:00', title: LANG('Walk by the lake'), color: 2 }, { id: 2, day: d(4), time: '19:30', title: LANG('Dinner'), color: 1 }]; })();
 const keep = () => system.save('events', list);
 const redraws = new Set(); remoteOn('events', v => { list = v || list; redraws.forEach(f => f()); });
 export const events = { next() { const now = new Date(), t = iso(now), hm = now.toTimeString().slice(0, 5), e = list.filter(e => e.day > t || (e.day === t && e.time >= hm)).sort((a, b) => (a.day + a.time).localeCompare(b.day + b.time))[0]; if (!e) return null; const d = Math.round((new Date(e.day + 'T00:00') - new Date(t + 'T00:00')) / 864e5); return { title: e.title, when: `${d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : new Date(e.day + 'T00:00').toLocaleDateString('en', { weekday: 'long' })}, ${e.time}` }; } };
@@ -17,7 +17,7 @@ export const events = { next() { const now = new Date(), t = iso(now), hm = now.
 /** Understands '9:30 coffee', '3pm call Dana' or just 'coffee'. */
 export function read(text) {
   const m = /\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b/i.exec(text), out = { title: text.trim(), time: '09:00' };
-  if (m && (m[2] || m[3]) && +m[1] < 25) { let hr = +m[1] % (m[3] ? 12 : 24); if (/pm/i.test(m[3] || '')) hr += 12; out.time = `${String(hr).padStart(2, '0')}:${m[2] || '00'}`; out.title = text.replace(m[0], '').replace(/\bat\s*$|^\s*at\b/i, '').replace(/\s+/g, ' ').trim() || 'Something'; }
+  if (m && (m[2] || m[3]) && +m[1] < 25) { let hr = +m[1] % (m[3] ? 12 : 24); if (/pm/i.test(m[3] || '')) hr += 12; out.time = `${String(hr).padStart(2, '0')}:${m[2] || '00'}`; out.title = text.replace(m[0], '').replace(/\bat\s*$|^\s*at\b/i, '').replace(/\s+/g, ' ').trim() || LANG('Something'); }
   return out;
 }
 function open(win) {

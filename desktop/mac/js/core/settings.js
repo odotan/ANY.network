@@ -63,7 +63,7 @@ export const SCHEMA = [
   { id: 'sounds', pane: 'sound', label: 'Play sounds for actions', type: 'switch', def: true, words: 'effects' },
   { id: 'quiet', pane: 'sound', label: 'Do not disturb', type: 'switch', def: false, words: 'focus notifications silence' },
 
-  { id: 'userName', pane: 'about', label: 'Your name', type: 'text', def: 'Friend', own: true },
+  { id: 'userName', pane: 'about', label: 'Your name', type: 'text', def: LANG('Friend'), own: true },
   { id: 'brightness', label: 'Brightness', type: 'slider', def: 100, min: 30, max: 100, own: true },
   { id: 'wifi', label: 'Wi-Fi', type: 'switch', def: true, own: true },
   { id: 'bluetooth', label: 'Bluetooth', type: 'switch', def: false, own: true },

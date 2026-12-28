@@ -15,9 +15,9 @@ export async function wrap(store, keys) {
 /** Reads it. Throws when the phrase isn't the one it was made with. */
 export async function unwrap(file, secret) {
   const all = new Uint8Array(await file.arrayBuffer()), keys = await keysOf(secret); let i = SIGN.length;
-  if (all.length < i + 4 || SIGN.some((b, j) => all[j] !== b)) throw new Error('That isn’t a desktop file from ANY OS.');
+  if (all.length < i + 4 || SIGN.some((b, j) => all[j] !== b)) throw new Error(LANG('That isn’t a desktop file from ANY OS.'));
   const next = async name => { const n = new DataView(all.buffer).getUint32(i); i += 4; const b = all.slice(i, i + n); i += n; return unseal(keys, name, b); };
-  let list; try { list = JSON.parse(new TextDecoder().decode(await next('carry list'))); } catch { throw new Error('This phrase doesn’t open that file.'); }
+  let list; try { list = JSON.parse(new TextDecoder().decode(await next('carry list'))); } catch { throw new Error(LANG('This phrase doesn’t open that file.')); }
   const blobs = []; for (const [h, type] of list.blobs) blobs.push([h, new Blob([await next('carry ' + h)], { type })]);
   return { recs: list.recs, blobs };
 }

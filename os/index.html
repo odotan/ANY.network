@@ -17,11 +17,14 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="/lang/lang.css">
+<script src="/lang/lang.js"></script>
 </head>
 <body>
 <header class="hero">
   <div class="words">
-    <h1><span id="sign"></span>ANY OS</h1>
+    <h1 translate="no"><span id="sign"></span>ANY OS</h1>
+    <div class="tongue" data-lang-menu></div>
     <p>Any system on any computer. Run Mac, Windows or Linux in a window, or use a desktop of our own.</p>
   </div>
   <div class="tabs" role="tablist" aria-label="Try it here">
@@ -53,7 +56,8 @@
     <p class="big">There is no download yet.</p>
   </section>
 </main>
-<footer><p>ANY OS is part of <a href="../">ANY network</a>. It is built on <a href="https://www.qemu.org">QEMU</a> and Linux. macOS and Windows belong to Apple and Microsoft: you bring your own, from them.</p></footer>
+<footer><p id="foot"></p></footer>
+<script>LANG.page();</script>
 <script type="module" src="js/site.js"></script>
 </body>
 </html>

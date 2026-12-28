@@ -103,7 +103,7 @@ export const files = {
   },
   duplicate(ids) {
     const before = nodes;
-    const made = list(ids).filter(id => !files.isFixed(id)).map(id => { const [s, x] = splitName(nodes[id].name); return copyInto(id, nodes[id].parent, free(nodes[id].parent, `${s} copy${x}`)); });
+    const made = list(ids).filter(id => !files.isFixed(id)).map(id => { const [s, x] = splitName(nodes[id].name); return copyInto(id, nodes[id].parent, free(nodes[id].parent, LANG('{name} copy', { name: s }).replace(/[\u2068\u2069]/g, '') + x)); });
     if (made.length) done('Duplicate', before);
     return made;
   },

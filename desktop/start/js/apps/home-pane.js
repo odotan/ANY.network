@@ -13,6 +13,7 @@ const SAYS = { moving: () => 'Sending and getting.', same: s => `The same on eve
 export function homePane() {
   if (!home) return [];
   const api = home.home, box = h('div');
+  const tongue = h('span'); LANG.menu(tongue);
   const draw = () => {
     const s = api.state, signed = api.signedIn, meet = !!api.mailbox;
     fill(box,
@@ -22,7 +23,8 @@ export function homePane() {
         signed && meet && row('A copy to keep', 'The whole desktop in one scrambled file. Only your phrase opens it.', button('Save it as a file', () => api.saveFile())),
         signed && row('Paper lost, or a device?', 'A new phrase takes the place of the old one, which then opens nothing.', button('New phrase', () => api.show('make')))),
       card(row('Bring files in', 'Pictures, films, documents, anything. On a computer you can also drop them on the desktop.', button('Choose files', () => pickFiles('desktop'))),
-        row('Kept on this device', api.guest ? 'Nothing. It’s gone when this tab closes.' : `${sizeText(home.used())} in this browser.`, (signed || api.guest) && button('Take it off this device', () => api.show('leave')))));
+        row('Kept on this device', api.guest ? 'Nothing. It’s gone when this tab closes.' : `${sizeText(home.used())} in this browser.`, (signed || api.guest) && button('Take it off this device', () => api.show('leave')))),
+      card(row('Language', 'Kept in this browser, for every page of ANY network.', tongue)));
   };
   draw(); const off = api.onChange(() => { if (box.isConnected || !box.seen) draw(); else off(); }); setTimeout(() => { box.seen = true; }, 1000);
   return [box];
