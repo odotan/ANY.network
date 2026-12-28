@@ -7,8 +7,8 @@ Every part of the site is a folder. `any.network/os` is ANY OS, and `os.any.netw
 ## What's here
 
 - `index.html`: the front page. `404.html`: the page for names that have no folder. Both use `css/tokens.css` (colors, the font, the size unit) and `css/page.css` (everything else). `js/404.js` puts the name in the heading.
-- `os/`: ANY OS. It has its own files, change log and version.
-- `desktop/`: the ANY OS desktop as your own computer in any browser: one set of files with the look of a Mac or of Windows, kept on the device. It has its own change log and version, in `desktop/CHANGELOG.md` and `desktop/js/config.js`.
+- `os/`: ANY OS, your own OS in any browser: one set of files with the look of a Mac or of Windows, kept on the device and saved online with a login of 13 words. It has its own change log and version, in `os/CHANGELOG.md` and `os/js/config.js`. `os/about/`: the page about it, with the app's preview to try; its source is `src/os/site`, and `sh src/os/tools/make-site.sh` puts it together.
+- `desktop/data/`: the server `any-data` at data.any.network, where a scrambled copy of an OS waits for its other devices. Cloudflare takes it from this folder. `desktop/sw.js` only removes an old address from browsers that kept it.
 - `jonemo/`, `app/`, `puck/`: they only lead on to https://jonemo.com. `www/` leads to the front page.
 - `lang/`: the languages of every page. The site opens in the visitor's own language, and a menu changes it; the pick is kept in the browser, and nothing is asked or sent anywhere for it. `lang.js` and `lang.css` are the same on every site, from [aftp](https://github.com/ODOTAN/aftp/tree/main/lang), where a README says how they work. `looks.js` and `looks.css` are for the inside of the two desktops and of the app's preview: they translate what those write, and leave alone what somebody wrote or named. One file for each language holds its words, with the English sentence as the key.
 - `tools/lang.mjs`: `node tools/lang.mjs` checks that no sentence is missing in any language. `--list` writes them all.

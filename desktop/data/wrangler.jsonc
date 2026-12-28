@@ -1,4 +1,4 @@
-// How Cloudflare runs the storage of ANY OS desktops. It holds no key: whatever comes in is scrambled already.
+// How Cloudflare runs the storage of ANY OS. It holds no key: whatever comes in is scrambled already.
 {
   "name": "any-data",
   "main": "worker.js",

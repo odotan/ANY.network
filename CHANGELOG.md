@@ -1,5 +1,12 @@
 # Change log
 
+## 0.1.9 (2026-12-28)
+
+- **any.network/os opens your OS itself:** log in, or pick the look of a Mac or of Windows. It's no longer called desktop, since it opens on a phone just as well, and its old address is gone. What was made there is still there. It's at 0.3.0.
+- **The page about ANY OS is new**, at any.network/os/about: the look of the front page, shorter, with one big button that opens your OS.
+- The front page has the same button.
+- All of it in the eleven languages.
+
 ## 0.1.8 (2026-12-28)
 
 - **The Windows look of the desktop fits narrow windows and tablets:** its apps and its clock no longer lie on top of each other, and its battery sign is whole again. The desktop is at 0.2.4.

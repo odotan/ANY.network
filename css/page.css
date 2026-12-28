@@ -33,6 +33,12 @@ h1 { font-weight: 700; letter-spacing: -.015em; }
 .intro { color: rgb(255 255 255 / .78); }
 .state { color: rgb(255 255 255 / .72); }
 
+/* the one big button */
+.press { display: inline-flex; align-items: center; justify-content: center; min-height: max(56px, calc(84 * var(--u))); padding: .4em 1.6em; border-radius: 999px; background: var(--sky); color: var(--night); font-size: max(20px, calc(30 * var(--u))); font-weight: 700; line-height: 1.2; text-align: center; transition: transform .2s; }
+.press:focus-visible { border-radius: 999px; }
+@media (hover: hover) { .press:hover { transform: translateY(-3px); } }
+.ready { display: flex; flex-wrap: wrap; align-items: center; }
+
 /* hexagons. --x and --y: the middle. --h: how tall */
 .hex { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); height: calc(var(--h) * var(--u)); width: calc(var(--h) * .8683 * var(--u)); transform: translate(-50%, -50%) rotate(var(--tilt, 0deg)); fill: currentColor; overflow: visible; }
 .hex.line { fill: none; stroke: currentColor; stroke-width: 7.4; }
@@ -40,9 +46,9 @@ h1 { font-weight: 700; letter-spacing: -.015em; }
 /* what's on the network: a hexagon with its sign, and its name */
 .parts { display: flex; }
 .parts a { display: block; text-align: center; }
-.parts .tile { position: relative; display: grid; place-items: center; width: calc(var(--tile) * .8683 * var(--u)); height: calc(var(--tile) * var(--u)); margin: 0 auto; transition: transform .2s; }
-.parts .tile > svg:first-child { position: absolute; width: 100%; height: 100%; fill: var(--c); }
-.parts .sign { position: relative; width: 54%; color: var(--night); }
+.tile { position: relative; display: grid; place-items: center; width: calc(var(--tile) * .8683 * var(--u)); height: calc(var(--tile) * var(--u)); margin: 0 auto; transition: transform .2s; }
+.tile > svg:first-child { position: absolute; width: 100%; height: 100%; fill: var(--c); }
+.tile .sign { position: relative; width: 54%; color: var(--night); }
 .parts b { display: block; margin-top: .5em; font-weight: 700; }
 .parts span.what { display: block; color: rgb(255 255 255 / .78); }
 @media (hover: hover) { .parts a:hover .tile { transform: translateY(-4px); } }
@@ -63,6 +69,7 @@ h1 { font-weight: 700; letter-spacing: -.015em; }
   .parts { margin-top: calc(56 * var(--u)); gap: calc(26 * var(--u)); }
   .parts a { width: calc(250 * var(--u)); }
   .parts b { font-size: max(17px, calc(27 * var(--u))); }
+  .ready { margin-top: calc(52 * var(--u)); gap: calc(14 * var(--u)) calc(28 * var(--u)); }
   .state { margin-top: calc(48 * var(--u)); }
   .glow-top { right: 0; top: calc(138 * var(--u)); width: calc(1180 * var(--u)); }
   .glow-bottom { left: 0; top: calc(520 * var(--u)); width: calc(1300 * var(--u)); }
@@ -81,6 +88,7 @@ h1 { font-weight: 700; letter-spacing: -.015em; }
   .intro { margin-top: calc(14 * var(--u)); font-size: calc(18 * var(--u)); line-height: 1.4; }
   .parts { margin-top: calc(26 * var(--u)); justify-content: space-between; gap: calc(8 * var(--u)); }
   .parts li { flex: 1; } .parts b { font-size: calc(17 * var(--u)); } .parts span.what { font-size: calc(14 * var(--u)); line-height: 1.3; }
+  .press { min-height: 56px; font-size: calc(20 * var(--u)); } .ready { margin-top: calc(26 * var(--u)); gap: calc(10 * var(--u)) calc(16 * var(--u)); } .ready .press { width: 100%; }
   .state { margin-top: calc(22 * var(--u)); font-size: calc(14 * var(--u)); }
   .backdrop .hex { display: none; }   /* there's no free room for them beside the words */
   .glow-top { right: 0; top: calc(72 * var(--u)); width: calc(620 * var(--u)); max-width: none; }
@@ -90,4 +98,4 @@ h1 { font-weight: 700; letter-spacing: -.015em; }
   .corner .aftp-logo { position: absolute; inset-inline-end: calc(16 * var(--u)); top: calc(26 * var(--u)); width: calc(137 * var(--u)); height: calc(35.6 * var(--u)); }
   .corner .by { inset-inline-end: calc(16 * var(--u)); width: calc(110 * var(--u)); top: calc(8 * var(--u)); font-size: calc(11 * var(--u)); line-height: 1.4; }
 }
-@media (prefers-reduced-motion: reduce) { .parts .tile { transition: none; } }
+@media (prefers-reduced-motion: reduce) { :is(.parts .tile, .press) { transition: none; } }

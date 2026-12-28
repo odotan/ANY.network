@@ -1,29 +1,45 @@
-/* ANY OS, the site. Two colors only: the base pair, and its inverse at night. */
-@font-face { font-family: Inter; src: url(../app/any-os/fonts/inter.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
-:root { --blue: #1c2840; --light: #c8d3ea; --bg: var(--light); --ink: var(--blue); --r: 20px; --page: 1240px; color-scheme: light dark; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --bg: var(--blue); --ink: var(--light); } }
-:root[data-theme=dark] { --bg: var(--blue); --ink: var(--light); }
-* { box-sizing: border-box; min-width: 0; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 Inter, 'Segoe UI', Roboto, Arial, sans-serif; overflow-x: clip; }
-h1, h2, h3, p, ul { margin: 0; } a { color: inherit; text-underline-offset: 3px; }
-:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-.tongue { --lang-ink: var(--bg); --lang-line: var(--bg); --lang-paper: var(--ink); --lang-height: 38px; position: absolute; top: 10px; inset-inline-end: max(20px, 50% - var(--page) / 2); }
-.hero { position: relative; background: var(--ink); color: var(--bg); padding: 40px 20px 26px; } .hero :focus-visible { outline-color: var(--bg); }
-.hero > *, section > *, footer > * { max-width: var(--page); margin-inline: auto; }
-.words { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 34px; }
-h1 { display: flex; align-items: center; gap: 16px; font-size: clamp(44px, 7vw, 76px); font-weight: 720; line-height: 1; letter-spacing: -.03em; } #sign svg { width: .92em; height: .92em; display: block; }
-.words p { flex: 1 1 330px; font-size: 20px; line-height: 1.4; max-width: 34em; }
-.tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 28px; }
-.tabs button { font: inherit; color: inherit; background: none; border: 1.5px solid; border-radius: 16px; padding: 11px 18px; text-align: start; display: grid; line-height: 1.3; min-height: 60px; cursor: pointer; } .tabs small { font-size: 14px; } .tabs button[aria-selected=true] { background: var(--bg); color: var(--ink); border-color: var(--bg); }
-.live { margin-top: 12px; height: min(720px, 78vh); min-height: 520px; border-radius: var(--r); overflow: hidden; border: 1.5px solid; } .live iframe { width: 100%; height: 100%; border: 0; display: block; }
-.under { margin-top: 12px !important; font-size: 15px; }
-section { padding: 64px 20px; } h2 { font-size: clamp(30px, 4.4vw, 46px); font-weight: 700; line-height: 1.08; letter-spacing: -.02em; } h2 + p { margin-top: 14px; font-size: 19px; max-width: 46em; margin-inline: auto; } section > h2 + p { max-width: var(--page); padding-inline-end: 24%; }
-.kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 30px; }
-.kind { background: var(--ink); color: var(--bg); border-radius: var(--r); padding: 22px; } .kind h3 { font-size: 25px; font-weight: 680; line-height: 1.2; } .kind > small { font-size: 15px; }
-.kind dl { margin: 16px 0 0; } .kind dl div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid color-mix(in srgb, currentColor 32%, transparent); } .kind dt { font-weight: 600; } .kind dd { margin: 0; text-align: end; white-space: nowrap; }
-.small { font-size: 15px; margin-top: 16px !important; }
-.flip { background: var(--ink); color: var(--bg); } .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; margin-top: 28px; } .two h3 { font-size: 21px; font-weight: 650; } .two ul { padding: 0; list-style: none; } .two li { padding: 13px 0; border-top: 1px solid color-mix(in srgb, currentColor 32%, transparent); } .two h3 { margin-bottom: 12px; }
-.big { margin-top: 30px !important; font-size: 23px; font-weight: 600; }
-footer { padding: 30px 20px 44px; font-size: 15px; }
-@media (min-width: 721px) and (max-width: 1060px) { .hero { padding-top: 62px; } }   /* room for the menu over the words */
-@media (max-width: 720px) { .hero { padding: 26px 14px 20px; } section { padding: 44px 16px; } section > h2 + p { padding-inline-end: 0; } .kinds, .two { grid-template-columns: minmax(0, 1fr); } .two { gap: 28px; } .tabs button { padding: 8px 10px; } .tabs b { font-size: 15px; line-height: 1.2; } .tabs small { display: none; } .tabs button { align-content: center; text-align: center; } .tongue { --lang-height: 44px; top: 27px; inset-inline-end: 14px; } .tongue .lang::after { display: none; } .tongue .lang, .tongue .lang select { width: 44px; } .tongue .lang select { padding: 0; color: transparent; } .tongue .lang svg { inset-inline-start: 11px; } }
+/* ANY OS, its page. The card, the corner, the button and the hexagons come from the site's own /css/page.css. */
+h2, h3 { margin: 0; font-weight: 700; } h2 { letter-spacing: -.015em; }
+.card { display: block; } main { position: relative; }
+.first .press { margin-top: calc(var(--gap) * var(--u)); }
+
+/* the same OS on a computer and on a phone */
+.devices { display: block; position: relative; }
+.devices img { height: auto; background: #000; box-shadow: 0 calc(26 * var(--u)) calc(70 * var(--u)) rgb(0 0 0 / .55); }
+.computer { width: 100%; border: calc(9 * var(--u)) solid #2B2638; border-radius: calc(26 * var(--u)); }
+.handy { position: absolute; border: calc(7 * var(--u)) solid #2B2638; border-radius: calc(34 * var(--u)); }
+
+/* the live tries */
+.tabs { display: flex; flex-wrap: wrap; gap: calc(12 * var(--u)); }
+.tabs button { display: grid; align-content: center; min-height: 52px; padding: .5em 1.4em; border: 2px solid rgb(255 255 255 / .4); border-radius: 999px; background: none; color: inherit; font: inherit; line-height: 1.25; text-align: center; cursor: pointer; }
+.tabs small { font-size: max(var(--smallest-text), .8em); color: rgb(255 255 255 / .78); }
+.tabs button[aria-selected=true] { background: var(--white); border-color: var(--white); color: var(--night); } .tabs button[aria-selected=true] small { color: var(--night-soft); }
+.tabs button:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
+.screen { height: min(760px, 82vh); min-height: 520px; border-radius: calc(var(--round) * var(--u)); overflow: hidden; } .screen iframe { display: block; width: 100%; height: 100%; border: 0; color-scheme: normal; }
+.whole a, #foot a { text-decoration: underline; text-underline-offset: 4px; }
+
+/* what works, and what is in the making */
+.stands { display: grid; } .stands li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+.stands p { margin-top: .3em; color: rgb(255 255 255 / .78); } .stands p b { color: var(--white); }
+
+@media (min-width: 1024px) {
+  .card { --gap: 42; padding-top: calc(150 * var(--u)); }
+  .first { display: grid; grid-template-columns: minmax(0, 1fr) calc(860 * var(--u)); align-items: center; gap: calc(80 * var(--u)); min-height: calc(690 * var(--u)); }
+  h1 { font-size: calc(104 * var(--u)); line-height: 1.05; }
+  .devices { margin-bottom: calc(40 * var(--u)); } .handy { width: calc(196 * var(--u)); inset-inline-end: calc(-34 * var(--u)); bottom: calc(-64 * var(--u)); }
+  .live, .today { margin-top: calc(110 * var(--u)); }
+  h2 { font-size: calc(52 * var(--u)); line-height: 1.15; margin-bottom: calc(28 * var(--u)); }
+  .screen, .whole { margin-top: calc(22 * var(--u)); }
+  .stands { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(50 * var(--u)); } .stands li { align-items: start; gap: calc(26 * var(--u)); } .stands { --tile: 92; }
+  .stands h3 { font-size: max(18px, calc(28 * var(--u))); line-height: 1.25; }
+}
+@media (max-width: 1023px) {
+  .card { --gap: 22; }
+  h1 { font-size: calc(54 * var(--u)); line-height: 1.05; }
+  .devices { margin: calc(34 * var(--u)) calc(14 * var(--u)) calc(44 * var(--u)) 0; } .computer { border-width: calc(5 * var(--u)); border-radius: calc(16 * var(--u)); } .handy { width: calc(84 * var(--u)); inset-inline-end: calc(-14 * var(--u)); bottom: calc(-34 * var(--u)); border-width: calc(4 * var(--u)); border-radius: calc(16 * var(--u)); }
+  .live, .today { margin-top: calc(56 * var(--u)); }
+  h2 { font-size: calc(32 * var(--u)); line-height: 1.15; margin-bottom: calc(16 * var(--u)); }
+  .tabs { display: grid; gap: calc(8 * var(--u)); } .screen { margin: calc(14 * var(--u)) calc(-12 * var(--u)) 0; } .whole { margin-top: calc(12 * var(--u)); }
+  .stands { --tile: 64; gap: calc(24 * var(--u)); } .stands li { align-items: start; gap: calc(14 * var(--u)); }
+  .stands h3 { font-size: calc(20 * var(--u)); line-height: 1.25; }
+}

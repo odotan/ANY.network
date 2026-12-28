@@ -3,61 +3,32 @@
 <head>
 <meta charset="utf-8">
 <title>ANY OS</title>
-<meta name="description" content="Any system on any computer. Mac, Windows or Linux in a window, and two desktops of our own to try in your browser.">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1c2840">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="description" content="Your own OS in any browser: your files, notes and windows, with the feel of a Mac or of Windows. Open source.">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta name="theme-color" content="#c8d3ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c2840" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ANY OS">
+<link rel="canonical" href="https://any.network/os/">
 <meta property="og:title" content="ANY OS">
-<meta property="og:description" content="Any system on any computer.">
+<meta property="og:description" content="Your own OS, in any browser. It saves itself online and follows you to every device.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://any.network/os/">
-<meta property="og:image" content="https://any.network/os/link-preview.png">
+<meta property="og:image" content="https://any.network/os/link-preview.png?v=0.3.0">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="css/site.css">
-<link rel="stylesheet" href="/lang/lang.css">
-<script src="/lang/lang.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="pictures/icon.svg">
+<link rel="apple-touch-icon" href="pictures/icon-180.png">
+<link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="../lang/lang.css">
+<script src="../lang/lang.js"></script>
 </head>
 <body>
-<header class="hero">
-  <div class="words">
-    <h1 translate="no"><span id="sign"></span>ANY OS</h1>
-    <div class="tongue" data-lang-menu></div>
-    <p>Any system on any computer. Run Mac, Windows or Linux in a window, or use a desktop of our own.</p>
-  </div>
-  <div class="tabs" role="tablist" aria-label="Try it here">
-    <button role="tab" id="t-app" aria-controls="live" data-src="app/index.html"><b>Run any system</b><small>The app as a preview, with a tiny Linux</small></button>
-    <button role="tab" id="t-mac" aria-controls="live" data-src="app/any-os/index.html"><b>Mac style</b><small>Our desktop, live</small></button>
-    <button role="tab" id="t-windows" aria-controls="live" data-src="windows/index.html"><b>Windows style</b><small>Our desktop, live</small></button>
-  </div>
-  <div class="live" id="live" role="tabpanel" aria-labelledby="t-app"><iframe title="ANY OS, live"></iframe></div>
-  <p class="under"><a id="whole" href="app/index.html">Open it on the whole page</a></p>
-</header>
-<main>
-  <section>
-    <h2>Every system at the speed of its chip</h2>
-    <p>A system made for your computer’s kind of chip runs on the chip itself, so everyday work feels like the real thing. 3D games are the weak spot, except in macOS on a Mac.</p>
-    <div class="kinds" id="kinds"></div>
-    <p class="small" id="why"></p>
-  </section>
-  <section class="flip">
-    <h2>Where it stands today</h2>
-    <div class="two">
-      <div><h3>You can try</h3><ul>
-        <li>Both desktops, here in the browser, with 12 small apps.</li>
-        <li>A tiny, real Linux that runs inside the page: choose Run any system, and open Linux. Your files in it stay in your browser.</li>
-        <li>A look at the app itself. Its other systems are only pictures here.</li></ul></div>
-      <div><h3>We’re building</h3><ul>
-        <li>The app itself. It already starts a first Linux in its window. Mac and Windows come next.</li>
-        <li>The two desktops as a real system, on Linux, for PCs and Macs.</li></ul></div>
-    </div>
-    <p class="big">There is no download yet.</p>
-  </section>
-</main>
-<footer><p id="foot"></p></footer>
+<div id="stage"></div>
+<noscript>ANY OS needs JavaScript.</noscript>
 <script>LANG.page();</script>
-<script type="module" src="js/site.js"></script>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>

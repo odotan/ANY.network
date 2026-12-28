@@ -9,7 +9,7 @@ const all = new Set(), add = t => { t = t?.replace(/\s+/g, ' ').trim(); if (t &&
 const plain = t => t.replace(/&amp;/g, '&').replace(/&nbsp;/g, '\u00A0'), text = /'((?:[^'\\\n]|\\.)*)'/g;
 
 // ---- the pages ----
-for (const f of ['index.html', '404.html', 'os/index.html', 'desktop/index.html']) {
+for (const f of ['index.html', '404.html', 'os/about/index.html', 'os/index.html']) {
   const page = file(f).replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/g, '').replace(/<(\w+)[^>]* translate="no"[^>]*>[\s\S]*?<\/\1>/g, '');
   for (const m of page.matchAll(/>([^<]+)</g)) add(plain(m[1]));
   for (const m of page.matchAll(/\s(placeholder|aria-label|title|alt)="([^"]*)"/g)) add(plain(m[2]));
@@ -17,8 +17,8 @@ for (const f of ['index.html', '404.html', 'os/index.html', 'desktop/index.html'
 }
 
 // ---- in the scripts: LANG('…'), LANG(when ? '…' : '…'), LANG.many(n, '…', '…') and LANG.nodes('…') ----
-const js = d => dir(d).filter(f => f.endsWith('.js')).map(f => `${d}/${f}`), LOOKS = ['desktop/mac/js', 'desktop/start/js', 'os/app/any-os/js', 'os/windows/js'], inside = LOOKS.flatMap(d => ['apps', 'core', 'shell', 'ui'].flatMap(k => js(`${d}/${k}`)));
-for (const f of ['js/404.js', 'os/js/site.js', ...js('desktop/js'), 'lang/lang.js', 'lang/looks.js', ...inside]) {
+const js = d => dir(d).filter(f => f.endsWith('.js')).map(f => `${d}/${f}`), LOOKS = ['os/mac/js', 'os/start/js', 'os/about/app/any-os/js', 'os/about/windows/js'], inside = LOOKS.flatMap(d => ['apps', 'core', 'shell', 'ui'].flatMap(k => js(`${d}/${k}`)));
+for (const f of ['js/404.js', 'os/about/js/site.js', ...js('os/js'), 'lang/lang.js', 'lang/looks.js', ...inside]) {
   const s = file(f);
   for (const m of s.matchAll(/(?:LANG(?:\.many|\.nodes)?|\bsay)\(/g)) {
     let deep = 1, i = m.index + m[0].length, quote = ''; const from = i;
@@ -27,21 +27,21 @@ for (const f of ['js/404.js', 'os/js/site.js', ...js('desktop/js'), 'lang/lang.j
   }
 }
 // words that wait in a list until they are shown
-const c = JSON.parse(file('os/app/catalog.json'));
+const c = JSON.parse(file('os/about/app/catalog.json'));
 for (const [kind, k] of Object.entries(c.computers)) { add(k.name); add(k.chip); for (const g of [...Object.values(c.offers[kind]).map(id => c.guests[id]), c.other[kind]]) add(g.name); }
 c.levels.work.forEach(add); add(c.guests['any-os-mac'].why);
-const lists = [['desktop/js/config.js', /(?:like|title): '[^']*'/g], ['desktop/data/core.js', /no\(\d+, '[^']*'\)/g], ['desktop/mac/js/core/start-files.js', /(?:text|art)\('.*|^ {4}'.*|lines\(.*/gm]];
+const lists = [['os/js/config.js', /(?:like|title): '[^']*'/g], ['os/data/core.js', /no\(\d+, '[^']*'\)/g], ['os/mac/js/core/start-files.js', /(?:text|art)\('.*|^ {4}'.*|lines\(.*/gm]];
 for (const [f, what] of lists) for (const m of file(f).matchAll(what)) for (const w of m[0].matchAll(text)) { const t = w[1].replace(/^(#+|-) /, '').replace(/ \d+$/, ''); if (/^\p{Lu}/u.test(t) && t !== 'Blue') add(t); }
 for (const d of LOOKS) for (const m of file(d + '/apps/notes.js').match(/const START = .*/)[0].matchAll(/>([^<>']+)</g)) add(m[1]);
-for (const m of file('desktop/mac/js/core/files.js').match(/TAGS = .*/)[0].matchAll(/(\w+): '#/g)) add(m[1]);
-for (const m of file('desktop/mac/js/core/settings.js').match(/ACCENTS = .*/)[0].matchAll(/(\w)(\w+): '#/g)) add(m[1].toUpperCase() + m[2]);
+for (const m of file('os/mac/js/core/files.js').match(/TAGS = .*/)[0].matchAll(/(\w+): '#/g)) add(m[1]);
+for (const m of file('os/mac/js/core/settings.js').match(/ACCENTS = .*/)[0].matchAll(/(\w)(\w+): '#/g)) add(m[1].toUpperCase() + m[2]);
 for (const d of LOOKS) for (const f of js(d + '/art')) for (const m of file(f).matchAll(/WALLPAPERS(?: = |, )\{.*/g)) for (const n of m[0].matchAll(/\['(\w+)', \w+\]/g)) add(n[1]);
 
 // ---- inside the two desktops: what their scripts write, and LANG.watch() finds in the page ----
 // Whole files where the words are the desktop's own, and of the two apps that stay English (lang/looks.js names them) their name and their menus.
 const WHOLE = /(core\/(settings|shape|files|files\.base|home|home-settings|bring)|shell\/\w+(\.base)?|ui\/(dialog|fileview(\.base)?|parts)|apps\/(settings-app|files-app|home-pane|viewer|welcome|calendar|notes|write|web|draw|activity|calculator|pictures|source))\.js$/;
 // the preview of the app, which LANG.watch() looks through too
-const APP = [...['app', 'demo-host', 'preview', 'tiny'].map(f => `os/app/js/${f}.js`), ...js('os/app/js/screens')], O = Object.values(c.guests);
+const APP = [...['app', 'demo-host', 'preview', 'tiny'].map(f => `os/about/app/js/${f}.js`), ...js('os/about/app/js/screens')], O = Object.values(c.guests);
 // what only the app on a real computer says
 const REAL = new Set(['Not set up', 'Full speed does not work on this computer', 'Windows went back to normal by itself. Everything still runs, slowly.', 'This app can’t reach the chip’s own way of running other systems.', 'That did not work']);
 // written on keys, made for the scripts, or names
@@ -60,7 +60,7 @@ const MORE = [
   '“{file}” is in the trash', '“{file}” didn’t come in', '{n} files came in', '1 file came in', 'They are in {folder}.', 'In {folder}.',
   'Today, {time}', 'Yesterday, {time}', 'Tomorrow, {time}', '· Pinned',
   'Battery {n}%, charging', 'Battery {n}%', 'Volume {n}%', 'Search the web for “{words}”', 'Search {place}', '{words}, search in {place}', 'Tag: {tag}', 'Inside {folder}',
-  'Version {n}', '{w} by {h}', '{n} files', '{n} settings read.', 'Paste it to anyone who uses ANY OS.', 'Your browser, ANY OS desktop {version}', '{size} in this browser.',
+  'Version {n}', '{w} by {h}', '{n} files', '{n} settings read.', 'Paste it to anyone who uses ANY OS.', 'Your browser, ANY OS {version}', '{size} in this browser.',
   'Sending “{file}”, {n}%', 'Getting “{file}”, {n}%', 'Not saved online yet: {why} It tries again by itself.', '{size} of {all} used.', '{size}. No app here opens this kind yet.',
   'Quit {app}?', 'End {app}?', '{n} lines', '{n} words', '{n} found', '{n} replaced', '{n} more', 'In {folder}. Saved as you type.', 'All of {file}.',
   'This is ANY OS', 'ANY OS with a Start button', 'Press {keys} or {others}', 'Your browser keeps a few for itself. {alt} works in place of {key}.',

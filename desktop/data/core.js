@@ -32,13 +32,13 @@ export async function visit(db, ask) {
 async function find(db, box) { const b = await db.box(box); if (!b?.until || b.until < 0 || b.until > Date.now()) return b; await db.erase(box); return null; }
 async function once(db, ask) {
   const { box, pass, since = 0, put = [], drop = [], erase = false, short = false, take = false } = ask || {};
-  if (!OK_ID.test(box) || !OK_PASS.test(pass)) return no(400, 'That isn’t a desktop.');
+  if (!OK_ID.test(box) || !OK_PASS.test(pass)) return no(400, 'That isn’t from ANY OS.');
   if (put.length > LIMITS.items || drop.length > LIMITS.items || ![...put, ...drop.map(id => ({ id }))].every(p => OK_ID.test(p.id))) return no(400, 'That can’t be put in.');
   if (put.some(p => !(p.data instanceof Uint8Array) || p.data.length > (short ? 1000 : LIMITS.item)) || short && put.length > 1) return no(413, 'One of these is too big.');
   const proof = await db.sha(pass); let b = await find(db, box), made = false;
   if (!b) {
     if (!put.length) return no(404, 'Nothing is kept under this phrase.');
-    if (!short && !await db.claim(box, 1)) return no(507, 'There is no room for new desktops right now.');
+    if (!short && !await db.claim(box, 1)) return no(507, 'There is no room for anyone new right now.');
     b = { pass: proof, seq: 0, size: 0, until: short ? Date.now() + LIMITS.short * 1000 : 0 }; if (!await db.make(box, b)) return null; made = true;
   }
   if (b.pass !== proof) return no(403, 'The pass doesn’t fit.');
@@ -54,7 +54,7 @@ async function once(db, ask) {
     rows.push({ id: p.id, seq: ++seq, data: p.data, big: !!p.big }); took[p.id] = seq;
   }
   for (const id of drop) if (have[id]?.size) { size -= have[id].size; rows.push({ id, seq: ++seq, data: null, big: true }); }
-  if (size > LIMITS.box && size > b.size) return no(507, 'This desktop’s room online is full.');
+  if (size > LIMITS.box && size > b.size) return no(507, 'Your room online is full.');
   if (!b.until && steps(size) !== steps(b.size) && !await db.claim(box, steps(size))) return no(507, 'There is no room left online right now.');
   if (rows.length && !await db.write(box, rows, { ...b, seq, size }, b.seq)) return null;
   const { rows: all, cut } = await db.since(box, since, LIMITS.page), items = all.filter(r => took[r.id] !== r.seq).map(({ id, seq, data }) => ({ id, seq, data }));

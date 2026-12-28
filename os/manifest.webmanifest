@@ -1,0 +1,14 @@
+{
+  "name": "ANY OS",
+  "short_name": "ANY OS",
+  "description": "Your own OS, in any browser.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#c8d3ea",
+  "theme_color": "#1c2840",
+  "icons": [
+    { "src": "pictures/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "pictures/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
