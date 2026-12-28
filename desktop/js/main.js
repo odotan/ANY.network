@@ -14,8 +14,8 @@ const $ = q => document.querySelector(q), stage = $('#stage'), calm = () => matc
 // In the preview, two devices sit on one page and share the storage that page holds.
 const page = (() => { try { return parent !== window && parent.anyStorage || null; } catch { return null; } })();
 const place = page && /^any:(\w+)$/.exec(window.name)?.[1];
-const own = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]storage=([^&]+)/.exec(location.search)?.[1];   // only for tests on this computer
-const storage = page ? nearby(page) : own ? online(decodeURIComponent(own)) : STORAGE ? online(STORAGE) : null;
+const own = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]storage=([^&]*)/.exec(location.search)?.[1];   // only for tests on this computer; empty means none
+const storage = page ? nearby(page) : own ? online(decodeURIComponent(own)) : STORAGE && own !== '' ? online(STORAGE) : null;
 let store, sync, live = null, shut = false;
 
 const NAMES = [['f/', 'files'], ['n/', 'notes'], ['e/', 'events'], ['s/', 'settings'], ['l/', 'settings']];

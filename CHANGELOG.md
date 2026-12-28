@@ -1,5 +1,9 @@
 # Change log
 
+## 0.1.7 (2026-12-28)
+
+- **Logging in is on for the desktop in the browser.** 13 words open the same desktop on any computer or phone, and it saves online while you work, scrambled first. The desktop is at 0.2.3.
+
 ## 0.1.6 (2026-12-28)
 
 - What the desktop called its mailbox is now called `any-data`, at data.any.network. Its code is in `desktop/data/`, and the screens speak of online storage in all eleven languages. The desktop is at 0.2.2.

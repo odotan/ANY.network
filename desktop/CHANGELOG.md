@@ -1,5 +1,8 @@
 # Change log
 
+## 0.2.3 (Dec 28, 2026)
+**Logging in and saving online are on.** **Get my login** gives 13 words for paper, and they open the same desktop on any computer or phone. Everything saves while you work, scrambled in the browser before it leaves.
+
 ## 0.2.2 (Dec 28, 2026)
 - What was called the mailbox is now called `any-data`, at data.any.network: the online storage where a scrambled copy of a desktop waits for its other devices. Its code is in `data/`, and the screens speak of online storage.
 
