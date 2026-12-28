@@ -1,5 +1,9 @@
 # Change log
 
+## 0.3.1 (Dec 28, 2026)
+- **The 13 words stand in rows of three**, read like a line of text, and **Copy** puts all of them on the clipboard, in order, with a space between. **Log in** takes them pasted in one go, also with line breaks, extra spaces or numbers in between.
+- **Every step of logging in looks like the first screen now**: light blue with dark words, in the same size and with the same buttons, also when the computer is set to dark.
+
 ## 0.3.0 (Dec 28, 2026)
 **It's called OS now, and it lives at any.network/os.** It opens on a phone and a tablet as well as on a computer, so "desktop" was the wrong name. In every language the screens speak of your OS; "desktop" is left only for the screen with the icons.
 

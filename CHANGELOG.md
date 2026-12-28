@@ -1,5 +1,9 @@
 # Change log
 
+## 0.1.13 (2026-12-28)
+
+- ANY OS 0.3.1: the 13 words of a login stand in rows of three with a Copy button, and every step of logging in is as light as the first screen.
+
 ## 0.1.12 (2026-12-28)
 
 - Two of the small shapes on the front page no longer stand behind its words.

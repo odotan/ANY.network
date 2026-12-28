@@ -11,8 +11,8 @@ button, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 h1, h2, p { margin: 0; text-wrap: pretty; }
-.door { position: fixed; inset: 0; z-index: 5; display: grid; overflow: auto; padding: 20px; background: var(--bg); }
-.door:not([data-page=first]) { background: color-mix(in srgb, var(--ink) 45%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+/* The first screen and every step of logging in: one look, always the light one. */
+.door { --bg: var(--light); --ink: var(--dark); color-scheme: light; position: fixed; inset: 0; z-index: 5; display: grid; overflow: auto; padding: 20px; background: var(--bg); color: var(--ink); }
 
 .tongue { --lang-paper: var(--bg); --lang-line: var(--ink); --lang-round: 22px; position: absolute; top: 20px; inset-inline-end: 20px; }
 @media (max-width: 640px) { .tongue { top: 14px; inset-inline-end: 14px; } .tongue .lang::after { display: none; } .tongue .lang, .tongue .lang select { width: 44px; } .tongue .lang select { padding: 0; color: transparent; } .tongue .lang svg { inset-inline-start: 11px; } }
@@ -35,16 +35,21 @@ h1 { font-size: clamp(28px, 5vw, 46px); line-height: 1.08; font-weight: 750; let
 .press { min-height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: var(--ink); color: var(--bg); font-weight: 600; }
 .press.quiet { background: color-mix(in srgb, currentColor 14%, transparent); color: inherit; }
 .press:disabled { opacity: .45; cursor: default; }
-.sheet { margin: auto; width: min(100%, 520px); padding: 26px; border-radius: 26px; background: var(--bg); color: var(--ink); display: grid; gap: 16px; }
-.sheet h2 { font-size: 24px; line-height: 1.2; }
-.words { margin: 0; padding: 0; list-style: none; counter-reset: w; display: grid; grid-auto-flow: column; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(7, auto); gap: 6px 18px; font-size: 19px; font-weight: 600; }
-.words li { counter-increment: w; display: flex; gap: 10px; align-items: baseline; }
-.words li::before { content: counter(w); width: 1.5em; text-align: right; font-size: 14px; font-weight: 500; opacity: .7; font-variant-numeric: tabular-nums; }
-.row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+.sheet { margin: auto; width: min(100%, 580px); padding: 12px 0; display: grid; gap: 20px; font-size: 17px; }
+.page { display: grid; margin: auto; width: 100%; }
+.sheet > .sign { justify-self: center; }
+.sheet h2 { font-size: clamp(26px, 4.4vw, 38px); line-height: 1.1; font-weight: 750; letter-spacing: -.02em; }
+.sheet > :is(h2, p) { text-align: center; text-wrap: balance; }
+.thirteen { position: relative; margin: 6px 0; }
+.words { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); font-size: clamp(19px, 5.2vw, 27px); font-weight: 650; }
+.words li { padding: 15px 0; line-height: 30px; border-top: 2px solid color-mix(in srgb, currentColor 22%, transparent); }
+.words li:last-child { grid-column: 1 / -1; }
+.thirteen .press { position: absolute; right: 0; bottom: 8px; min-width: 110px; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 6px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { min-height: 44px; padding: 0 16px; border-radius: 22px; border: 0; background: color-mix(in srgb, currentColor 14%, transparent); }
 .chip.on { background: var(--ink); color: var(--bg); }
-.ask { display: grid; gap: 8px; }
+.ask { display: grid; gap: 8px; } .ask p { font-weight: 600; }
 .field { position: relative; }
 textarea { width: 100%; padding: 14px 14px 30px; border-radius: 16px; border: 2px solid currentColor; background: transparent; font-size: 18px; line-height: 1.5; resize: none; display: block; }
 textarea::placeholder { color: inherit; opacity: .6; }
@@ -55,8 +60,6 @@ textarea::placeholder { color: inherit; opacity: .6; }
 .tick small { display: block; font-size: 14px; }
 .note:empty { display: none; }
 .note.bad { font-weight: 600; }
-/* A code needs dark squares on a light ground, so its sheet is the light one in both modes. */
-.sheet.light { --bg: var(--light); --ink: var(--dark); }
 .hand { display: grid; grid-template-columns: auto 1fr; gap: 14px 20px; align-items: center; } .hand > p { grid-column: 1 / -1; }
 .code { width: 172px; height: 172px; }
 .address { overflow-wrap: anywhere; }
