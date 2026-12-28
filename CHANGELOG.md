@@ -1,5 +1,9 @@
 # Change log
 
+## 0.1.2 (2026-12-28)
+
+- Tidied a remark in the style sheet. The site looks and works the same.
+
 ## 0.1.1 (2026-12-27)
 
 - ANY OS has a single hexagon as its sign on the front page. The flower of seven hexagons belongs to ANY network.

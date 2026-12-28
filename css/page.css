@@ -1,4 +1,4 @@
-/* The page: a dark card with a light corner that belongs to Automatic for the People. The shapes and places come from Ofir's design. */
+/* The page: a dark card with a light corner that belongs to Automatic for the People. The shapes and places come from the original design. */
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--paper); color-scheme: dark; }
 body { margin: 0; position: relative; padding: calc(var(--edge-y) * var(--u)) calc(var(--edge-x) * var(--u)); color: var(--white); font: 400 max(var(--smallest-text), calc(20 * var(--u))) / 1.45 var(--font); overflow-x: clip; }
