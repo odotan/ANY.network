@@ -1,0 +1,24 @@
+// The way from the desktop to the page around it, which keeps everything and can change the
+// look. Opened alone, without that page, the desktop works as before and keeps its own things.
+import { emitter } from './dom.js';
+
+export const home = (() => { try { return parent !== window && parent.anyHome?.attach(window) || null; } catch { return null; } })();
+const remote = emitter();
+/** on(name, fn): what another device changed, as the whole new value. */
+export const remoteOn = (name, fn) => remote.on((n, v) => n === name && fn(v));
+
+/** Has the desktop load and save through the page around it. */
+export function tie(system) {
+  system.kept = data => /^kept:\w+$/.test(data || '') && home ? home.src(data.slice(5)) : '';
+  if (!home) return;
+  Object.assign(system, { load: home.load, save: home.save, used: home.used, eraseAll() { home.home.erase(); }, restart() { home.home.flush(); location.reload(); } });
+  Object.defineProperty(system, 'keeps', { get: () => home.keeps });
+  navigator.storage?.estimate?.().then(e => { if (e.quota) system.machine = { disk: e.quota, free: e.quota - e.usage }; }).catch(() => {});
+  home.ears.clear(); home.on((name, value) => remote.emit(name, value));
+}
+export const newId = () => 'n' + [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, '0')).join('');
+export const middle = e => { const r = e?.currentTarget?.getBoundingClientRect?.() || e?.target?.getBoundingClientRect?.(); return r && r.width ? [r.left + r.width / 2, r.top + r.height / 2] : [innerWidth / 2, innerHeight / 2]; };
+/** The other look, for menus: {id, name}. */
+export const otherLook = () => { const [id, l] = Object.entries(home.home.LOOKS).find(([k]) => k !== home.look); return { id, ...l }; };
+/** What the desktop's own menus get from here. */
+export const homeItems = () => !home ? [] : [{ t: `Change to ${otherLook().name === 'A Mac' ? 'the Mac look' : 'the Windows look'}`, run: () => home.home.switchTo(otherLook().id) }];

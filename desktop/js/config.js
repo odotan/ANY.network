@@ -1,0 +1,5 @@
+// The one place that says which version this is and where the mailbox is.
+export const VERSION = '0.1.0';
+/** Empty: desktops stay on their device, and a file carries them over. An address: they meet there. */
+export const MAILBOX = '';
+export const LOOKS = { mac: { name: 'A Mac', like: 'Like a Mac', path: 'mac/index.html' }, start: { name: 'Windows', like: 'Like Windows', path: 'start/index.html' } };
