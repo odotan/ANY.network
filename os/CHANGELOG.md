@@ -1,5 +1,8 @@
 # Change log
 
+## 0.4.2 (Dec 28, 2026)
+- Inside the tab on aftpeople.net, the first screen fits without scrolling on a laptop too.
+
 ## 0.4.1 (Dec 28, 2026)
 **A login is 12 words now, by the BIP-39 standard.** The same 128 random bits as before, with the standard's own check, so any BIP-39 tool can check the words. The phrases of 13 words from the first tests no longer open anything on a new device. A device that is logged in stays logged in, and **Get new words** in Settings gives it 12.
 

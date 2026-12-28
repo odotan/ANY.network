@@ -23,7 +23,7 @@ h1, h2, p { margin: 0; text-wrap: pretty; }
 h1 { font-size: clamp(28px, 5vw, 46px); line-height: 1.08; font-weight: 750; letter-spacing: -.02em; }
 .first header p { max-width: 34em; font-size: 17px; }
 .first footer { font-size: 17px; }
-.looks { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: min(100%, max(520px, (100vh - 412px) * 3.3)); margin-inline: auto; }
+.looks { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: min(100%, max(520px, (100vh - 460px) * 3.3)); margin-inline: auto; }
 .look-card { border: 0; padding: 10px 10px 14px; border-radius: 22px; background: var(--ink); color: var(--bg); display: grid; gap: 12px; text-align: center; transition: translate .2s; }
 .look-card img { width: 100%; height: auto; border-radius: 14px; display: block; }
 .look-card b { font-size: 19px; }

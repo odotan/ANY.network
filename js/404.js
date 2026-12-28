@@ -2,7 +2,7 @@
 {
   const { pathname, search, hash } = location, small = pathname.toLowerCase();
   if (small !== pathname) location.replace(small + search + hash);
-  let name = pathname.split('/')[1] || '';
+  let name = pathname.replace(/^\/|\/$/g, '');
   try { name = decodeURIComponent(name); } catch {}
   if (name && name.length <= 24) document.getElementById('what').textContent = LANG('There’s nothing at “{name}” yet', { name });
 }

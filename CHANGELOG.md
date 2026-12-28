@@ -1,5 +1,10 @@
 # Change log
 
+## 0.1.16 (2026-12-28)
+
+- ANY OS 0.4.2: its first screen fits without scrolling inside the tab on aftpeople.net.
+- The page for a missing address names the whole address, so any.network/os/about no longer says that there’s nothing at “os”.
+
 ## 0.1.15 (2026-12-28)
 
 - ANY OS 0.4.1: a login is 12 words now, by the BIP-39 standard, in four rows of three.
