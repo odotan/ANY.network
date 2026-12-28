@@ -9,7 +9,7 @@ import { wm } from './wm.js';
 export const onItsWay = now => !now ? '' : now.way === 'out' ? `Sending “${now.name}”, ${now.done}%` : `Getting “${now.name}”, ${now.done}%`;
 /** { glyph, title, text, loud, go }: loud is worth a word, not only a sign. */
 export function kept() {
-  const api = home?.home; if (!api?.mailbox) return null;
+  const api = home?.home; if (!api?.storage) return null;
   const s = api.state, go = () => wm.open('settings', 'home');
   if (!api.signedIn) return { glyph: 'cloudoff', title: 'Only on this device', text: 'Save it online, and open it anywhere.', loud: true, go: () => api.show('account') };
   if (s.state === 'away') return { glyph: 'cloudoff', title: 'No internet', text: 'What you do here goes online later.', loud: true, go };

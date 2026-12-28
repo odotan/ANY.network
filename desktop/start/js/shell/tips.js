@@ -4,7 +4,7 @@ import { pickFiles } from '../core/bring.js';
 import { narrow, wm } from './wm.js';
 import { shell } from './shell.js';
 
-const login = () => home?.home.mailbox && !home.home.signedIn ? [['cloudup', 'Get your login', 'Your desktop is saved online then, and opens on your other devices.', () => home.home.show('account')]] : [];
+const login = () => home?.home.storage && !home.home.signedIn ? [['cloudup', 'Get your login', 'Your desktop is saved online then, and opens on your other devices.', () => home.home.show('account')]] : [];
 const PHONE = [
   ['get', 'Bring in photos and files', 'They stay as they are, up to 500 MB each.', () => pickFiles('desktop')],
   ['list', 'Menu has the rest', 'At the bottom left: everything the open app can do.'],

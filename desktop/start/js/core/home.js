@@ -23,7 +23,7 @@ export const otherLook = () => { const [id, l] = Object.entries(home.home.LOOKS)
 /** The login in the desktop's own menus. */
 export const loginItems = () => {
   const api = home?.home, open = () => import('../shell/wm.js').then(({ wm }) => wm.open('settings', 'home')); if (!api) return [];
-  if (!api.mailbox) return [{ t: 'My other devices…', glyph: 'share', run: open }];
+  if (!api.storage) return [{ t: 'My other devices…', glyph: 'share', run: open }];
   return api.signedIn ? [{ t: 'My login…', glyph: 'cloud', run: open }, { t: 'Log out…', glyph: 'out', run: () => api.show('leave') }] : [{ t: 'Save online or log in…', glyph: 'cloudup', run: () => api.show('account') }];
 };
 /** What the desktop's own menus get from here. */

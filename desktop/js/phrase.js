@@ -34,7 +34,7 @@ export async function fromWords(list) {
 }
 
 /**
- * The keys of a phrase. `box` is the address of the mailbox and `pass` opens it; neither says
+ * The keys of a phrase. `box` says where its things are kept online, and `pass` opens it; neither says
  * anything about the phrase. `lock` scrambles, and `name` hides what each thing is called.
  * The last two can't be read out again, not even by this page.
  */
@@ -42,6 +42,7 @@ export async function keysOf(secret) {
   const base = await crypto.subtle.importKey('raw', secret, 'HKDF', false, ['deriveBits', 'deriveKey']);
   const how = info => ({ name: 'HKDF', hash: 'SHA-256', salt: enc.encode('ANY OS desktop 1'), info: enc.encode(info) });
   const bits = async (info, n) => hex(new Uint8Array(await crypto.subtle.deriveBits(how(info), base, n)));
+  // These two names are part of the keys. Another name would be another key, so they stay as they were first written.
   return {
     box: await bits('mailbox address', 160), pass: await bits('mailbox pass', 256),
     lock: await crypto.subtle.deriveKey(how('lock'), base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']),
@@ -54,10 +55,10 @@ export const makeKey = () => crypto.getRandomValues(new Uint8Array(16));
 export const keyText = b => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 export const fromKeyText = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 
-/** The name a thing has in the mailbox. */
+/** The name a thing has in the storage. */
 export const hide = async (keys, name) => hex(new Uint8Array(await crypto.subtle.sign('HMAC', keys.name, enc.encode(name))).slice(0, 20));
 
-/** Scrambles bytes for one place in the mailbox. Moved to another place, they no longer open. */
+/** Scrambles bytes for one place in the storage. Moved to another place, they no longer open. */
 export async function seal(keys, id, bytes) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
   return join(iv, new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: enc.encode(id) }, keys.lock, bytes)));

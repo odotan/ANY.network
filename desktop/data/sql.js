@@ -1,4 +1,4 @@
-// The mailbox in a small SQL database: the one inside a Durable Object of Cloudflare, or SQLite on any computer.
+// The storage in a small SQL database: the one inside a Durable Object of Cloudflare, or SQLite on any computer.
 // run(sql, args) -> rows; all([[sql, args], …]) does them together or not at all; claim: see core.js.
 export const TABLES = [
   'CREATE TABLE IF NOT EXISTS boxes (id TEXT PRIMARY KEY, pass TEXT NOT NULL, seq INTEGER NOT NULL, size INTEGER NOT NULL, until INTEGER NOT NULL)',

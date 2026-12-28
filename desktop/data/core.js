@@ -1,4 +1,4 @@
-// The mailbox: what a server does for ANY OS, and all it does. It holds scrambled things under
+// The storage: what a server does for ANY OS, and all it does. It holds scrambled things under
 // scrambled names for whoever has the pass, and says what changed since last time. It never sees
 // a phrase, a file, a name or a setting. This file holds the rules; where things are really kept
 // (Cloudflare, a computer at home, the preview's own page) is given to it as `db`.
@@ -32,7 +32,7 @@ export async function visit(db, ask) {
 async function find(db, box) { const b = await db.box(box); if (!b?.until || b.until < 0 || b.until > Date.now()) return b; await db.erase(box); return null; }
 async function once(db, ask) {
   const { box, pass, since = 0, put = [], drop = [], erase = false, short = false, take = false } = ask || {};
-  if (!OK_ID.test(box) || !OK_PASS.test(pass)) return no(400, 'That isn’t a mailbox.');
+  if (!OK_ID.test(box) || !OK_PASS.test(pass)) return no(400, 'That isn’t a desktop.');
   if (put.length > LIMITS.items || drop.length > LIMITS.items || ![...put, ...drop.map(id => ({ id }))].every(p => OK_ID.test(p.id))) return no(400, 'That can’t be put in.');
   if (put.some(p => !(p.data instanceof Uint8Array) || p.data.length > (short ? 1000 : LIMITS.item)) || short && put.length > 1) return no(413, 'One of these is too big.');
   const proof = await db.sha(pass); let b = await find(db, box), made = false;
@@ -70,7 +70,7 @@ export async function fetchOne(db, { box, pass, id }) {
 /** Whether this pass opens that box. */
 export async function fits(db, box, pass) { const b = OK_PASS.test(pass) && await find(db, box); return !!b && b.until >= 0 && b.pass === await db.sha(pass); }
 
-/** A mailbox in memory: for the preview and for tests. */
+/** Storage in memory: for the preview and for tests. */
 export function memory() {
   const boxes = new Map();
   return {

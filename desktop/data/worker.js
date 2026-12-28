@@ -1,4 +1,4 @@
-// The mailbox on Cloudflare. Each desktop is an object of its own with a small database in it,
+// The storage on Cloudflare. Each desktop is an object of its own with a small database in it,
 // and one more object keeps count of the room they take together. Nothing is written down about
 // who came: no addresses, no times, no logs.
 import { DurableObject } from 'cloudflare:workers';

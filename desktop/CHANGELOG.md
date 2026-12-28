@@ -1,5 +1,8 @@
 # Change log
 
+## 0.2.2 (Dec 28, 2026)
+- What was called the mailbox is now called `any-data`, at data.any.network: the online storage where a scrambled copy of a desktop waits for its other devices. Its code is in `data/`, and the screens speak of online storage.
+
 ## 0.2.1 (Dec 28, 2026)
 - The mailbox is called `anyos-mailbox` on Cloudflare, without the dash inside ANY OS. The desktop looks and works the same.
 

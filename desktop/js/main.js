@@ -3,19 +3,19 @@
 // of ANY OS; they ask this page for everything they load and give it everything they save.
 import { Store, PLACES } from './store.js';
 import { Sync } from './sync.js';
-import { online, nearby } from './mailboxes.js';
+import { online, nearby } from './online.js';
 import { makePhrase, fromWords, tidy, keysOf } from './phrase.js';
 import { offer, accept, arrived } from './hand-over.js';
 import { wrap, unwrap } from './carry.js';
-import { MAILBOX, LOOKS, VERSION, HERE } from './config.js';
+import { STORAGE, LOOKS, VERSION, HERE } from './config.js';
 import { door } from './door.js';
 
 const $ = q => document.querySelector(q), stage = $('#stage'), calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-// In the preview, two devices sit on one page and share the mailbox that page holds.
-const page = (() => { try { return parent !== window && parent.anyMailbox || null; } catch { return null; } })();
+// In the preview, two devices sit on one page and share the storage that page holds.
+const page = (() => { try { return parent !== window && parent.anyStorage || null; } catch { return null; } })();
 const place = page && /^any:(\w+)$/.exec(window.name)?.[1];
-const own = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]mailbox=([^&]+)/.exec(location.search)?.[1];   // only for tests on this computer
-const mailbox = page ? nearby(page) : own ? online(decodeURIComponent(own)) : MAILBOX ? online(MAILBOX) : null;
+const own = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]storage=([^&]+)/.exec(location.search)?.[1];   // only for tests on this computer
+const storage = page ? nearby(page) : own ? online(decodeURIComponent(own)) : STORAGE ? online(STORAGE) : null;
 let store, sync, live = null, shut = false;
 
 const NAMES = [['f/', 'files'], ['n/', 'notes'], ['e/', 'events'], ['s/', 'settings'], ['l/', 'settings']];
@@ -54,12 +54,12 @@ function open(look, from, first) {
 function listen() {
   store.listeners.add(keys => { const names = new Set(keys.map(k => NAMES.find(([p]) => k.startsWith(p))?.[1]).filter(Boolean)); if (store.extra) names.add('files'); for (const f of live?.ears || []) for (const n of names) f(n, store.load(n, live.look)); });
 }
-function begin(s) { store = s; sync = new Sync(store, mailbox, { flush, changed: () => api.changed() }); listen(); }
+function begin(s) { store = s; sync = new Sync(store, storage, { flush, changed: () => api.changed() }); listen(); }
 
 export const api = {
   LOOKS, VERSION, attach(win) { return live?.frame.contentWindow === win ? live : null; },
   changed() { for (const f of live?.eyes || []) f(); },
-  get look() { return live?.look; }, get signedIn() { return !!store?.meta.keys; }, get mailbox() { return mailbox?.address || ''; }, get guest() { return !store.keep; },
+  get look() { return live?.look; }, get signedIn() { return !!store?.meta.keys; }, get storage() { return storage?.address || ''; }, get guest() { return !store.keep; },
   get state() { return { state: sync.state, why: sync.why, at: sync.at, size: sync.size, room: sync.room, now: sync.now, over: Object.keys(sync.over), shut: !!store.meta.shut }; },
   get here() { return HERE(); },
   switchTo(look, from) { if (look !== live?.look && LOOKS[look]) open(look, from); },
@@ -73,8 +73,8 @@ export const api = {
     const r = await fromWords(words); if (!r.ok) return r;
     const was = sync.keys; flush(); windows();
     sync.begin(await keysOf(r.secret)); for (const x of store.recs.values()) if (!x.k.startsWith('d/')) { x.dirty = true; x.seq = 0; store.write(x); }
-    if (was && mailbox) mailbox.visit({ box: was.box, pass: was.pass, erase: true }).catch(() => {});   // the old phrase opens nothing any more
-    if (mailbox) await sync.run(); api.changed(); return { ok: true, secret: r.secret };
+    if (was && storage) storage.visit({ box: was.box, pass: was.pass, erase: true }).catch(() => {});   // the old phrase opens nothing any more
+    if (storage) await sync.run(); api.changed(); return { ok: true, secret: r.secret };
   },
   /** Opens the desktop of a phrase here. file: one that was carried over. mine: false on somebody else's computer. */
   async signIn(text, more) { const r = await fromWords(tidy(text)); return r.ok ? api.enter(r.secret, more) : r; },
@@ -82,10 +82,10 @@ export const api = {
     try {
       const keys = await keysOf(secret), brought = file && await unwrap(file, secret);
       if (!file) {
-        if (!mailbox) return { ok: false, needsFile: true, why: LANG('This phrase is right. Now give me the file you saved on the other device.') };
-        const there = await mailbox.visit({ box: keys.box, pass: keys.pass, since: 1e15 });
+        if (!storage) return { ok: false, needsFile: true, why: LANG('This phrase is right. Now give me the file you saved on the other device.') };
+        const there = await storage.visit({ box: keys.box, pass: keys.pass, since: 1e15 });
         if (there.status === 404) return { ok: false, why: LANG('Nothing is kept under this phrase. Look at the words again, or open the first device so that it can send.') };
-        if (there.status !== 200) throw new Error(LANG(there.body?.why || 'The mailbox doesn’t answer.'));
+        if (there.status !== 200) throw new Error(LANG(there.body?.why || 'Online storage doesn’t answer.'));
       }
       // From here on this device changes over. Whatever somebody made here before comes along.
       flush(); if (live) live.dead = true; sync.pause();
@@ -95,19 +95,19 @@ export const api = {
       for (const [h, b] of brought?.blobs || []) await next.setBlob(h, b);
       for (const x of brought?.recs || []) next.put(x.k, x.v, { t: x.t, seq: 0, dirty: true });
       next.setMeta('keys', keys); next.setMeta('cursor', 0); next.setMeta('sent', []);
-      begin(next); if (mailbox) await sync.run(); if (aside.length) await setAside(aside);
+      begin(next); if (storage) await sync.run(); if (aside.length) await setAside(aside);
       if (store.empty) throw new Error(sync.why || LANG('The desktop didn’t arrive.'));
     } catch (e) { console.warn(e); return { ok: false, why: e.message }; }
     door.close(); open(store.recs.get('x/look')?.v || store.meta.look || 'mac'); return { ok: true };
   },
   /** The same desktop on a phone, without typing: a code to read with its camera, once. */
-  offer: (secret, used) => mailbox && offer(mailbox, secret, used),
-  accept: (key, more) => accept(mailbox, key).then(r => r.ok ? api.enter(r.secret, more) : r),
+  offer: (secret, used) => storage && offer(storage, secret, used),
+  accept: (key, more) => accept(storage, key).then(r => r.ok ? api.enter(r.secret, more) : r),
   /** The whole desktop as one scrambled file. */
   async carry() { flush(); windows(); return wrap(store, store.meta.keys); },
-  /** Takes everything off this device. In the mailbox it stays, and the phrase brings it back. */
+  /** Takes everything off this device. In the storage it stays, and the phrase brings it back. */
   async leave() { flush(); windows(); if (sync.on) { await sync.settle(); if (sync.state !== 'same') return { ok: false, why: LANG('The last changes couldn’t be sent, so nothing was taken away. Try again when you’re online.') }; } shut = true; sync.stop(); live = null; await store.wipe(); location.reload(); return { ok: true }; },
-  async erase() { shut = true; if (sync.keys && mailbox) await mailbox.visit({ box: sync.keys.box, pass: sync.keys.pass, erase: true }).catch(() => {}); live = null; await store.wipe(); location.reload(); },
+  async erase() { shut = true; if (sync.keys && storage) await storage.visit({ box: sync.keys.box, pass: sync.keys.pass, erase: true }).catch(() => {}); live = null; await store.wipe(); location.reload(); },
 };
 /** Files somebody made here before opening another desktop. They come along in a folder of their own. */
 function ownFiles() {
@@ -138,6 +138,6 @@ door.start(api);
 api.begin = (look, from) => { open(look, from, true); navigator.storage?.persist?.().catch?.(() => {}); };
 // Only now can others ask for anything: the first screen is up before a press can come.
 window.anyHome = api;
-const key = arrived(); if (key && mailbox) door.open('arrive', key);
+const key = arrived(); if (key && storage) door.open('arrive', key);
 else if (store.empty && !store.meta.look) door.open('first'); else open(store.meta.look || 'mac');
 export { open };

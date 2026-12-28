@@ -25,7 +25,7 @@ export async function bringIn(list, folder) {
   };
   try { for (const x of list) x.isDirectory || x.isFile ? await walk(x, folder) : await one(x, folder); } catch (e) { console.warn(e); }
   clearTimeout(wait); if (n) shell.note(n === 1 ? '1 file came in' : `${n} files came in`, `In ${files.get(folder)?.name || 'Desktop'}.`, 'files', { brief: true });
-  if (n && !narrow() && home.home.mailbox && !home.home.signedIn && home.home.once('told')) setTimeout(() => shell.note('Only on this device so far', 'With a login, your files are saved online too.', 'welcome', { acts: [['Get my login', () => home.home.show('account')]] }), 2500);
+  if (n && !narrow() && home.home.storage && !home.home.signedIn && home.home.once('told')) setTimeout(() => shell.note('Only on this device so far', 'With a login, your files are saved online too.', 'welcome', { acts: [['Get my login', () => home.home.show('account')]] }), 2500);
   return n;
 }
 /** A drop: folders come whole. This has to be read at once, before the browser lets go of it. */

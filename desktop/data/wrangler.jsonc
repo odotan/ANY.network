@@ -1,11 +1,11 @@
-// How Cloudflare runs the mailbox of ANY OS desktops. It holds no key: whatever comes in is scrambled already.
+// How Cloudflare runs the storage of ANY OS desktops. It holds no key: whatever comes in is scrambled already.
 {
-  "name": "anyos-mailbox",
+  "name": "any-data",
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
   "preview_urls": false,
-  "routes": [{ "pattern": "mailbox.any.network", "custom_domain": true }],
+  "routes": [{ "pattern": "data.any.network", "custom_domain": true }],
   "durable_objects": { "bindings": [{ "name": "DESKTOP", "class_name": "Desktop" }, { "name": "ROOM", "class_name": "Room" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Desktop", "Room"] }],
   "observability": { "enabled": false }

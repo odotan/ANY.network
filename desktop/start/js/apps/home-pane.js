@@ -10,7 +10,7 @@ import { onItsWay } from '../shell/sign.js';
 const row = (title, note, ...acts) => h('div.set-row', h('span', title, note && h('small', note)), h('span.acts', acts));
 const card = (...k) => h('div.set-card', k);
 const SAYS = { moving: s => s.now ? onItsWay(s.now) : 'Saving', same: () => 'Everything is saved online.', waiting: () => 'Saving', away: () => 'No internet. Everything is kept here and goes online later.', stuck: s => `Not saved online yet: ${s.why} It tries again by itself.`, off: () => '' };
-/** The cards while a file carries the desktop over, without a mailbox. */
+/** The cards while a file carries the desktop over, without storage. */
 const byFile = (api, signed) => card(
   !signed && row('On your other devices', 'Get a phrase of 13 words. Typed on another device, it opens this same desktop there.', button('Get my phrase', () => api.show('make'), 'main'), button('I have a phrase', () => api.show('enter'))),
   signed && row('On your other devices', 'Your phrase is set. Save the desktop as one scrambled file, and open it with your phrase on the other device.', button('Save it as a file', () => api.saveFile(), 'main')),
@@ -28,9 +28,9 @@ export function homePane() {
   const api = home.home, box = h('div'), tongue = h('span'); LANG.menu(tongue);
   const draw = () => {
     const signed = api.signedIn;
-    fill(box, (api.mailbox ? byLogin : byFile)(api, signed, api.state),
+    fill(box, (api.storage ? byLogin : byFile)(api, signed, api.state),
       card(row('Bring files in', 'Pictures, films, documents, anything. On a computer you can also drop them on the desktop.', button('Choose files', () => pickFiles('desktop'))),
-        row('Kept on this device', api.guest ? 'Nothing. It’s gone when this tab closes.' : `${sizeText(home.used())} in this browser.`, !api.mailbox && (signed || api.guest) && button('Take it off this device', () => api.show('leave')))),
+        row('Kept on this device', api.guest ? 'Nothing. It’s gone when this tab closes.' : `${sizeText(home.used())} in this browser.`, !api.storage && (signed || api.guest) && button('Take it off this device', () => api.show('leave')))),
       card(row('Language', 'Kept in this browser, for every page of ANY network.', tongue)));
   };
   draw(); const off = home.onState(() => { if (box.isConnected || !box.seen) draw(); else off(); }); setTimeout(() => { box.seen = true; }, 1000);

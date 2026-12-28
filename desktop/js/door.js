@@ -52,7 +52,7 @@ const PAGES = {
     show(); return box;
   },
   made: secret => {
-    if (!api.mailbox) return el('div.sheet', {}, el('h2', {}, LANG('This desktop is yours everywhere')), el('p', {}, LANG('Save your desktop as one file and take it to the other device. There, type your phrase and give it the file.')), el('div.row', {}, press(LANG('Save my desktop as a file'), saveFile, 'quiet'), press(LANG('Done'), () => door.close())));
+    if (!api.storage) return el('div.sheet', {}, el('h2', {}, LANG('This desktop is yours everywhere')), el('p', {}, LANG('Save your desktop as one file and take it to the other device. There, type your phrase and give it the file.')), el('div.row', {}, press(LANG('Save my desktop as a file'), saveFile, 'quiet'), press(LANG('Done'), () => door.close())));
     const head = el('h2', {}, LANG('You’re logged in')), box = el('div.hand'), saved = api.state.state === 'stuck' || api.state.state === 'away' ? LANG('Your desktop goes online as soon as there is a connection.') : LANG('Your desktop is online now, and stays saved while you work.');
     const typed = () => el('p', {}, ...LANG.nodes('On another device, open {address} and log in with your 13 words.', { address: el('b.address', { translate: false, dir: 'ltr' }, api.here) }));
     const show = async () => {
@@ -90,8 +90,8 @@ const PAGES = {
     return el('div.sheet', {}, el('h2', {}, LANG('Log in')), el('p', {}, LANG('Type the 13 words of your desktop. The first four letters of each are enough.')), el('div.field', {}, field, count), chips,
       tick, note, file, el('div.row', {}, press(LANG('Cancel'), back, 'quiet'), give, go));
   },
-  leave: () => { const note = el('p.note', { role: 'status' }); return el('div.sheet', {}, el('h2', {}, api.mailbox ? LANG('Log out on this device?') : LANG('Take your desktop off this device?')), el('p', {}, api.mailbox ? LANG('Your files, notes and settings leave this browser. Your 13 words bring them back, here or anywhere.') : LANG('Your files, notes and settings leave this browser. Without a mailbox, only a file you saved can bring them back.')), note,
-    el('div.row', {}, press(LANG('Cancel'), () => door.close(), 'quiet'), !api.mailbox && press(LANG('Save a file first'), saveFile, 'quiet'), press(api.mailbox ? LANG('Log out') : LANG('Take it off'), work(async () => { say(note, LANG('Sending the last changes.')); const r = await api.leave(); if (!r.ok) say(note, r.why, true); }), 'risk'))); },
+  leave: () => { const note = el('p.note', { role: 'status' }); return el('div.sheet', {}, el('h2', {}, api.storage ? LANG('Log out on this device?') : LANG('Take your desktop off this device?')), el('p', {}, api.storage ? LANG('Your files, notes and settings leave this browser. Your 13 words bring them back, here or anywhere.') : LANG('Your files, notes and settings leave this browser. Without online storage, only a file you saved can bring them back.')), note,
+    el('div.row', {}, press(LANG('Cancel'), () => door.close(), 'quiet'), !api.storage && press(LANG('Save a file first'), saveFile, 'quiet'), press(api.storage ? LANG('Log out') : LANG('Take it off'), work(async () => { say(note, LANG('Sending the last changes.')); const r = await api.leave(); if (!r.ok) say(note, r.why, true); }), 'risk'))); },
 };
 const pickOther = (w, n) => { const s = new Set(); while (s.size < n) { const x = WORDS[Math.floor(Math.random() * WORDS.length)]; if (x !== w) s.add(x); } return [...s]; };
 export async function saveFile() {

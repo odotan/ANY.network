@@ -1,10 +1,10 @@
-// The ways to a mailbox. Each has visit(ask) and one(ask), which answer {status, body}, and
+// The ways to online storage. Each has visit(ask) and one(ask), which answer {status, body}, and
 // live(keys, heard, up), which stays on the line: heard(number) when something changed there, and
 // up(true or false) when the line opens or drops.
 // Another place for the scrambled things is one more function here, and nothing else changes.
-import { toWire, fromWire } from '../mailbox/core.js';
+import { toWire, fromWire } from '../data/core.js';
 
-/** A mailbox on the internet: Cloudflare, or anyone's own computer running mailbox/. */
+/** Storage on the internet: Cloudflare, or anyone's own computer running data/. */
 export const online = address => {
   const talk = async (what, { box, ...ask }, raw) => {
     let r, bytes; try { r = await fetch(`${address}/${box}/${what}`, { method: 'POST', body: toWire(ask), credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' }); bytes = new Uint8Array(await r.arrayBuffer()); } catch { throw new Error(LANG('There is no connection right now.')); }
@@ -23,5 +23,5 @@ export const online = address => {
   };
   return { address, visit: ask => talk('visit', ask), one: ask => talk('one', ask, true), live };
 };
-/** The preview's own mailbox, on the page around the two devices. */
+/** The preview's own storage, on the page around the two devices. */
 export const nearby = page => ({ address: 'this page', visit: page.visit, one: page.one });
