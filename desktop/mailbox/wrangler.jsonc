@@ -1,6 +1,6 @@
 // How Cloudflare runs the mailbox of ANY OS desktops. It holds no key: whatever comes in is scrambled already.
 {
-  "name": "any-os-mailbox",
+  "name": "anyos-mailbox",
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": false,

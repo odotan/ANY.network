@@ -1,5 +1,9 @@
 # Change log
 
+## 0.1.5 (2026-12-28)
+
+- The mailbox behind the desktop is called `anyos-mailbox` on Cloudflare. The desktop is at 0.2.1; nothing in it looks or works differently.
+
 ## 0.1.4 (2026-12-28)
 
 - **The desktop in the browser is at 0.2.0:** it's ready for a login of 13 words that opens the same desktop on any computer or phone, and for saving online while you work. Both are switched on when the mailbox behind them runs. Its own change log says more.

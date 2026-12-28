@@ -1,5 +1,5 @@
 // The one place that says which version this is and where the mailbox is.
-export const VERSION = '0.2.0';
+export const VERSION = '0.2.1';
 /** Empty: desktops stay on their device, and a file carries them over. An address: they meet there. */
 export const MAILBOX = '';
 /** What to type on another device to get here. */

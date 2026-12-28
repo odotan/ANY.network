@@ -1,5 +1,8 @@
 # Change log
 
+## 0.2.1 (Dec 28, 2026)
+- The mailbox is called `anyos-mailbox` on Cloudflare, without the dash inside ANY OS. The desktop looks and works the same.
+
 ## 0.2.0 (Dec 28, 2026)
 **Your own login, and a desktop that saves itself online.** It's switched on as soon as the mailbox it saves to is running. Until then the desktop is kept in the browser, and one scrambled file carries it over.
 

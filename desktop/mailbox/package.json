@@ -1,5 +1,5 @@
 {
-  "name": "any-os-mailbox",
+  "name": "anyos-mailbox",
   "private": true,
   "type": "module",
   "description": "Keeps the desktops of ANY OS the same on every device, without being able to read them",
