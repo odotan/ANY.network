@@ -122,6 +122,9 @@ const PAGES = {
     return sheet(LANG('Log in'), el('p', {}, LANG('Type or paste your 12 words. The first four letters of each are enough.')), wallet(), el('div.field', {}, field, count), chips,
       tick, note, file, el('div.row', {}, press(LANG('Cancel'), back, 'quiet'), api.site && bringIt(note), give, go));
   },
+  /** Without a login, all of it is only here. */
+  fresh: () => { const note = el('p.note', { role: 'status' }); return sheet(LANG('Start over?'), el('p', {}, LANG('Everything made here is gone then: files, notes and settings. It isn’t saved online, so nobody can bring it back.')), note,
+    el('div.row', {}, press(LANG('Cancel'), () => door.close(), 'quiet'), api.storage ? press(LANG('Save it online first'), () => door.open('account'), 'quiet') : press(LANG('Save a file first'), saveFile, 'quiet'), press(LANG('Start over'), work(async () => { const r = await api.leave(); if (!r.ok) say(note, r.why, true); }), 'risk'))); },
   leave: () => { const note = el('p.note', { role: 'status' }); return sheet(api.storage ? LANG('Log out on this device?') : LANG('Take your OS off this device?'), el('p', {}, api.storage ? LANG('Your files, notes and settings leave this browser. Your 12 words bring them back, here or anywhere.') : LANG('Your files, notes and settings leave this browser. Without online storage, only a file you saved can bring them back.')), note,
     el('div.row', {}, press(LANG('Cancel'), () => door.close(), 'quiet'), !api.storage && press(LANG('Save a file first'), saveFile, 'quiet'), press(api.storage ? LANG('Log out') : LANG('Take it off'), work(async () => { say(note, LANG('Sending the last changes.')); const r = await api.leave(); if (!r.ok) say(note, r.why, true); }), 'risk'))); },
 };
@@ -137,6 +140,6 @@ export const door = {
   open(page, arg) { shut(); over = el('div.door', { role: 'dialog', 'aria-modal': 'true', 'data-page': page }, PAGES[page](arg)); document.body.append(over);
     // Around the OS stands the card of aftpeople.net, in dark blue. So the first screen and the login window are the same pair, turned around.
     over.classList.toggle('night', !!(api.part || api.lent)); over.classList.toggle('bare', api.part && !api.look); if (api.part && !api.look) { grown.observe(over.firstChild); measure();  /* out of view, a browser doesn't look by itself */ if (page !== 'first') tell({ top: true }); }
-    (over.querySelector('.press:not(:disabled):not(.quiet)') || over.querySelector('button:not(:disabled)'))?.focus({ preventScroll: true }); if (page !== 'first') over.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 160 }); },
+    (over.querySelector('.press:not(:disabled):not(.quiet):not(.risk)') || over.querySelector('button:not(:disabled)'))?.focus({ preventScroll: true }); if (page !== 'first') over.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 160 }); },
   close(only) { if (over && (!only || over.dataset.page === only)) shut(); },
 };

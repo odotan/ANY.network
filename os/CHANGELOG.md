@@ -1,5 +1,10 @@
 # Change log
 
+## 0.4.4 (Dec 28, 2026)
+**Start over**, for an OS without a login: in Settings under My OS, and in the menu where Log out is for the others. It asks once, offers to save online first, then takes away everything made here and shows the first window again.
+
+- A question that takes something away has Cancel picked at first, so that Enter alone takes nothing away.
+
 ## 0.4.3 (Dec 28, 2026)
 **It can stand right on its tab on aftpeople.net, below the words, with nothing to open first.** The tab asks for it with `part` in the address. The first screen then has no ground of its own, in the same dark blue and light blue as the tab, and is as tall as what stands in it. An open OS is as tall as the view.
 

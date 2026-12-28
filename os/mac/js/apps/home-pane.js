@@ -10,13 +10,15 @@ import { onItsWay } from '../shell/sign.js';
 const row = (title, note, ...acts) => h('div.set-row', h('span', title, note && h('small', note)), h('span.acts', acts));
 const card = (...k) => h('div.set-card', k);
 const SAYS = { moving: s => s.now ? onItsWay(s.now) : 'Saving', same: () => 'Everything is saved online.', waiting: () => 'Saving', away: () => 'No internet. Everything is kept here and goes online later.', stuck: s => `Not saved online yet: ${s.why} It tries again by itself.`, off: () => '' };
+/** Without a login: back to the first window, with nothing in it. */
+const fresh = api => row('Start over', 'Takes away everything made here and shows the first window again.', button('Start over', () => api.show('fresh')));
 /** The cards while a file carries the desktop over, without storage. */
 const byFile = (api, signed) => card(
-  !signed && row('On your other devices', 'Get a phrase of 12 words. Typed on another device, it opens this same OS there.', button('Get my phrase', () => api.show('make'), 'main'), button('I have a phrase', () => api.show('enter'))),
+  !signed && row('On your other devices', 'Get a phrase of 12 words. Typed on another device, it opens this same OS there.', button('Get my phrase', () => api.show('make'), 'main'), button('I have a phrase', () => api.show('enter'))), !signed && fresh(api),
   signed && row('On your other devices', 'Your phrase is set. Save your OS as one scrambled file, and open it with your phrase on the other device.', button('Save it as a file', () => api.saveFile(), 'main')),
   signed && row('Paper lost, or a device?', 'A new phrase takes the place of the old one, which then opens nothing.', button('New phrase', () => api.show('make'))));
 const byLogin = (api, signed, s) => !signed ? card(
-  row(s.shut ? 'You were logged out' : 'Save it online', s.shut ? 'Your phrase was changed or erased on another device. What is here stays here.' : 'It’s only on this device now. With a login it’s saved while you work, and opens on your phone or any computer.', button('Log in', () => api.show('enter')), button('Get my login', () => api.show('make'), 'main'))) : card(
+  row(s.shut ? 'You were logged out' : 'Save it online', s.shut ? 'Your phrase was changed or erased on another device. What is here stays here.' : 'It’s only on this device now. With a login it’s saved while you work, and opens on your phone or any computer.', button('Log in', () => api.show('enter')), button('Get my login', () => api.show('make'), 'main')), fresh(api)) : card(
   row('You’re logged in', SAYS[s.state]?.(s), s.state === 'stuck' && button('Try now', () => api.syncNow()), button('Log out', () => api.show('leave'))),
   s.room > 0 && row('Room online', `${sizeText(s.size)} of ${sizeText(s.room)} used.`),
   s.over.length > 0 && row('Only on the device they came from', 'Some files are too big for the room online. They go there when there is room again.'),

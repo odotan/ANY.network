@@ -1,5 +1,9 @@
 # Change log
 
+## 0.1.18 (2026-12-28)
+
+- ANY OS 0.4.4: **Start over** shows the first window again when nobody is logged in.
+
 ## 0.1.17 (2026-12-28)
 
 - ANY OS 0.4.3: it can stand right on its tab on aftpeople.net, below the words, in the tab's own dark blue, and the page around it scrolls past it.
