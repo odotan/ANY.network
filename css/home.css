@@ -5,5 +5,7 @@ body { background: var(--shade-desk) var(--desk); }
 .sheet .inside { border-radius: var(--round); }
 .name { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font-size: 20px; font-weight: 700; line-height: 1; }
 .name svg { width: 26px; height: 28px; }
+/* os/js/opening.js puts a sign over the empty frame */
+.whole:not(:has(.real)) { position: relative; height: 560px; } .whole .real { position: relative; }
 .foot { margin-top: 20px; }
 @media (max-width: 700px), (max-height: 520px) { .sheet.on.filled::before { inset: 0; border-radius: 0; } }

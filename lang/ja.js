@@ -183,6 +183,8 @@ LANG.words({
 "This phrase is right. Now give me the file you saved on the other device.": "フレーズは合っています。次に、別の端末で保存したファイルを渡してください。",
 "Nothing is kept under this phrase. Look at the words again, or open the first device so that it can send.": "このフレーズで保存されているものはありません。単語をもう一度確かめるか、最初の端末を開いて、そこから送られるのを待ってください。",
 "Your OS didn’t arrive.": "OSが届きませんでした。",
+"Your OS is opening.": "OSを開いています。",
+"Your OS hasn’t opened yet.": "OSがまだ開きません。",
 "The last changes couldn’t be sent, so nothing was taken away. Try again when you’re online.": "最後の変更を送れなかったので、何も消していません。ネットにつながったら、もう一度試してください。",
 "From this device": "この端末から",
 "Every word is one of ours, but together they don’t fit. One is wrong, or two changed places.": "どれもここで使う単語ですが、組み合わせが合いません。ひとつ間違っているか、2つが入れ替わっています。",

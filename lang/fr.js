@@ -183,6 +183,8 @@ LANG.words({
 "This phrase is right. Now give me the file you saved on the other device.": "Cette phrase est la bonne. Maintenant, donne-moi le fichier que tu as enregistré sur l’autre appareil.",
 "Nothing is kept under this phrase. Look at the words again, or open the first device so that it can send.": "Rien n’est gardé sous cette phrase. Regarde encore les mots, ou ouvre le premier appareil pour qu’il puisse envoyer.",
 "Your OS didn’t arrive.": "Ton système n’est pas arrivé.",
+"Your OS is opening.": "Ton système s’ouvre.",
+"Your OS hasn’t opened yet.": "Ton système ne s’est pas encore ouvert.",
 "The last changes couldn’t be sent, so nothing was taken away. Try again when you’re online.": "Les derniers changements n’ont pas pu être envoyés, donc rien n’a été retiré. Réessaie quand tu auras internet.",
 "From this device": "Depuis cet appareil",
 "Every word is one of ours, but together they don’t fit. One is wrong, or two changed places.": "Tous les mots sont dans notre liste, mais ils ne vont pas ensemble. L’un d’eux est faux, ou deux ont changé de place.",

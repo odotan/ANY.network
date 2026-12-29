@@ -8,6 +8,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); c
 :root { --t: env(safe-area-inset-top, 0px); --r: env(safe-area-inset-right, 0px); --b: env(safe-area-inset-bottom, 0px); --l: env(safe-area-inset-left, 0px); }
 #stage { position: fixed; inset: 0; padding: var(--t) var(--r) 0 var(--l); background: var(--ink); }
 .part #stage { padding: 0; background: none; }
+#stage .opening { background: var(--bg); color: var(--ink); } .part #stage .opening { background: none; }
 .look { position: absolute; border: 0; width: calc(100% - var(--l) - var(--r)); height: calc(100% - var(--t)); }
 @media (min-width: 700px) { .look { height: calc(100% - var(--t) - var(--b)); } }
 #stage.rising { z-index: 6; }

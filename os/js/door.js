@@ -232,11 +232,12 @@ export async function saveFile() {
 const shut = () => { grown.disconnect(); leaving?.(); leaving = null; over?.remove(); over = null; };
 export const door = {
   start(a) { api = a; api.saveFile = saveFile; addEventListener('keydown', e => { if (e.key === 'Escape' && over && !/^(first|lend|outside|there)$/.test(over.dataset.page)) { e.preventDefault(); if (!busy) back(); } }); },
-  open(page, arg) { if (page === 'backup' && !api.passkeys.length) page = 'paper'; if (!api.canPasskey) page = { make: 'paper', enter: 'words' }[page] || page; shut(); over = el('div.door', { role: 'dialog', 'aria-modal': 'true', 'data-page': page }, PAGES[page](arg)); document.body.append(over);
+  open(page, arg) { if (page === 'backup' && !api.passkeys.length) page = 'paper'; if (!api.canPasskey) page = { make: 'paper', enter: 'words' }[page] || page; shut(); OPENING.gone(); over = el('div.door', { role: 'dialog', 'aria-modal': 'true', 'data-page': page }, PAGES[page](arg)); document.body.append(over);
     // Around the OS stands the card of aftpeople.net, in dark blue. So the first screen and the login window are the same pair, turned around.
     over.classList.toggle('bare', api.part && !api.look); if (api.part && !api.look) { grown.observe(over.firstChild); measure();  /* out of view, a browser doesn't look by itself */ if (page !== 'first') tell({ top: true }); }
     (over.querySelector('.press:not(:disabled):not(.quiet):not(.risk)') || over.querySelector('button:not(:disabled)'))?.focus({ preventScroll: true }); if (page !== 'first') over.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 160 }); },
   /** Something on it is only there: the words of a new login, or the ones being typed. */
   busy: () => !!over && (/^(paper|made|safe|backup|addkey|there)$/.test(over.dataset.page) || !!over.querySelector('textarea')?.value.trim()),
-  close(only) { if (over && (!only || over.dataset.page === only)) shut(); },
+  close(only) { if (over && (!only || over.dataset.page === only)) { shut(); api.still(); } },
+  get on() { return !!over; },
 };

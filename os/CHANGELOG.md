@@ -1,5 +1,13 @@
 # Change log
 
+## 0.6.1 (Dec 29, 2026)
+**It never stands there empty.** From the first moment it says "Your OS is opening." If it isn't there after ten seconds, or a file of it can't be had, it says that too, with "Try again", and with "Log in" for whoever isn't logged in here.
+
+- "Try again" asks for every file anew, past what the browser kept.
+- Everything of a page is asked for at once. Before, one script led to the next, up to seven in a row, which is slow on a phone.
+- Keeping it for use without internet, and looking for a newer version, starts once there is something to see, so it no longer slows down the first visit.
+- A newer version that waits is taken over in two and a half seconds at most, or the one that is there opens first.
+
 ## 0.6.0 (Dec 29, 2026)
 **Delete my OS if I'm away for** 6 months, 1, 2, 5 or 10 years, in Settings. It starts on Never, and picking a time asks first and names the day. Whenever somebody opens the OS with its login and internet, on any device, the time starts over.
 

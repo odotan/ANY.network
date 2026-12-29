@@ -24,11 +24,30 @@
 <link rel="stylesheet" href="css/home.css">
 <link rel="stylesheet" href="../lang/lang.css">
 <script src="../lang/lang.js"></script>
+<script src="js/opening.js"></script>
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/store.js">
+<link rel="modulepreload" href="js/sync.js">
+<link rel="modulepreload" href="js/phrase.js">
+<link rel="modulepreload" href="js/words.js">
+<link rel="modulepreload" href="js/online.js">
+<link rel="modulepreload" href="data/core.js">
+<link rel="modulepreload" href="js/passkey.js">
+<link rel="modulepreload" href="js/hand-over.js">
+<link rel="modulepreload" href="js/carry.js">
+<link rel="modulepreload" href="js/config.js">
+<link rel="modulepreload" href="js/bring.js">
+<link rel="modulepreload" href="js/door.js">
+<link rel="modulepreload" href="js/qr.js">
 </head>
 <body>
 <div id="stage"></div>
 <noscript>ANY OS needs JavaScript.</noscript>
-<script>LANG.page(); if (parent !== window && /[?&]part\b/.test(location.search)) document.documentElement.classList.add('part', ...(/[?&]part=2/.test(location.search) ? [] : ['dark']));</script>
-<script type="module" src="js/main.js"></script>
+<script>LANG.page(); if (parent !== window && /[?&]part\b/.test(location.search)) document.documentElement.classList.add('part', ...(/[?&]part=2/.test(location.search) ? [] : ['dark']));
+OPENING.show(document.getElementById('stage'), { top: document.documentElement.classList.contains('part') });
+if (parent !== window) parent.postMessage({ opening: true }, '*');
+// What stops the scripts before they are under way. Afterwards they look after themselves.
+for (const it of ['error', 'unhandledrejection']) addEventListener(it, e => { if (!window.anyHome && (e.error || e.reason)) OPENING.late(); });</script>
+<script type="module" src="js/main.js" onerror="OPENING.late()"></script>
 </body>
 </html>

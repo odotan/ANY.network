@@ -183,6 +183,8 @@ LANG.words({
 "This phrase is right. Now give me the file you saved on the other device.": "Фраза верная. Теперь выбери файл, сохранённый на другом устройстве.",
 "Nothing is kept under this phrase. Look at the words again, or open the first device so that it can send.": "По этой фразе ничего не хранится. Проверь слова ещё раз или открой первое устройство, чтобы оно всё отправило.",
 "Your OS didn’t arrive.": "Твоя система не пришла.",
+"Your OS is opening.": "Твоя система открывается.",
+"Your OS hasn’t opened yet.": "Твоя система ещё не открылась.",
 "The last changes couldn’t be sent, so nothing was taken away. Try again when you’re online.": "Последние изменения не отправились, поэтому ничего не убрано. Попробуй снова, когда будет интернет.",
 "From this device": "С этого устройства",
 "Every word is one of ours, but together they don’t fit. One is wrong, or two changed places.": "Все слова из нашего списка, но вместе они не подходят. Одно неверное, или два стоят не на своих местах.",

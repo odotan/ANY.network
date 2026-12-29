@@ -12,6 +12,7 @@ import { WAY, INSTALLED, STORAGE, LOOKS, VERSION, AWAY, HERE, around } from './c
 import { bring, lending, lend, askThere, askedThere, answerThere } from './bring.js';
 import { door, tell } from './door.js';
 
+const within = (what, ms, otherwise) => Promise.race([what, new Promise(r => setTimeout(r, ms, otherwise))]);      // some browsers never answer
 const $ = q => document.querySelector(q), stage = $('#stage'), calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // In the preview, two devices sit on one page and share the storage that page holds.
 const page = (() => { try { return parent !== window && parent.anyStorage || null; } catch { return null; } })();
@@ -65,14 +66,17 @@ function open(look, from, first) {
   Object.assign(frame, { src: LOOKS[look].path, title: LANG(LOOKS[look].title), allow: 'fullscreen; clipboard-write; autoplay' }); frame.className = 'look coming';
   if (old) old.frame.inert = true;
   live = me; told = ''; stage.append(frame);
+  // Whoever just pressed on a look sees it grow from there, unless it takes longer than a moment.
+  const moment = setTimeout(() => door.close('first'), 700); if (!door.on) api.still();
+  frame.onload = () => setTimeout(() => { if (!me.ready_ && live === me) OPENING.late(); }, 1500);      // all of it came, and yet it doesn't run
   me.done = async () => {
-    await new Promise(r => setTimeout(r, 120));
+    clearTimeout(moment); await new Promise(r => setTimeout(r, 120)); if (live !== me) return;      // another one was opened meanwhile
     if (old || from) {
       const [x, y] = from || [innerWidth / 2, innerHeight / 2], far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
       stage.classList.add('rising'); frame.classList.remove('coming');
       if (!calm()) await frame.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${far + 20}px at ${x}px ${y}px)` }], { duration: 620, easing: 'cubic-bezier(.5,0,.2,1)' }).finished.catch(() => {});
-    } else { frame.classList.remove('coming'); if (!calm()) frame.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 }); }
-    old?.frame.remove(); door.close('first'); stage.classList.remove('rising'); frame.contentWindow.focus(); api.changed();
+    } else { frame.classList.remove('coming'); if (!calm()) await frame.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 }).finished.catch(() => {}); }
+    for (const it of stage.querySelectorAll('.look')) if (it !== frame) it.remove(); OPENING.gone(); door.close('first'); stage.classList.remove('rising'); frame.contentWindow.focus(); api.changed();
   };
 }
 function listen() {
@@ -99,6 +103,8 @@ export const api = {
   /** The way out: {site, address}, or null inside another page. */
   get way() { return page || lent || asked ? null : WAY(); },
   async out() { flush(); windows(); if (sync.on) await Promise.race([sync.settle(), new Promise(r => setTimeout(r, 2500))]); location.href = api.way.address; },
+  /** Says that the OS is on its way, as long as nothing else can be seen. Whoever has no login here can log in meanwhile. */
+  still() { if (live && !live.ready_ && !stage.querySelector('.look:not(.coming)')) OPENING.show(stage, { top: part, ways: () => storage && !api.signedIn ? [[LANG('Log in'), () => door.open('enter')]] : [] }); },
   switchTo(look, from) { if (look !== live?.look && LOOKS[look]) open(look, from); },
   /** True the first time only, on this device. */
   once(what) { if (store.meta[what]) return false; store.setMeta(what, true); return true; },
@@ -197,15 +203,18 @@ async function setAside(list) {
   store.tell(['f/' + box]);
 }
 
-/** With the page kept on the device, the desktop opens without internet too. A newer one takes over when the page opens. */
+/** With the page kept on the device, the desktop opens without internet too. A newer one that waits there takes over before anything shows. */
+const kept = !page && 'serviceWorker' in navigator && isSecureContext ? navigator.serviceWorker : null, special = lent || asked || key;      // opened for something, and that comes first
+const take = worker => { kept.addEventListener('controllerchange', () => location.reload(), { once: true }); worker.postMessage('go'); };
+async function newest() {
+  if (!kept?.controller || special) return;
+  try { const reg = await within(kept.getRegistration(), 500); if (reg?.waiting) { take(reg.waiting); await new Promise(r => setTimeout(r, 2500)); } } catch (e) { console.warn(e); }
+}
+/** Keeping it, and looking for a newer one, takes many files. So it starts only once there's something to see. */
 async function offline() {
-  if (page || !('serviceWorker' in navigator) || !isSecureContext) return;
+  if (!kept) return;
   try {
-    const reg = await Promise.race([navigator.serviceWorker.register('sw.js'), new Promise(r => setTimeout(r, 1500))]);
-    if (!reg || !navigator.serviceWorker.controller) return;
-    const take = worker => { navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true }); worker.postMessage('go'); };
-    if (lent || asked || key) return;                             // it was opened for something, and that comes first
-    if (reg.waiting) { take(reg.waiting); return await new Promise(r => setTimeout(r, 4000)); }
+    const had = kept.controller, reg = await kept.register('sw.js'); if (!had || special) return;
     // One that comes while nobody has touched anything yet takes over at once.
     reg.addEventListener('updatefound', () => { const w = reg.installing; w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.userActivation && !navigator.userActivation.hasBeenActive) take(w); }); });
     reg.update().catch(() => {});
@@ -216,9 +225,9 @@ addEventListener('pagehide', () => { if (shut) return; flush(); store?.leave(); 
 document.addEventListener('visibilitychange', () => { if (document.hidden && !shut && store) { flush(); windows(); store.leave(); if (sync.on) sync.run(); } });
 if (framed) { waits(window); touches(window); escapes(window); }
 if (site === null) { door.start(api); door.open('outside'); await new Promise(() => {}); }
-await offline();
+await newest();
 begin(await new Store('any-desktop' + (place ? ':' + place : '')).open());
-if (storage && !page) api.canPasskey = await passkey.can();
+if (storage && !page) api.canPasskey = await within(passkey.can(), 1500, true);
 store.onfull = () => live?.ears.forEach(f => f('full'));
 door.start(api); if (framed) watch();
 api.begin = (look, from) => { open(look, from, true); navigator.storage?.persist?.().catch?.(() => {}); };
@@ -226,4 +235,5 @@ api.begin = (look, from) => { open(look, from, true); navigator.storage?.persist
 window.anyHome = api;
 if (asked) door.open('there', asked); else if (key && storage) door.open('arrive', key); else if (lent) door.open('lend');
 else if (store.empty && !store.meta.look) door.open('first'); else open(store.meta.look || 'mac');
+(async () => { for (let i = 0; i < 40 && live && !live.ready_; i++) await new Promise(r => setTimeout(r, 250)); setTimeout(offline, 500); })();
 export { open };

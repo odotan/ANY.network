@@ -183,6 +183,8 @@ LANG.words({
 "This phrase is right. Now give me the file you saved on the other device.": "यह फ़्रेज़ सही है। अब वह फ़ाइल दीजिए जो आपने दूसरे डिवाइस पर सेव की थी।",
 "Nothing is kept under this phrase. Look at the words again, or open the first device so that it can send.": "इस फ़्रेज़ में कुछ नहीं रखा है। शब्द फिर से देखिए, या पहला डिवाइस खोलिए ताकि वह भेज सके।",
 "Your OS didn’t arrive.": "आपका OS नहीं पहुँचा।",
+"Your OS is opening.": "आपका OS खुल रहा है।",
+"Your OS hasn’t opened yet.": "आपका OS अभी तक नहीं खुला।",
 "The last changes couldn’t be sent, so nothing was taken away. Try again when you’re online.": "आखिरी बदलाव भेजे नहीं जा सके, इसलिए कुछ नहीं हटाया गया। ऑनलाइन होने पर फिर कोशिश कीजिए।",
 "From this device": "इस डिवाइस से",
 "Every word is one of ours, but together they don’t fit. One is wrong, or two changed places.": "हर शब्द हमारा ही है, पर साथ में वे मेल नहीं खाते। एक गलत है, या दो की जगह आपस में बदल गई है।",

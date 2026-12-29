@@ -183,6 +183,8 @@ LANG.words({
 "This phrase is right. Now give me the file you saved on the other device.": "هذه العبارة صحيحة. اختاروا الآن الملف الذي حفظتموه على الجهاز الآخر.",
 "Nothing is kept under this phrase. Look at the words again, or open the first device so that it can send.": "لا شيء محفوظ تحت هذه العبارة. راجعوا الكلمات مرة أخرى، أو افتحوا الجهاز الأول ليتمكن من الإرسال.",
 "Your OS didn’t arrive.": "لم يصل نظامكم.",
+"Your OS is opening.": "نظامكم قيد الفتح.",
+"Your OS hasn’t opened yet.": "لم يُفتح نظامكم بعد.",
 "The last changes couldn’t be sent, so nothing was taken away. Try again when you’re online.": "تعذّر إرسال آخر التغييرات، فلم يُزل شيء. حاولوا مرة أخرى عندما تكونون متصلين بالإنترنت.",
 "From this device": "من هذا الجهاز",
 "Every word is one of ours, but together they don’t fit. One is wrong, or two changed places.": "كل كلمة هي من كلماتنا، لكنها لا تتوافق معًا. إحداها خطأ، أو تبادلت كلمتان مكانيهما.",

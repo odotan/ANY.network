@@ -60,12 +60,13 @@ put('index.html', `<!DOCTYPE html>
 <link rel="stylesheet" href="/shared/shade.css?v=${V}">
 <link rel="stylesheet" href="/css/home.css?v=${V}">
 <script src="/lang/lang.js?v=${V}"></script>
+<script src="/os/js/opening.js?v=${V}"></script>
 </head>
 <body class="project os">
 <main id="sheets">
   ${card}
 </main>
-<script>LANG.page();</script>
+<script>LANG.page(); OPENING.show(document.querySelector('.whole'), { top: true });</script>
 <script src="/js/home.js?v=${V}"></script>
 <script src="/shared/app.js?v=${V}"></script>
 </body>

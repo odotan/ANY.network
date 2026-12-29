@@ -1,5 +1,10 @@
 # Change log
 
+## 0.1.26 (2026-12-29)
+
+- **The front page never stands there empty.** It says that the OS is opening until it is there. If that takes longer than ten seconds, or a file can't be had, it says so, with a button to try again.
+- ANY OS 0.6.1: it opens sooner on a slow connection, because all of its files are asked for at once, and the copy for use without internet is made afterwards.
+
 ## 0.1.25 (2026-12-29)
 
 - ANY OS 0.6.0: whoever wants can have their OS deleted online after 6 months to 10 years in which nobody opens it. It starts on Never.

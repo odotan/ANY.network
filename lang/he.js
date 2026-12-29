@@ -183,6 +183,8 @@ LANG.words({
 "This phrase is right. Now give me the file you saved on the other device.": "המילים נכונות. עכשיו תנו לי את הקובץ ששמרתם במכשיר השני.",
 "Nothing is kept under this phrase. Look at the words again, or open the first device so that it can send.": "לא שמור כלום תחת המילים האלה. בדקו שוב את המילים, או פתחו את המכשיר הראשון כדי שהוא יוכל לשלוח.",
 "Your OS didn’t arrive.": "ה-OS שלכם לא הגיע.",
+"Your OS is opening.": "ה-OS שלכם נפתח.",
+"Your OS hasn’t opened yet.": "ה-OS שלכם עוד לא נפתח.",
 "The last changes couldn’t be sent, so nothing was taken away. Try again when you’re online.": "אי אפשר היה לשלוח את השינויים האחרונים, אז שום דבר לא הוסר. נסו שוב כשיהיה חיבור לאינטרנט.",
 "From this device": "מהמכשיר הזה",
 "Every word is one of ours, but together they don’t fit. One is wrong, or two changed places.": "כל המילים הן מהמילים שלנו, אבל הן לא מתאימות יחד. אחת מהן לא נכונה, או ששתיים התחלפו במקום.",

@@ -183,6 +183,8 @@ LANG.words({
 "This phrase is right. Now give me the file you saved on the other device.": "短语是对的。现在请给我你在另一台设备上存下的文件。",
 "Nothing is kept under this phrase. Look at the words again, or open the first device so that it can send.": "这个短语下没有保存任何东西。请再看看这些词，或者打开第一台设备，让它可以发送。",
 "Your OS didn’t arrive.": "你的系统没有传过来。",
+"Your OS is opening.": "正在打开你的系统。",
+"Your OS hasn’t opened yet.": "你的系统还没有打开。",
 "The last changes couldn’t be sent, so nothing was taken away. Try again when you’re online.": "最后的更改没能发出去，所以什么都没有移除。联网后再试一次。",
 "From this device": "从这台设备",
 "Every word is one of ours, but together they don’t fit. One is wrong, or two changed places.": "每个词都在我们的词表里，但合在一起不对。有一个词错了，或者有两个词换了位置。",
