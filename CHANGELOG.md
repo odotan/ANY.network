@@ -1,5 +1,10 @@
 # Change log
 
+## 0.1.19 (2026-12-29)
+
+- ANY OS 0.4.5: colors of its own, turquoise with nearly black words, for everything before the login and for its sign.
+- It has a way back to aftpeople.net, on its first screen and in its menus, when it's open by itself.
+
 ## 0.1.18 (2026-12-28)
 
 - ANY OS 0.4.4: **Start over** shows the first window again when nobody is logged in.

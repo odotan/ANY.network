@@ -18,7 +18,7 @@ const body = document.body, isHome = () => body.classList.contains('phone-home')
 
 let going = false;
 function goHome() { if (going) return; going = true; closeMenus(); closeOverview(); shell.close?.(); wm.backFromAway(); wm.blur(); body.classList.add('phone-home'); draw(); going = false; }
-const deskMenu = () => [...homeItems(), ...loginItems(), home && { t: 'Bring files in…', glyph: 'get', run: () => pickFiles('desktop') }, '-',
+const deskMenu = () => [...homeItems().map(i => ({ ...i, glyph: 'windows' })), ...loginItems(), home && { t: 'Bring files in…', glyph: 'get', run: () => pickFiles('desktop') }, '-',
   { t: 'Change wallpaper…', glyph: 'picture', run: () => wm.open('settings', 'wallpaper') }, { t: settings.get('mode') === 'dark' ? 'Light' : 'Dark', glyph: 'look', run: () => settings.set('mode', document.documentElement.dataset.mode === 'dark' ? 'light' : 'dark') }, { t: 'Settings', glyph: 'controls', run: () => wm.open('settings') }].filter(Boolean);
 function menu(e) {
   const anchor = e.currentTarget, win = !isHome() && wm.active;

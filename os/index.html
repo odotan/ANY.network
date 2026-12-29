@@ -5,8 +5,7 @@
 <title>ANY OS</title>
 <meta name="description" content="Your own OS in any browser: your files, notes and windows, with the feel of a Mac or of Windows. Open source.">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-<meta name="theme-color" content="#c8d3ea" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1c2840" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#17bebb">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ANY OS">
 <link rel="canonical" href="https://any.network/os/">
@@ -28,7 +27,7 @@
 <body>
 <div id="stage"></div>
 <noscript>ANY OS needs JavaScript.</noscript>
-<script>LANG.page(); if (parent !== window && /[?&]part\b/.test(location.search)) document.documentElement.classList.add('part');</script>
+<script>LANG.page(); if (parent !== window && /[?&]part\b/.test(location.search)) document.documentElement.classList.add('part', ...(/[?&]part=2/.test(location.search) ? [] : ['dark']));</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

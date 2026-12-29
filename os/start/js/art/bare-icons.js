@@ -76,7 +76,7 @@ Object.assign(ICONS, {
     return free(solid(c, night ? '#8fa2c0' : '#a9bbd6', night ? '#3d4b64' : '#50627f', { drop: .4 }) + plate(disc(64, 64, 29), solid(c, '#a9bbd6', '#50627f', { drop: 0 }), { tint: '#eaf2ff', top: .9, low: .5, blur: 3, drop: .3 }) + solid(disc(64, 64, 14), '#6fa8ff', '#2460de', { drop: .2 }));
   },
   welcome(night) {
-    return free(solid(sign(64, 64, 57), ...(night ? ['#eef3ff', '#c8d3ea'] : ['#46608f', '#1c2840']), { drop: .4 }));
+    return free(solid(sign(64, 64, 57), ...(night ? ['#6fe0dc', '#17bebb'] : ['#3b3346', '#110d1c']), { drop: .4 }));
   },
 });
 Object.assign(THINGS, {

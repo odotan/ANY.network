@@ -1,7 +1,6 @@
-/* The page around the desktop. Two colors, and each one's inverse. */
+/* The page around the desktop. Two colors: turquoise, and nearly black for the words. */
 @font-face { font-family: Inter; src: url(../mac/fonts/inter.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
-:root { color-scheme: light dark; --light: #c8d3ea; --dark: #1c2840; --bg: var(--light); --ink: var(--dark); }
-@media (prefers-color-scheme: dark) { :root { --bg: var(--dark); --ink: var(--light); } }
+:root { color-scheme: light; --bg: #17bebb; --ink: #110d1c; }
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font: 16px/1.5 Inter, system-ui, sans-serif; }
@@ -12,11 +11,11 @@ button, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 h1, h2, p { margin: 0; text-wrap: pretty; }
-/* The first screen and every step of logging in: one look, always the light one. */
-.door { --bg: var(--light); --ink: var(--dark); color-scheme: light; position: fixed; inset: 0; z-index: 5; display: grid; overflow: auto; padding: 20px; background: var(--bg); color: var(--ink); }
+/* The first screen and every step of logging in: one look, day and night. */
+.door { position: fixed; inset: 0; z-index: 5; display: grid; overflow: auto; padding: 20px; background: var(--bg); color: var(--ink); }
 
-.door.night { --bg: var(--dark); --ink: var(--light); color-scheme: dark; }
-.night .code { padding: 10px; border-radius: 14px; background: var(--ink); color: var(--bg); }
+/* The tab on aftpeople.net was dark blue until it asked for part=2. This line can go once it does. */
+.part.dark { --bg: #1c2840; --ink: #c8d3ea; }
 /* As a part of another page, this one has no ground of its own and is as tall as what stands in it. */
 .part, .part body { color-scheme: normal; background: none; }
 .door.bare { background: none; overflow: visible; color-scheme: normal; } .bare .looks { width: min(100%, 760px); } .bare .first { gap: 24px; }
@@ -38,6 +37,7 @@ h1 { font-size: clamp(28px, 5vw, 46px); line-height: 1.08; font-weight: 750; let
 .first .note { flex-basis: 100%; text-align: center; }
 .about { flex-basis: 100%; max-width: 40em; text-wrap: balance; text-align: center; font-size: 15px; color: inherit; text-underline-offset: 3px; }
 .first footer { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: center; }
+.first footer .row { margin: 0; gap: 14px; }
 
 .press { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; min-height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: var(--ink); color: var(--bg); font-weight: 600; }
 .press.quiet { background: color-mix(in srgb, currentColor 14%, transparent); color: inherit; }

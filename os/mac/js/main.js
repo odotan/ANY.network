@@ -33,7 +33,7 @@ startDesktop(); wm.start(); startBar(); startDock(); deskWidgets();
 if (!wm.restore() && !system.load('met') && innerWidth >= 700) { wm.open('welcome'); system.save('met', true); }
 startPhone();
 const saveAll = () => { wm.saveNow(); files.saveNow(); };
-home?.ready(saveAll);
+home?.ready(saveAll, () => wm.wins.some(w => w.isDirty));
 addEventListener('pagehide', saveAll); document.addEventListener('visibilitychange', () => document.hidden && saveAll());
 window.claude?.hot?.snapshot?.(() => { saveAll(); return { ok: 1 }; });
 animate($('#dock'), [{ opacity: 0 }, { opacity: 1 }], { duration: 400 });

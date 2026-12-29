@@ -1,17 +1,20 @@
 // The one place that says which version this is and where the storage is.
-export const VERSION = '0.4.4';
+export const VERSION = '0.4.5';
 /** Empty: everything stays on its device, and a file carries them over. An address: they meet there. */
 export const STORAGE = 'https://data.any.network';
 /** What to type on another device to get here. */
 export const HERE = () => (location.host + location.pathname).replace(/(index\.html|\/)$/, '').replace(/\/$/, '');
+/** Where somebody gets from here when the OS has the whole window of the browser: the page it's also on, in the same language. Not for one that was installed as an app. */
+export const WAY = () => parent !== window || navigator.standalone || matchMedia('(display-mode: standalone)').matches ? null : { site: 'aftpeople.net', address: `https://aftpeople.net/?lang=${LANG.now}#any-os` };
 /** The sites that may have the OS in a tab of theirs. */
 const HOSTS = ['https://aftpeople.net'], LOCAL = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 /**
- * Where this page stands: '' on its own, the name of the site around it, or null in a place that isn't one of ours.
+ * Where this page stands: '' on its own or in a page of this site, the name of the other site around it, or null in a place that isn't one of ours.
  * What is kept in a tab of another site is apart from what is kept here, and Safari forgets it when it closes.
  */
 export const around = () => {
   if (parent === window) return '';
+  try { if (parent.location.origin === location.origin) return ''; } catch { /* a page of another site */ }
   const ok = o => HOSTS.includes(o) || LOCAL.test(o) && LOCAL.test(location.origin), KEY = 'any-os-around';
   let up = location.ancestorOrigins ? [...location.ancestorOrigins] : document.referrer ? [new URL(document.referrer).origin] : [];
   try { if (up[0] === location.origin) up = [sessionStorage.getItem(KEY)]; else if (up[0]) sessionStorage.setItem(KEY, up[0]); } catch { /* it asks again next time */ }

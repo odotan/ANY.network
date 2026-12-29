@@ -121,9 +121,9 @@ export const ICONS = {
     const rows = [[38, 76, '#5b9bff', '#2466ea'], [64, 45, '#ffc15c', '#f0871e'], [90, 66, '#6fdf9a', '#1fa35c']], track = rows.map(([y, x, a, b]) => fill(rr(22, y - 5.5, 84, 11, 5.5), night ? '#0a0f18' : '#3a475c', `fill-opacity="${night ? .5 : .3}"`) + solid(rr(22, y - 5.5, x - 22 + 6, 11, 5.5), a, b, { drop: 0, rim: .5 })).join('');
     return tile(night ? ['#55637a', '#1b2230'] : ['#f1f5fb', '#98a7bd'], track + rows.map(([y, x]) => plate(disc(x, y, 12.5), track, { top: .98, low: .7, blur: 3, drop: .36 })).join(''), { lift: night ? .22 : .5 });
   },
-  /* ANY OS: its sign, one hexagon, in our two blues */
+  /* ANY OS: its sign, one hexagon, in its two colors */
   welcome(night) {
-    return tile(night ? ['#eef3ff', '#c8d3ea'] : ['#35497a', '#1c2840'], solid(sign(64, 64, 41), ...(night ? ['#46608f', '#1c2840'] : ['#eef3ff', '#c8d3ea']), { drop: .34 }), { lift: night ? .5 : .22 });
+    return tile(night ? ['#3b3346', '#110d1c'] : ['#6fe0dc', '#17bebb'], solid(sign(64, 64, 41), ...(night ? ['#6fe0dc', '#17bebb'] : ['#3b3346', '#110d1c']), { drop: .34 }), { lift: night ? .5 : .22 });
   },
   /* A lens over a line of words */
   find(night) {

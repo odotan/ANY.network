@@ -49,8 +49,8 @@ const PAGES = {
   first: () => { const note = el('p.note', { role: 'status' }); return el('div.first', {}, !api.part && tongue(),
     el('header', {}, !api.part && [sign(), el('h1', {}, LANG('Your own OS, on any device'))], el('p', {}, LANG('Pick how it should feel. You can change that any time, and everything stays in its place.'))),
     el('div.looks', {}, Object.entries(LOOKS).map(([id, l]) => el('button.look-card', { type: 'button', onclick: e => { const r = e.currentTarget.getBoundingClientRect(); api.begin(id, [r.left + r.width / 2, r.top + r.height / 2]); } }, el('img', { src: `pictures/${id}.webp`, alt: '', width: 960, height: 600 }), el('b', {}, LANG(l.like))))),
-    el('footer', {}, el('span', {}, LANG('Already have your OS?')), api.site ? [bringIt(note), press(LANG('Log in'), () => door.open('enter'), 'quiet')] : press(LANG('Log in'), () => door.open('enter')),
-      api.site ? [note, el('p.about', {}, LANG('What you make here stays in this tab, and some browsers forget it when they close. With a login it’s the same OS here, at {address} and on your phone.', { address: api.here }))] : el('a.about', { href: 'https://aftpeople.net/#any-os' }, LANG('About ANY OS')))); },
+    el('footer', {}, el('span', {}, LANG('Already have your OS?')), api.site ? el('div.row', {}, bringIt(note), press(LANG('Log in'), () => door.open('enter'), 'quiet')) : press(LANG('Log in'), () => door.open('enter')),
+      api.site ? [note, el('p.about', {}, LANG('What you make here stays in this tab, and some browsers forget it when they close. With a login it’s the same OS here, at {address} and on your phone.', { address: api.here }))] : api.way && el('a.about', { href: api.way.address }, LANG('Back to {site}', { site: api.way.site })))); },
 
   /** Somebody else's page has this one inside it. Nothing of anyone's is shown there. */
   outside: () => sheet('ANY OS', el('p', {}, LANG('Your own OS, on any device')), el('div.row', {}, el('a.press', { href: location.pathname, target: '_blank', rel: 'noopener' }, LANG('Open my OS')))),
@@ -136,10 +136,12 @@ export async function saveFile() {
 
 const shut = () => { grown.disconnect(); leaving?.(); leaving = null; over?.remove(); over = null; };
 export const door = {
-  start(a) { api = a; api.saveFile = saveFile; addEventListener('keydown', e => { if (e.key === 'Escape' && over && !/^(first|lend|outside)$/.test(over.dataset.page) && !busy) back(); }); },
+  start(a) { api = a; api.saveFile = saveFile; addEventListener('keydown', e => { if (e.key === 'Escape' && over && !/^(first|lend|outside)$/.test(over.dataset.page)) { e.preventDefault(); if (!busy) back(); } }); },
   open(page, arg) { shut(); over = el('div.door', { role: 'dialog', 'aria-modal': 'true', 'data-page': page }, PAGES[page](arg)); document.body.append(over);
     // Around the OS stands the card of aftpeople.net, in dark blue. So the first screen and the login window are the same pair, turned around.
-    over.classList.toggle('night', !!(api.part || api.lent)); over.classList.toggle('bare', api.part && !api.look); if (api.part && !api.look) { grown.observe(over.firstChild); measure();  /* out of view, a browser doesn't look by itself */ if (page !== 'first') tell({ top: true }); }
+    over.classList.toggle('bare', api.part && !api.look); if (api.part && !api.look) { grown.observe(over.firstChild); measure();  /* out of view, a browser doesn't look by itself */ if (page !== 'first') tell({ top: true }); }
     (over.querySelector('.press:not(:disabled):not(.quiet):not(.risk)') || over.querySelector('button:not(:disabled)'))?.focus({ preventScroll: true }); if (page !== 'first') over.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 160 }); },
+  /** Something on it is only there: the words of a new login, or the ones being typed. */
+  busy: () => !!over && (/^make$|^made$/.test(over.dataset.page) || !!over.querySelector('textarea')?.value.trim()),
   close(only) { if (over && (!only || over.dataset.page === only)) shut(); },
 };

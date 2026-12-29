@@ -7,7 +7,7 @@ import { online, nearby } from './online.js';
 import { makePhrase, fromWords, tidy, keysOf } from './phrase.js';
 import { offer, accept, arrived } from './hand-over.js';
 import { wrap, unwrap } from './carry.js';
-import { STORAGE, LOOKS, VERSION, HERE, around } from './config.js';
+import { WAY, STORAGE, LOOKS, VERSION, HERE, around } from './config.js';
 import { bring, lending, lend } from './bring.js';
 import { door, tell } from './door.js';
 
@@ -18,23 +18,31 @@ const place = page && /^any:(\w+)$/.exec(window.name)?.[1];
 const own = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]storage=([^&]*)/.exec(location.search)?.[1];   // only for tests on this computer; empty means none
 const storage = page ? nearby(page) : own ? online(decodeURIComponent(own)) : STORAGE && own !== '' ? online(STORAGE) : null;
 const site = page ? '' : around();                      // the site this page is a tab of, or ''
-const part = !!site && document.documentElement.classList.contains('part');   // a piece of the page around it, below its words
+const framed = !page && parent !== window;                 // another page is around it, of this site or of another one
+const part = framed && document.documentElement.classList.contains('part');   // a piece of the page around it, below its words
 const lent = lending(), key = arrived();                // what this page was opened for
-let store, sync, live = null, shut = false, made = false;
+let store, sync, live = null, shut = false, made = false, told = '', away = false, touched = -9999;
 
 const NAMES = [['f/', 'files'], ['n/', 'notes'], ['e/', 'events'], ['s/', 'settings'], ['l/', 'settings']];
-/** In a tab of another site, nothing takes the keyboard before somebody has touched the OS: the page around it may be in use. */
-const untouched = () => !!site && navigator.userActivation?.hasBeenActive === false;
+/** Inside another page, nothing takes the keyboard before somebody has touched the OS: the page around it may be in use. */
+const untouched = () => framed && navigator.userActivation?.hasBeenActive === false;
 function waits(win) {
   for (const it of [win, win.HTMLElement.prototype]) { const focus = it.focus; it.focus = function (how) { if (!untouched()) focus.call(it === win ? win : this, how); }; }
 }
+const touches = win => { for (const it of ['pointerdown', 'pointerup', 'keydown', 'input']) win.addEventListener(it, () => { touched = performance.now(); }, true); };
+/** An Escape that nothing here had a use for goes on to the page around, which makes the OS smaller again if it fills the view. */
+const escapes = win => win.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && !e.isComposing && !win.document.fullscreenElement && !(e.target.value && e.target.matches('input'))) tell({ smaller: true }); });
+/** Whether a refresh of the page around the tab would lose something: words of a login on the screen, or a change that isn't saved yet. */
+const holds = () => away || door.busy() || performance.now() - touched < 2000 || !!live && (site && made && !api.signedIn || api.guest || !!live.open_?.() || store.writing.size > 0 || sync.on && sync.state === 'moving');
+/** The page around hears yes or no, and never what it is. */
+function watch() { let was = null; const look = () => { const now = holds(); if (now !== was) tell({ holds: was = now }); }; look(); setInterval(look, 500); }
 /** What one look gets to talk with. When the other look takes over, the old one is no longer heard. */
 function handle(look, frame) {
   const me = { look, frame, ears: new Set(), eyes: new Set(), save_: null, born: Date.now(), home: api,
     load: name => store.load(name, look),
     save(name, v) { if (live !== me || me.dead) return true; const was = store.last, r = store.save(name, v, look); if (store.last !== was && ['files', 'notes', 'events'].includes(name) && Date.now() - me.born > 4000) made = true; return r; },
     on: fn => me.ears.add(fn), onState: fn => { me.eyes.add(fn); return () => me.eyes.delete(fn); },
-    ready(save) { me.save_ = save; me.ready_ = true; me.done?.(); },
+    ready(save, open) { me.save_ = save; me.open_ = open; me.ready_ = true; me.done?.(); },
     src: hash => store.url(hash), has: hash => store.blobs.has(hash), keepFile: f => store.keepBlob(f), blob: hash => store.blobs.get(hash),
     used: () => store.used(), get keeps() { return store.keep; }, version: VERSION };
   return me;
@@ -50,7 +58,7 @@ function open(look, from, first) {
   flush(); store.setMeta('look', look); if (store.recs.get('x/look')?.v !== look && (old || first)) store.put('x/look', look);
   Object.assign(frame, { src: LOOKS[look].path, title: LANG(LOOKS[look].title), allow: 'fullscreen; clipboard-write; autoplay' }); frame.className = 'look coming';
   if (old) old.frame.inert = true;
-  live = me; stage.append(frame);
+  live = me; told = ''; stage.append(frame);
   me.done = async () => {
     await new Promise(r => setTimeout(r, 120));
     if (old || from) {
@@ -67,11 +75,15 @@ function listen() {
 function begin(s) { store = s; sync = new Sync(store, storage, { flush, changed: () => api.changed() }); listen(); }
 
 export const api = {
-  LOOKS, VERSION, site, part, attach(win) { if (live?.frame.contentWindow !== win) return null; if (site) { waits(win); win.document.documentElement.classList.add('tabbed'); } return live; },
-  changed() { for (const f of live?.eyes || []) f(); },
+  LOOKS, VERSION, site, part, attach(win) { if (live?.frame.contentWindow !== win) return null; if (framed) { waits(win); touches(win); escapes(win); win.document.documentElement.classList.add('tabbed'); } return live; },
+  /** Only what is new is told: redrawing a bar under somebody's finger would lose the press. */
+  changed() { const { at, ...now } = api.state, news = JSON.stringify([now, api.signedIn, api.look]); if (news === told) return; told = news; for (const f of live?.eyes || []) f(); },
   get look() { return live?.look; }, get signedIn() { return !!store?.meta.keys; }, get storage() { return storage?.address || ''; }, get guest() { return !store.keep; },
   get state() { return { state: sync.state, why: sync.why, at: sync.at, size: sync.size, room: sync.room, now: sync.now, over: Object.keys(sync.over), shut: !!store.meta.shut }; },
   get here() { return HERE(); },
+  /** The way out: {site, address}, or null inside another page. */
+  get way() { return page || lent ? null : WAY(); },
+  async out() { flush(); windows(); if (sync.on) await Promise.race([sync.settle(), new Promise(r => setTimeout(r, 2500))]); location.href = api.way.address; },
   switchTo(look, from) { if (look !== live?.look && LOOKS[look]) open(look, from); },
   /** True the first time only, on this device. */
   once(what) { if (store.meta[what]) return false; store.setMeta(what, true); return true; },
@@ -114,7 +126,7 @@ export const api = {
   offer: (secret, used) => storage && offer(storage, secret, used),
   accept: (key, more) => accept(storage, key).then(r => r.ok ? api.enter(r.secret, more) : r),
   /** In a tab of another site: the login comes over from this page's own address, in a window that asks first. */
-  bring: () => bring(site, keys => api.enter(null, { keys })), lend: () => lend(store.meta.keys), get lent() { return lent; }, get any() { return !store.empty || !!store.meta.look; },
+  bring: () => { away = true; return bring(site, keys => api.enter(null, { keys })).finally(() => { away = false; }); }, lend: () => lend(store.meta.keys), get lent() { return lent; }, get any() { return !store.empty || !!store.meta.look; },
   /** The whole desktop as one scrambled file. */
   async carry() { flush(); windows(); return wrap(store, store.meta.keys); },
   /** Takes everything off this device. In the storage it stays, and the phrase brings it back. */
@@ -150,12 +162,12 @@ async function offline() {
 addEventListener('beforeunload', e => { if (site && made && !api.signedIn && !shut) e.preventDefault(); });   // only a login keeps it
 addEventListener('pagehide', () => { if (shut) return; flush(); store?.leave(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && !shut && store) { flush(); windows(); store.leave(); if (sync.on) sync.run(); } });
-if (site) waits(window);
+if (framed) { waits(window); touches(window); escapes(window); }
 if (site === null) { door.start(api); door.open('outside'); await new Promise(() => {}); }
 await offline();
 begin(await new Store('any-desktop' + (place ? ':' + place : '')).open());
 store.onfull = () => live?.ears.forEach(f => f('full'));
-door.start(api);
+door.start(api); if (framed) watch();
 api.begin = (look, from) => { open(look, from, true); navigator.storage?.persist?.().catch?.(() => {}); };
 // Only now can others ask for anything: the first screen is up before a press can come.
 window.anyHome = api;

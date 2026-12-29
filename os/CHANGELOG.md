@@ -1,5 +1,15 @@
 # Change log
 
+## 0.4.5 (Dec 29, 2026)
+**Colors of its own: turquoise with nearly black words**, for everything before the login and for its sign. They are from Peachy Aquarium, one of [Media.io's palettes](https://www.media.io/color-palette/orange-turquoise-color-palette.html). The OS itself looks as before.
+
+**A way back.** Opened by itself, the OS has "Back to aftpeople.net" on its first screen and in its menus, in the same language. What was changed last is saved before it goes.
+
+- Inside another page, Escape makes it smaller again when nothing in the OS has a use for the key.
+- It tells the page around it when a refresh would lose something, like the 12 words of a new login or a change that isn't saved yet. It says only yes or no.
+- The bar no longer redraws itself every time the storage is asked for news, so a press there is never lost.
+- On a phone, **Open it here** and **Log in** stand side by side on the first screen, and the line for the other look has a sign in the menu like the lines below it.
+
 ## 0.4.4 (Dec 28, 2026)
 **Start over**, for an OS without a login: in Settings under My OS, and in the menu where Log out is for the others. It asks once, offers to save online first, then takes away everything made here and shows the first window again.
 
