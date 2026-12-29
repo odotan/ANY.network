@@ -2,7 +2,7 @@
 import { h, fill } from '../core/dom.js';
 import { home, middle } from '../core/home.js';
 import { settings } from '../core/settings.js';
-import { button } from '../ui/parts.js';
+import { button, pick } from '../ui/parts.js';
 import { sizeText } from '../ui/fileview.js';
 import { pickFiles } from '../core/bring.js';
 import { onItsWay } from '../shell/sign.js';
@@ -24,13 +24,17 @@ const byLogin = (api, signed, s) => !signed ? card(
   s.over.length > 0 && row('Only on the device they came from', 'Some files are too big for the room online. They go there when there is room again.'),
   row('On your other devices', h('span', LANG.nodes('On another device, open {address} and log in.', { address: h('b', { translate: 'no' }, api.here) }))),
   !api.noPaper && row('Paper lost, or a device?', api.passkeys.length ? 'New words take the place of the old ones, which then open nothing. Your passkeys have to be added again.' : 'New words take the place of the old ones, which then open nothing.', button('Get new words', () => api.show('paper'))),
+  s.away !== undefined && row('Delete my OS if I’m away for', s.away ? LANG('It would be deleted online on {day}. Each time you open it with internet, the time starts over.', { day: new Date(s.ends).toLocaleDateString(LANG.local, { dateStyle: 'medium' }) }) : 'It’s deleted online when nobody opens it for that long. Without a pick, that never happens.', awayFor(api, s.away)),
   row('A copy to keep', 'Your whole OS in one scrambled file. Only your 12 words open it.', button('Save it as a file', () => api.saveFile())));
+/** Picking a time asks first, so the button goes on showing what is so. */
+const awayFor = (api, now) => { const el = pick(Object.entries(api.AWAY).map(([days, t]) => [+days, t]), now, v => { el.set(now); if (v !== now) api.show('away', v); }, 'Delete my OS if I’m away for'); return el; };
 /** The passkeys of this OS, and the way to the words of one that has none on paper. */
 const PASSKEYS = 'Log in with your face, your finger or your device’s own code.';
 const byPasskey = api => {
-  const list = api.passkeys; if (!api.canPasskey && !list.length) return card(row('Passkeys', 'Passkeys don’t open an OS in this browser yet. The 12 words do.'));
-  return card(api.noPaper && row('Back up to 12 words', h('span', h('span', 'If your passkey is ever lost, only these words open your OS.'), ' ', h('b', 'If you lose both, your data can’t be recovered.')), button('Back up', () => api.show('backup'), 'main')),
-    api.noPaper && row('Passkey lost?', 'As long as you’re logged in here, new words can still open your OS. Passkeys then have to be added again.', button('Get new words', () => api.show('paper'))),
+  const list = api.passkeys, none = api.noPaper && !list.length; if (!none && !api.canPasskey && !list.length) return card(row('Passkeys', 'Passkeys don’t open an OS in this browser yet. The 12 words do.'));
+  return card(none && row('Back up to 12 words', 'Only this device opens your OS now. Write down 12 words.', button('Get new words', () => api.show('paper'), 'main')),
+    api.noPaper && !none && row('Back up to 12 words', h('span', h('span', 'If your passkey is ever lost, only these words open your OS.'), ' ', h('b', 'If you lose both, your data can’t be recovered.')), button('Back up', () => api.show('backup'), 'main')),
+    api.noPaper && !none && row('Passkey lost?', 'As long as you’re logged in here, new words can still open your OS. Passkeys then have to be added again.', button('Get new words', () => api.show('paper'))),
     row('Passkeys', PASSKEYS, api.canPasskey && button('Add a passkey', () => api.show('addkey'))),
     ...list.map(k => row(k.where ? h('span', { translate: 'no' }, k.where) : 'Passkey', LANG('Made on {day}', { day: new Date(k.made).toLocaleDateString(LANG.local, { dateStyle: 'medium' }) }), button('Take away', () => api.show('dropkey', k.id)))));
 };

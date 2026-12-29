@@ -1,5 +1,12 @@
 # Change log
 
+## 0.6.0 (Dec 29, 2026)
+**Delete my OS if I'm away for** 6 months, 1, 2, 5 or 10 years, in Settings. It starts on Never, and picking a time asks first and names the day. Whenever somebody opens the OS with its login and internet, on any device, the time starts over.
+
+- When the day comes, the storage erases the OS and leaves nothing of it. The passkeys' own places go up to a month later, so that none of them ever goes before the OS does.
+- A device that still has the OS puts it online again when it's opened. If its passkeys are gone by then, it says that no login is left and gives new words.
+- For this the storage keeps the number of days and the day of the last visit, only for those who pick a time. Nobody else's visits are written down, as before.
+
 ## 0.5.1 (Dec 29, 2026)
 **It says plainly what can't be undone.** Without the passkey and without the 12 words, nothing can be done and the data can't be recovered. That stands on the page after signing up with a passkey, on the page with the words, in Settings, and on the phone's "Not backed up yet".
 

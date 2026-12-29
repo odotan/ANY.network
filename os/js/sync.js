@@ -3,6 +3,7 @@
 import { hide, seal, unseal, pack, unpack } from './phrase.js';
 
 const PIECE = 1_000_000, HANDS = 3;                   // bigger things travel in pieces, a few at a time
+const SPARE = 30;                                     // days that a passkey's box outlives the desktop, so that it never goes first
 const LATER = 1200, LOOK = [10000, 45000, 900000];    // after a change; and every so often: more often while things change, rarely when the storage says so itself
 const KEPT = /^kept:(\w+)/, hashOf = v => KEPT.exec(v?.data || '')?.[1];
 /** Does all of the work, a few at a time. */
@@ -24,7 +25,7 @@ export class Sync {
 
   /** The storage knocks when another device put something in. */
   listen() { this.hangUp?.(); this.heard = 0; this.hangUp = this.storage.live?.(this.keys, n => { this.heard = n; if (n > (this.store.meta.cursor || 0) && !this.busy) this.soon(50); }, up => { this.line = up; if (up) this.soon(0); }); }
-  begin(keys) { this.keys = keys; this.names.clear(); for (const [k, v] of Object.entries({ keys, cursor: 0, sent: [], gone: undefined, shut: undefined })) this.store.setMeta(k, v); if (this.on) this.listen(); }
+  begin(keys) { this.keys = keys; this.names.clear(); for (const [k, v] of Object.entries({ keys, cursor: 0, sent: [], gone: undefined, shut: undefined, tended: undefined })) this.store.setMeta(k, v); if (this.on) this.listen(); }
   pause() { clearTimeout(this.timer); this.hangUp?.(); this.hangUp = null; this.line = false; this.keys = null; }
   stop() { this.pause(); for (const k of ['keys', 'cursor', 'sent', 'gone', 'size', 'room']) this.store.setMeta(k, undefined); this.say('off'); }
   async id(name) { if (!this.names.has(name)) this.names.set(name, await hide(this.keys, name)); return this.names.get(name); }
@@ -68,8 +69,18 @@ export class Sync {
       store.setMeta('cursor', body.seq); this.measure(body);
       if (changed.length || store.extra) store.tell(changed);
       this.roomAgain(); this.getFiles();
-      const wait = new Set(this.waiting()); if (!body.more && !this.dirty.some(r => !wait.has(r)) && !(store.meta.gone || []).length) return;
+      const wait = new Set(this.waiting()); if (!body.more && !this.dirty.some(r => !wait.has(r)) && !(store.meta.gone || []).length) return this.tend(body);
     }
+  }
+  /** After how many days without a visit the storage erases this desktop, as its owner picked. 0 is never. */
+  get wish() { return this.store.recs.get('x/away')?.v || 0; }
+  /** Tells the storage, and once a day also the boxes of the passkeys, which would be left alone otherwise. */
+  async tend({ away }) {
+    const { store, keys, wish } = this; if (away === undefined) return;      // a storage that can't do it
+    if (away !== wish) { const { status, body } = await this.storage.visit({ box: keys.box, pass: keys.pass, since: 1e15, away: wish }); if (status !== 200) throw new Error(LANG(body?.why || 'Online storage doesn’t answer.')); this.measure(body); }
+    const now = wish ? `${wish} ${new Date().toISOString().slice(0, 10)}` : 'never', was = store.meta.tended; if (was === now || !was && !wish) return;
+    const lost = []; for (const r of store.under('p/').filter(r => r.v)) { const { status, body } = await this.storage.visit({ box: r.v.box, pass: r.v.pass, since: 1e15, away: wish && wish + SPARE }); if (status === 404 || status === 410) lost.push(r.k); else if (status !== 200) throw new Error(LANG(body?.why || 'Online storage doesn’t answer.')); }
+    if (this.keys !== keys) return; store.setMeta('tended', now); if (lost.length) this.home.lost(lost);
   }
 
   /* ---- what is in bigger files ---- */
@@ -79,7 +90,7 @@ export class Sync {
     const blob = await (await fetch(d)).blob(), hash = await this.store.keepBlob(blob); if (this.store.recs.get(r.k) !== r) return;
     this.store.put(r.k, { ...r.v, data: 'kept:' + hash, size: blob.size, type: blob.type }); this.store.refs.delete(r.k); this.store.tell([r.k]);
   }
-  measure({ size, room }) { if (size === undefined) return; this.size = size; this.room = room; this.store.setMeta('size', size); this.store.setMeta('room', room); }
+  measure({ size, room, away, ends }) { if (size === undefined) return; Object.assign(this, { away, ends }); this.size = size; this.room = room; this.store.setMeta('size', size); this.store.setMeta('room', room); }
   get sent() { const list = this.store.meta.sent || []; if (this.sentList !== list) { this.sentList = list; this.sentSet = new Set(list); } return this.sentSet; }
   /** Files too big for the room online. They stay on the device they came from, and every device knows it. */
   get over() { return this.store.recs.get('x/over')?.v || {}; }

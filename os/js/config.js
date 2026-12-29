@@ -1,5 +1,5 @@
 // The one place that says which version this is and where the storage is.
-export const VERSION = '0.5.1';
+export const VERSION = '0.6.0';
 /** Empty: everything stays on its device, and a file carries them over. An address: they meet there. */
 export const STORAGE = 'https://data.any.network';
 /** What to type on another device to get here. */
@@ -23,3 +23,5 @@ export const around = () => {
   return up.length && up.every(ok) ? new URL(up[0]).hostname : null;
 };
 export const LOOKS = { mac: { name: 'A Mac', like: 'Like a Mac', title: 'ANY OS, like a mac', path: 'mac/index.html' }, start: { name: 'Windows', like: 'Like Windows', title: 'ANY OS, like windows', path: 'start/index.html' } };
+/** How long an OS can be left alone before the storage erases it: days, and how it's said. */
+export const AWAY = { 0: 'Never', 183: '6 months', 365: '1 year', 731: '2 years', 1827: '5 years', 3653: '10 years' };

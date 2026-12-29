@@ -1,5 +1,9 @@
 # Change log
 
+## 0.1.25 (2026-12-29)
+
+- ANY OS 0.6.0: whoever wants can have their OS deleted online after 6 months to 10 years in which nobody opens it. It starts on Never.
+
 ## 0.1.24 (2026-12-29)
 
 - ANY OS 0.5.1: it says plainly that without the passkey and without the 12 words the data can't be recovered, on the page after signing up, on the page with the words and in Settings.

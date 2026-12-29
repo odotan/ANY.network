@@ -1,9 +1,10 @@
 // The storage on Cloudflare. Each desktop is an object of its own with a small database in it,
 // and one more object keeps count of the room they take together. Nothing is written down about
-// who came: no addresses, no times, no logs.
+// who came: no addresses, no times, no logs. Only a desktop that asked to be erased when nobody
+// opens it for long has the day of its last visit kept with it.
 import { DurableObject } from 'cloudflare:workers';
 import { answer, boxOf } from './answer.js';
-import { fits, LIMITS } from './core.js';
+import { fits, lapse, LIMITS, DAY } from './core.js';
 import { sqlBox, TABLES } from './sql.js';
 
 export default {
@@ -13,13 +14,17 @@ export default {
 /** One desktop. An address that nobody uses leaves nothing behind: the tables come with the first thing put in. */
 export class Desktop extends DurableObject {
   constructor(ctx, env) {
-    super(ctx, env); const { sql } = ctx.storage, run = (q, args) => sql.exec(q, ...args).toArray(), there = () => run("SELECT 1 FROM sqlite_master WHERE name = 'boxes'", []).length;
+    super(ctx, env); const { sql } = ctx.storage, run = (q, args) => sql.exec(q, ...args).toArray(), there = () => run("SELECT 1 FROM sqlite_master WHERE name = 'boxes'", []).length, whole = () => { for (const t of TABLES) run(t, []); }; let ready = false;
     const db = sqlBox({ run: async (q, args) => run(q, args), all: async list => ctx.storage.transactionSync(() => { for (const [q, args] of list) run(q, args); }), claim: (box, steps) => env.ROOM.get(env.ROOM.idFromName('all')).claim(box, steps) });
-    this.db = { ...db,
-      box: async id => there() ? db.box(id) : null,
-      async make(id, b) { for (const t of TABLES) run(t, []); if (b.until) await ctx.storage.setAlarm(b.until); return db.make(id, b); },
-      async erase() { await ctx.storage.deleteAlarm(); await ctx.storage.deleteAll(); },
-      async shut(id) { const { pass } = await db.box(id); await ctx.storage.deleteAll(); for (const t of TABLES) run(t, []); await db.make(id, { pass, until: -1 }); } };
+    this.db = { ...db, ids: () => there() ? run('SELECT id FROM boxes', []).map(r => r.id) : [],
+      // A box from before the table for its last visit gets it here, once.
+      async box(id) { if (!there()) return null; if (!ready) { whole(); ready = true; } return db.box(id); },
+      async make(id, b) { whole(); if (b.until) await ctx.storage.setAlarm(b.until); return db.make(id, b); },
+      async erase() { ready = false; await ctx.storage.deleteAlarm(); await ctx.storage.deleteAll(); },
+      async stay(id, away, seen) { const at = seen + away * DAY, had = await ctx.storage.getAlarm(); await db.stay(id, away, seen); if (!away) await ctx.storage.deleteAlarm(); else if (had === null || at < had) await this.look(at); },
+      /** The clock wakes it on that day, and once a month before, so that nothing hangs on one alarm that waits for years. */
+      look: at => ctx.storage.setAlarm(Math.min(at, Date.now() + 30 * DAY)),
+      async shut(id) { const { pass } = await db.box(id); await ctx.storage.deleteAlarm(); await ctx.storage.deleteAll(); whole(); await db.make(id, { pass, until: -1 }); } };
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('?', '!'));
   }
   async fetch(request) {
@@ -33,8 +38,14 @@ export class Desktop extends DurableObject {
   knock(n) { for (const s of this.ctx.getWebSockets()) try { s.send(String(n)); } catch { /* it just left */ } }
   webSocketMessage() { /* nobody has to say anything */ }
   webSocketClose(s) { try { s.close(); } catch { /* closed already */ } }
-  /** The few minutes of a short box are over. */
-  async alarm() { await this.ctx.storage.deleteAll(); }
+  /** The few minutes of a short box are over, or it's time to look whether anybody still comes to a desktop. */
+  alarm() {
+    return this.ctx.blockConcurrencyWhile(async () => {
+      const [box] = this.db.ids(), b = box && await this.db.box(box); if (!b) return;
+      if (b.until > 0) return this.db.erase(box);
+      const at = await lapse(this.db, box); if (at) await this.db.look(at);
+    });
+  }
 }
 
 /** How much room each desktop has taken, in steps, so that all of them together stay within what is free. */

@@ -2,7 +2,7 @@
 // place to type it. One box for each, the same on every device and in both looks.
 import { WORDS } from './words.js';
 import { COUNT, starting, tidy, isWord } from './phrase.js';
-import { LOOKS } from './config.js';
+import { LOOKS, AWAY } from './config.js';
 import { qrPath } from './qr.js';
 
 let api, over = null, busy = false, leaving = null;
@@ -206,7 +206,21 @@ const PAGES = {
       el('p', {}, api.signedIn ? LANG('What is opened there is kept apart from the browser, so you log in there once more. Then it’s the same OS in both.') : LANG('What is opened there is kept apart from the browser. With a login, it’s the same OS in both.')),
       el('div.row', {}, press(LANG('Back'), back, 'quiet'), copy, !api.signedIn && api.storage && press(LANG('Get my login'), () => door.open('make'))));
   },
-  leave: () => { const note = el('p.note', { role: 'status' }); return sheet(api.storage ? LANG('Log out on this device?') : LANG('Take your OS off this device?'), el('p', {}, api.storage ? api.noPaper ? LANG('Your files, notes and settings leave this browser. Only your passkey brings them back, because the 12 words aren’t on paper yet.') : LANG('Your files, notes and settings leave this browser. Your login brings them back, here or anywhere.') : LANG('Your files, notes and settings leave this browser. Without online storage, only a file you saved can bring them back.')), note,
+  /** The storage erases an OS that nobody opens for so many days, if its owner wants that. 0 takes it back, and that needs no question. */
+  away: days => {
+    const note = el('p.note', { role: 'status' }), day = new Date((Math.ceil(Date.now() / 864e5) + days) * 864e5).toLocaleDateString(LANG.local, { dateStyle: 'long' });
+    const go = press(days ? LANG('Turn it on') : LANG('Try again'), work(async () => { say(note, LANG('One moment.')); const r = await api.awayFor(days); if (r.ok) return back(); say(note, r.why, true); }), days ? 'risk' : '');
+    if (!days) setTimeout(() => go.click());
+    return sheet(days ? LANG('Delete your OS if you’re away for {time}?', { time: LANG(AWAY[days]) }) : LANG('Never delete it by itself'), !!days && [
+      el('p', {}, LANG('If nobody opens it with your login for that long, the copy online is deleted, and your passkeys open nothing any more.'), ' ', el('b', {}, LANG('Then only a device that still has it can bring it back.'))),
+      el('p', {}, LANG('Today, that day would be {day}. Each time you open it with internet, on any device, the time starts over. Using it without internet doesn’t count.', { day })),
+      el('p', {}, LANG('A device that still has your OS puts it online again when you open it there.')),
+      el('p.about', {}, LANG('For this, the storage keeps how long you picked and the day of the last visit, and nothing else about you.'))], note,
+      el('div.row', {}, press(LANG('Cancel'), back, 'quiet'), go));
+  },
+  leave: () => {
+    if (api.noPaper && !api.passkeys.length) return sheet(LANG('First, back up to 12 words'), el('p', {}, LANG('Only this device opens your OS now. Write down 12 words.')), el('div.row', {}, press(LANG('Cancel'), back, 'quiet'), press(LANG('Get new words'), () => door.open('paper'))));
+    const note = el('p.note', { role: 'status' }); return sheet(api.storage ? LANG('Log out on this device?') : LANG('Take your OS off this device?'), el('p', {}, api.storage ? api.noPaper ? LANG('Your files, notes and settings leave this browser. Only your passkey brings them back, because the 12 words aren’t on paper yet.') : LANG('Your files, notes and settings leave this browser. Your login brings them back, here or anywhere.') : LANG('Your files, notes and settings leave this browser. Without online storage, only a file you saved can bring them back.')), note,
     el('div.row', {}, press(LANG('Cancel'), () => door.close(), 'quiet'), !api.storage && press(LANG('Save a file first'), saveFile, 'quiet'), press(api.storage ? LANG('Log out') : LANG('Take it off'), work(async () => { say(note, LANG('Sending the last changes.')); const r = await api.leave(); if (!r.ok) say(note, r.why, true); }), 'risk'))); },
 };
 const pickOther = (w, n) => { const s = new Set(); while (s.size < n) { const x = WORDS[Math.floor(Math.random() * WORDS.length)]; if (x !== w) s.add(x); } return [...s]; };
@@ -218,7 +232,7 @@ export async function saveFile() {
 const shut = () => { grown.disconnect(); leaving?.(); leaving = null; over?.remove(); over = null; };
 export const door = {
   start(a) { api = a; api.saveFile = saveFile; addEventListener('keydown', e => { if (e.key === 'Escape' && over && !/^(first|lend|outside|there)$/.test(over.dataset.page)) { e.preventDefault(); if (!busy) back(); } }); },
-  open(page, arg) { if (!api.canPasskey) page = { make: 'paper', enter: 'words' }[page] || page; shut(); over = el('div.door', { role: 'dialog', 'aria-modal': 'true', 'data-page': page }, PAGES[page](arg)); document.body.append(over);
+  open(page, arg) { if (page === 'backup' && !api.passkeys.length) page = 'paper'; if (!api.canPasskey) page = { make: 'paper', enter: 'words' }[page] || page; shut(); over = el('div.door', { role: 'dialog', 'aria-modal': 'true', 'data-page': page }, PAGES[page](arg)); document.body.append(over);
     // Around the OS stands the card of aftpeople.net, in dark blue. So the first screen and the login window are the same pair, turned around.
     over.classList.toggle('bare', api.part && !api.look); if (api.part && !api.look) { grown.observe(over.firstChild); measure();  /* out of view, a browser doesn't look by itself */ if (page !== 'first') tell({ top: true }); }
     (over.querySelector('.press:not(:disabled):not(.quiet):not(.risk)') || over.querySelector('button:not(:disabled)'))?.focus({ preventScroll: true }); if (page !== 'first') over.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 160 }); },

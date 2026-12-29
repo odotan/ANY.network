@@ -8,7 +8,7 @@ import { makePhrase, fromWords, toWords, tidy, keysOf } from './phrase.js';
 import * as passkey from './passkey.js';
 import { offer, accept, arrived } from './hand-over.js';
 import { wrap, unwrap } from './carry.js';
-import { WAY, INSTALLED, STORAGE, LOOKS, VERSION, HERE, around } from './config.js';
+import { WAY, INSTALLED, STORAGE, LOOKS, VERSION, AWAY, HERE, around } from './config.js';
 import { bring, lending, lend, askThere, askedThere, answerThere } from './bring.js';
 import { door, tell } from './door.js';
 
@@ -78,14 +78,16 @@ function open(look, from, first) {
 function listen() {
   store.listeners.add(keys => { const names = new Set(keys.map(k => NAMES.find(([p]) => k.startsWith(p))?.[1]).filter(Boolean)); if (store.extra) names.add('files'); for (const f of live?.ears || []) for (const n of names) f(n, store.load(n, live.look)); });
 }
-function begin(s) { store = s; sync = new Sync(store, storage, { flush, changed: () => api.changed() }); listen(); }
+/** Passkeys whose boxes are gone open nothing. Without any other way in, the OS says so until its new words are on paper. */
+function lost(keys) { for (const k of keys) store.put(k, null); if (!api.passkeys.length && !store.recs.get('x/paper')?.v) store.put('x/paper', false); api.changed(); }
+function begin(s) { store = s; sync = new Sync(store, storage, { flush, changed: () => api.changed(), lost }); listen(); }
 
 export const api = {
-  LOOKS, VERSION, site, part, attach(win) { if (live?.frame.contentWindow !== win) return null; feet(win); if (framed) { waits(win); touches(win); escapes(win); win.document.documentElement.classList.add('tabbed'); } return live; },
+  LOOKS, VERSION, AWAY, site, part, attach(win) { if (live?.frame.contentWindow !== win) return null; feet(win); if (framed) { waits(win); touches(win); escapes(win); win.document.documentElement.classList.add('tabbed'); } return live; },
   /** Only what is new is told: redrawing a bar under somebody's finger would lose the press. */
   changed() { const { at, ...now } = api.state, news = JSON.stringify([now, api.signedIn, api.look, api.isWhole, api.noPaper, api.passkeys.length]); if (news === told) return; told = news; for (const f of live?.eyes || []) f(); },
   get look() { return live?.look; }, get signedIn() { return !!store?.meta.keys; }, get storage() { return storage?.address || ''; }, get guest() { return !store.keep; },
-  get state() { return { state: sync.state, why: sync.why, at: sync.at, size: sync.size, room: sync.room, now: sync.now, over: Object.keys(sync.over), shut: !!store.meta.shut }; },
+  get state() { return { state: sync.state, why: sync.why, at: sync.at, size: sync.size, room: sync.room, away: sync.away, ends: sync.ends, now: sync.now, over: Object.keys(sync.over), shut: !!store.meta.shut }; },
   get here() { return HERE(); },
   /** The whole screen, without the browser's bars. 'can': this browser gives it to a page. 'steps': it doesn't, as on an iPhone, but the Home Screen does. '' when there's nothing to gain. */
   get whole() { return page || INSTALLED ? '' : document.fullscreenEnabled ? 'can' : 'standalone' in navigator ? 'steps' : ''; }, get isWhole() { return !!document.fullscreenElement; },
@@ -119,15 +121,20 @@ export const api = {
   /* ---- passkeys: passkey.js says how they work ---- */
   canPasskey: false,
   get passkeys() { return store.under('p/').filter(r => r.v).map(r => ({ id: r.k.slice(2), ...r.v })).sort((a, b) => a.made - b.made); },
-  /** Whether only a passkey opens this OS, with no words on paper. */
-  get noPaper() { return api.signedIn && api.passkeys.length > 0 && !store.recs.get('x/paper')?.v; },
+  /** Whether there are no words on paper: only a passkey opens this OS, or not even that. */
+  get noPaper() { const paper = store.recs.get('x/paper')?.v; return api.signedIn && !paper && (api.passkeys.length > 0 || paper === false); },
+  /** Has the storage erase this OS when nobody opens it for so many days. 0: never. */
+  async awayFor(days) {
+    const was = sync.wish; store.put('x/away', days); await sync.settle(); if (sync.away === days && sync.state === 'same') return { ok: true };
+    store.put('x/away', was); return { ok: false, why: sync.state === 'away' ? LANG('There is no connection right now.') : sync.why || LANG('Online storage doesn’t answer.') };
+  },
   /** Asks the device for a new passkey, or for one that is there. In a tab of another site that may take a small window. */
   async askPasskey(what, only) { away = true; try { return passkey.here(what === 'make') ? await passkey[what](only) : await askThere(what, site); } finally { away = false; } },
   /** A new OS login with a passkey: the words are made and locked away in one go, and wait there for the paper. */
   async startWithPasskey(p) { const { secret } = await fromWords(await makePhrase()); return await api.addPasskey(p, secret, () => api.settle(secret)); },
   /** One more passkey for this OS. secret: what its words stand for. */
   async addPasskey(p, secret, first) {
-    try { const at = await passkey.lock(storage, p.bits, secret); await first?.(); store.put('p/' + p.id, { ...at, made: Date.now(), where: p.where }); api.changed(); return { ok: true }; }
+    try { const at = await passkey.lock(storage, p.bits, secret); await first?.(); store.put('p/' + p.id, { ...at, made: Date.now(), where: p.where }); store.setMeta('tended', undefined); sync.soon(0); api.changed(); return { ok: true }; }
     catch (e) { console.warn(e); passkey.forget(p.id); return { ok: false, why: e.message }; }
   },
   async dropPasskey(id) {
