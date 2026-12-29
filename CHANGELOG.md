@@ -1,5 +1,10 @@
 # Change log
 
+## 0.1.22 (2026-12-29)
+
+- The words beside the logo of Automatic for the People are its own dark blue, no longer nearly black, on the page about the network and on the page for names that lead nowhere. A press on it always leaves for the whole window.
+- The front page is ANY OS's page as it is in aftpeople.net 0.1.106.
+
 ## 0.1.21 (2026-12-29)
 
 - ANY OS 0.4.7: a page that has it in a frame can refresh as soon as what was made is kept, also without a login.
