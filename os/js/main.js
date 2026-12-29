@@ -35,8 +35,10 @@ const touches = win => { for (const it of ['pointerdown', 'pointerup', 'keydown'
 /** An Escape that nothing here had a use for goes on to the page around, which makes the OS smaller again if it fills the view. */
 const escapes = win => win.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && !e.isComposing && !document.fullscreenElement && !(e.target.value && e.target.matches('input'))) tell({ smaller: true }); });
 document.addEventListener('fullscreenchange', () => api.changed());
+/** Made here, and this browser keeps nothing: only a login would save it. */
+const loose = () => made && !store.keep && !api.signedIn;
 /** Whether a refresh of the page around the tab would lose something: words of a login on the screen, or a change that isn't saved yet. */
-const holds = () => away || door.busy() || performance.now() - touched < 2000 || !!live && (site && made && !api.signedIn || api.guest || !!live.open_?.() || store.writing.size > 0 || sync.on && sync.state === 'moving');
+const holds = () => away || door.busy() || performance.now() - touched < 2000 || !!live && (loose() || api.guest || !!live.open_?.() || store.writing.size > 0 || sync.on && sync.state === 'moving');
 /** The page around hears yes or no, and never what it is. */
 function watch() { let was = null; const look = () => { const now = holds(); if (now !== was) tell({ holds: was = now }); }; look(); setInterval(look, 500); }
 /** What one look gets to talk with. When the other look takes over, the old one is no longer heard. */
@@ -169,7 +171,7 @@ async function offline() {
     reg.update().catch(() => {});
   } catch (e) { console.warn(e); }
 }
-addEventListener('beforeunload', e => { if (site && made && !api.signedIn && !shut) e.preventDefault(); });   // only a login keeps it
+addEventListener('beforeunload', e => { if (loose() && !shut) e.preventDefault(); });
 addEventListener('pagehide', () => { if (shut) return; flush(); store?.leave(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && !shut && store) { flush(); windows(); store.leave(); if (sync.on) sync.run(); } });
 if (framed) { waits(window); touches(window); escapes(window); }

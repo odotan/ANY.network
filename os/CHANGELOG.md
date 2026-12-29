@@ -1,5 +1,8 @@
 # Change log
 
+## 0.4.7 (Dec 29, 2026)
+**It holds the page around it back only when something would really be lost.** An OS without a login used to do that all the time. Now it stops as soon as the browser has kept what was made. It still does while something is being written or typed, while the 12 words are on the screen, and in a browser that keeps nothing.
+
 ## 0.4.6 (Dec 29, 2026)
 **The whole screen, without the browser's bars.** "Use the whole screen" is in the menus now, and "Leave full screen" stands in the same place. It takes the bars away wherever a browser gives a page the whole screen, also inside another page. An iPhone gives that only to what is opened from its Home Screen, so there the same line shows the four steps to that, and says that the 12 words are asked once more.
 
