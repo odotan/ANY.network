@@ -25,6 +25,18 @@ const say = (e, text, bad) => { e.textContent = text || ''; e.classList.toggle('
 const press = (text, onclick, kind = '') => el('button.press' + (kind && '.' + kind), { type: 'button', onclick }, text);
 /** A code for a phone's camera, in the two colors of the page. */
 const code = text => { const { size, d } = qrPath(text), t = document.createElement('template'); t.innerHTML = `<svg class="code" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" role="img" aria-label="${LANG('Code for your phone')}"><path fill="currentColor" d="${d}"/></svg>`; return t.content.firstChild; };
+/** The field for 12 words, with the ones that begin like what is typed. told(n): how many there are. */
+const wordField = (told, enter) => {
+  const chips = el('div.chips', { translate: false, dir: 'ltr', lang: 'en' }), of = n => LANG('{n} of {all}', { n, all: COUNT }), count = el('span.count', {}, of(0));
+  const field = el('textarea', { id: 'phrase', rows: 4, spellcheck: false, autocomplete: 'off', dir: 'ltr', lang: 'en', translate: false, placeholder: LANG('your 12 words, with spaces between'), 'aria-label': LANG('Your phrase'), 'autocapitalize': 'none', 'autocorrect': 'off', 'data-1p-ignore': '', oninput: draw, onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); enter(); } if (e.key === 'Tab' && chips.firstChild) { e.preventDefault(); chips.firstChild.click(); } } });
+  function draw() {
+    const parts = field.value.toLowerCase().split(/[^a-z]+/), typing = parts.at(-1), n = parts.filter(Boolean).length;
+    count.textContent = of(Math.min(n, 99)); told(n);
+    chips.replaceChildren(...(typing && !(isWord(typing) && starting(typing).length === 1) ? starting(typing).map(w => el('button.chip', { type: 'button', onclick: () => { field.value = field.value.slice(0, field.value.length - typing.length) + w + ' '; field.focus(); draw(); } }, w)) : []));
+  }
+  setTimeout(() => field.focus());
+  return { box: el('div.typed', {}, el('div.field', {}, field, count), chips), get value() { return field.value; }, clear() { field.value = ''; } };
+};
 const mineTick = () => { const box = el('input', { type: 'checkbox', id: 'notmine' }); return [box, el('label.tick', { htmlFor: 'notmine' }, box, el('span', {}, LANG('This isn’t my computer'), el('small', {}, LANG('Nothing is kept here. It’s gone when the tab closes.'))))]; };
 /** One page of the way in: the sign, what it is about, and what to do. */
 const sheet = (title, ...kids) => el('div.sheet', {}, sign(), title.nodeType ? title : el('h2', {}, title), ...kids);
@@ -40,6 +52,25 @@ const rows = words => {
 const wallet = () => el('p.about', {}, LANG('These words are for your OS only. Never type a crypto wallet’s words here.'));
 /** Back to where one came from: the desktop, the first screen, or the question of another tab. */
 const back = () => { door.close(); if (api.lent) door.open('lend'); else if (!api.look) door.open('first'); };
+const icon = d => { const t = document.createElement('template'); t.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`; return t.content.firstChild; };
+/** The two logins, one as good as the other: a passkey, or 12 words on paper. */
+const twoWays = (byPasskey, byWords, onPaper) => el('div.ways', {}, [
+  [LANG('Passkey'), LANG('Your face, your finger or this device’s own code'), 'M8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 20v-1a5 5 0 0 1 5-5h3.500M17 14.500a3 3 0 1 0-2.500 0V21l1.500-1.200L17.500 21l-.5-2.500 1-1-1-1z', byPasskey],
+  [LANG('12 words'), onPaper, 'M6 3h8.500L19 7.500V21H6zM14 3v5h5M9 12.500h7M9 16.500h7', byWords],
+].map(([name, line, d, go]) => el('button.way', { type: 'button', onclick: go }, icon(d), el('b', {}, name), el('span', {}, line))));
+const noPasskeys = () => !api.canPasskey && api.storage && el('p.about', {}, LANG('Passkeys don’t open an OS in this browser yet. The 12 words do.'));
+/**
+ * Asks for a passkey and goes on with then(passkey). Some only give their secret the time after they were made,
+ * and a browser wants a press for each time, so then there is one more page.
+ */
+async function withPasskey(what, only, note, then) {
+  say(note, LANG('Your device asks you now.'));
+  let p = await api.askPasskey(what, only); if (!p.ok) return say(note, p.why, !!p.why);
+  if (p.bits) { say(note, LANG('One moment.')); const r = await then(p); if (r && !r.ok) say(note, r.why, true); return; }
+  const say2 = el('p.note', { role: 'status' });
+  over.firstChild.replaceWith(sheet(LANG('Show it once more'), el('p', {}, LANG('Your passkey is made. The second time, it hands over the key for your OS.')), say2,
+    el('div.row', {}, press(LANG('Cancel'), back, 'quiet'), press(LANG('Go on'), work(async () => { const q = await api.askPasskey('use', [p.id]); if (!q.ok) return say(say2, q.why, !!q.why); say(say2, LANG('One moment.')); const r = await then({ ...q, where: p.where }); if (r && !r.ok) say(say2, r.why, true); })))));
+}
 /** In a tab of another site: one's own OS comes in from its own address, with one press. */
 const bringIt = note => press(LANG('Open it here'), work(async () => { say(note, LANG('A window asks you first. Say yes there.')); const r = await api.bring(); say(note, r.ok ? '' : r.why, true); }));
 /** A press that takes a moment: it can't be pressed twice. */
@@ -59,7 +90,7 @@ const PAGES = {
   lend: () => {
     const away = press(LANG('Cancel'), () => window.close(), 'quiet'), site = api.lent;
     if (api.signedIn) return sheet(LANG('Open this OS on {site} too?', { site }), el('p', {}, LANG('It’s the same OS in both places. What you change in one shows in the other.')), el('div.row', {}, away, press(LANG('Open it there'), () => api.lend())));
-    if (!api.any) return sheet(LANG('There’s no OS in this browser yet'), el('p', {}, LANG('Log in with your 12 words, or go back and start one there.')), el('div.row', {}, away, press(LANG('Log in'), () => door.open('enter'))));
+    if (!api.any) return sheet(LANG('There’s no OS in this browser yet'), el('p', {}, LANG('Log in, or go back and start one there.')), el('div.row', {}, away, press(LANG('Log in'), () => door.open('enter'))));
     return sheet(LANG('First, a login for your OS'), el('p', {}, LANG('With it, the same OS opens here, on {site} and on your phone.', { site })), el('div.row', {}, away, press(LANG('Get my login'), () => door.open('make'))));
   },
 
@@ -67,26 +98,66 @@ const PAGES = {
   account: () => sheet(LANG('Save your OS online'), el('p', {}, api.site ? LANG('It’s only in this tab now, and some browsers forget it when they close. With a login it’s saved while you work, and you open it on your phone or on any computer.') : LANG('It’s only in this browser now. With a login it’s saved while you work, and you open it on your phone or on any computer.')), el('p', {}, LANG('Everything is scrambled before it leaves, so nobody else can read it.')),
     el('div.row', {}, press(LANG('Not now'), back, 'quiet'), press(LANG('Log in'), () => door.open('enter'), 'quiet'), press(LANG('Get my login'), () => door.open('make')))),
 
+  /** Which login it will be. */
   make: () => {
+    const note = el('p.note', { role: 'status' });
+    return sheet(LANG('Pick your login'), el('p', {}, LANG('Both open the same OS on any device, and you can add the other one later.')),
+      twoWays(work(() => withPasskey('make', [], note, async p => { const r = await api.startWithPasskey(p); if (r.ok) door.open('safe'); return r; })), () => door.open('paper'), LANG('You write them on paper')), note, el('div.row', {}, press(LANG('Cancel'), back, 'quiet')));
+  },
+  /** Logged in with a passkey, and nothing on paper yet. */
+  safe: () => sheet(LANG('You’re logged in'), el('p', {}, LANG('Your OS is online now, and stays saved while you work.')), el('p', {}, LANG('If your passkey is ever lost, only 12 words can open this OS. You can write them down now or later, in Settings.')),
+    el('div.row', {}, press(LANG('Later'), back, 'quiet'), press(LANG('Back up to 12 words'), () => door.open('backup')))),
+  /** 12 words for paper, and two of them asked for. New ones are the login from then on; the ones of an OS with a passkey are its backup. */
+  paper: secret => {
     const box = el('div.page'), words = [], page = (...kids) => box.replaceChildren(sheet(...kids));
     async function show() {
-      words.splice(0, 99, ...await api.makePhrase());
-      page(LANG('Write these 12 words on paper'), el('p', {}, LANG('They are your login on any device, and they’re shown only now. Anyone who has them has your OS. If they’re lost, nobody can bring it back, not even us.')), rows(words), wallet(),
+      words.splice(0, 99, ...await (secret ? api.wordsOf(secret) : api.makePhrase()));
+      page(LANG('Write these 12 words on paper'), el('p', {}, secret ? LANG('They open this OS on any device, also without your passkey. Anyone who has them has your OS.') : LANG('They are your login on any device, and they’re shown only now. Anyone who has them has your OS. If they’re lost, nobody can bring it back, not even us.')), rows(words), wallet(), !secret && noPasskeys(),
         el('div.row', {}, press(LANG('Cancel'), back, 'quiet'), press(LANG('They’re on paper'), check)));
     }
     function check() {
       // Two of the words, asked for with four to choose from each, so nothing has to be typed.
       const ask = [...words.keys()].sort(() => Math.random() - .5).slice(0, 2).sort((a, b) => a - b), got = {}, note = el('p.note', { role: 'status' });
-      const go = press(LANG('Use this phrase'), work(async () => { say(note, LANG('One moment.')); const r = await api.usePhrase(words); if (!r.ok) return say(note, r.why, true); words.fill(''); door.open('made', r.secret); })); go.disabled = true;
+      const go = press(secret ? LANG('Done') : LANG('Use this phrase'), work(async () => {
+        if (secret) { api.onPaper(); words.fill(''); secret.fill(0); return door.open('backed'); }
+        say(note, LANG('One moment.')); const r = await api.usePhrase(words); if (!r.ok) return say(note, r.why, true); words.fill(''); door.open('made', r.secret);
+      })); go.disabled = true;
       page(LANG('Look at your paper'), ...ask.map(i => { const right = words[i], opts = [right, ...pickOther(right, 3)].sort(); return el('div.ask', {}, el('p', {}, LANG('Word {n}, in row {row}', { n: i + 1, row: Math.floor(i / 3) + 1 })), el('div.chips', { translate: false, dir: 'ltr', lang: 'en' }, opts.map(w => el('button.chip', { type: 'button', onclick: e => { for (const c of e.currentTarget.parentNode.children) c.classList.toggle('on', c === e.currentTarget); got[i] = w; const all = ask.every(j => got[j]), ok = ask.every(j => got[j] === words[j]); go.disabled = !ok; say(note, all && !ok ? LANG('One of these isn’t what your paper should say. Look again.') : '', true); } }, w)))); }), note,
         el('div.row', {}, press(LANG('Show the words again'), () => page(LANG('Your 12 words'), rows(words), el('div.row', {}, press(LANG('They’re on paper'), check))), 'quiet'), go));
     }
     show(); return box;
   },
+  /** The words of an OS that was made with a passkey. The device asks first, because nothing here can read them. */
+  backup: () => { const note = el('p.note', { role: 'status' }); return sheet(LANG('Back up to 12 words'), el('p', {}, LANG('Written on paper, they open this same OS on any device, also when your passkey is lost.')), el('p', {}, LANG('Have paper and a pen ready, and let nobody else see the screen.')), note,
+    el('div.row', {}, press(LANG('Not now'), back, 'quiet'), press(LANG('Show my 12 words'), work(() => withPasskey('use', api.passkeys.map(k => k.id), note, async p => { const r = await api.behind(p, true); if (r.ok) door.open('paper', r.secret); return r; }))))); },
+  backed: () => sheet(LANG('Your backup is ready'), el('p', {}, LANG('Keep the paper in a safe place. Your passkey and your 12 words open the same OS.')), el('div.row', {}, press(LANG('Done'), back))),
+
+  /** One more passkey. The words, or a passkey that is there, say which OS it is for. */
+  addkey: secret => {
+    const note = el('p.note', { role: 'status' });
+    if (secret) return sheet(LANG('Make a passkey'), el('p', {}, LANG('Your device asks for your face, your finger or its own code. From then on that opens this OS, and so do your 12 words.')), note,
+      el('div.row', {}, press(LANG('Cancel'), back, 'quiet'), press(LANG('Make it'), work(() => withPasskey('make', api.passkeys.map(k => k.id), note, async p => { const r = await api.addPasskey(p, secret); if (r.ok) { secret.fill(0); door.open('added'); } return r; })))));
+    const go = press(LANG('Go on'), work(async () => { const r = await api.sameWords(typed.value); if (!r.ok) return say(note, r.why, true); typed.clear(); door.open('addkey', r.secret); })), typed = wordField(n => { go.disabled = n < 4; say(note); }, () => go.click()); go.disabled = true;
+    return sheet(LANG('Add a passkey'), el('p', {}, LANG('Type or paste your 12 words once, so that the passkey can open the same OS.')), typed.box, note,
+      el('div.row', {}, press(LANG('Cancel'), back, 'quiet'), api.passkeys.length > 0 && press(LANG('Use a passkey I have'), work(() => withPasskey('use', api.passkeys.map(k => k.id), note, async p => { const r = await api.behind(p, true); if (r.ok) door.open('addkey', r.secret); return r; })), 'quiet'), go));
+  },
+  added: () => sheet(LANG('The passkey is ready'), el('p', {}, api.noPaper ? LANG('It opens this same OS.') : LANG('It opens this same OS, and so do your 12 words.')), el('div.row', {}, press(LANG('Done'), back))),
+  dropkey: id => {
+    const note = el('p.note', { role: 'status' });
+    if (api.noPaper && api.passkeys.length < 2) return sheet(LANG('First, back up to 12 words'), el('p', {}, LANG('This passkey is the only way into your OS.')), el('div.row', {}, press(LANG('Cancel'), back, 'quiet'), press(LANG('Back up to 12 words'), () => door.open('backup'))));
+    return sheet(LANG('Take this passkey away?'), el('p', {}, api.noPaper ? LANG('It doesn’t open this OS any more then. Your other passkeys still do.') : LANG('It doesn’t open this OS any more then. Your 12 words still do.')), note,
+      el('div.row', {}, press(LANG('Cancel'), back, 'quiet'), press(LANG('Take it away'), work(async () => { say(note, LANG('One moment.')); const r = await api.dropPasskey(id); if (r.ok) back(); else say(note, r.why, true); }), 'risk')));
+  },
+  /** The small window that asks for a passkey on behalf of a tab of another site. */
+  there: ({ what, site }) => {
+    const note = el('p.note', { role: 'status' });
+    return sheet(what === 'make' ? LANG('Make a passkey for {site}', { site }) : LANG('Use your passkey on {site}', { site }), el('p', {}, LANG('Your device asks for your face, your finger or its own code. Then this window closes.')), note,
+      el('div.row', {}, press(LANG('Cancel'), () => window.close(), 'quiet'), press(LANG('Go on'), work(() => withPasskey(what, [], note, p => { api.answerThere(p); return { ok: true }; })))));
+  },
   made: secret => {
     if (!api.storage) return sheet(LANG('This OS is yours everywhere'), el('p', {}, LANG('Save your OS as one file and take it to the other device. There, type your phrase and give it the file.')), el('div.row', {}, press(LANG('Save my OS as a file'), saveFile, 'quiet'), press(LANG('Done'), back)));
     const head = el('h2', {}, LANG('You’re logged in')), box = el('div.hand'), saved = api.state.state === 'stuck' || api.state.state === 'away' ? LANG('Your OS goes online as soon as there is a connection.') : LANG('Your OS is online now, and stays saved while you work.');
-    const typed = () => el('p', {}, ...LANG.nodes('On another device, open {address} and log in with your 12 words.', { address: el('b.address', { translate: false, dir: 'ltr' }, api.here) }));
+    const typed = () => el('p', {}, ...LANG.nodes('On another device, open {address} and log in.', { address: el('b.address', { translate: false, dir: 'ltr' }, api.here) }));
     const show = async () => {
       try {
         const o = await api.offer(secret, { used: () => { head.textContent = LANG('It’s open on your other device'); box.replaceChildren(el('p', {}, LANG('What you change on one shows on the other.'))); }, over: () => box.replaceChildren(typed()) });
@@ -95,7 +166,7 @@ const PAGES = {
       } catch { box.replaceChildren(typed()); }
     };
     const byCode = secret && !matchMedia('(pointer: coarse)').matches; box.append(typed()); if (byCode) setTimeout(show);
-    return sheet(head, el('p', {}, saved), box, el('div.row', {}, press(LANG('Done'), back)));
+    return sheet(head, el('p', {}, saved), box, el('div.row', {}, api.canPasskey && press(LANG('Add a passkey'), () => door.open('addkey', secret), 'quiet'), press(LANG('Done'), back)));
   },
 
   /** Somebody read the code of another device with this one. */
@@ -105,39 +176,36 @@ const PAGES = {
       el('div.row', {}, press(LANG('Cancel'), back, 'quiet'), press(LANG('Open my OS'), work(async () => { say(note, LANG('Getting your OS.')); const r = await api.accept(key, { mine: !box.checked }); if (!r.ok) say(note, r.why, true); }))));
   },
 
+  /** Which login it was. */
   enter: () => {
-    const note = el('p.note', { role: 'status' }), chips = el('div.chips', { translate: false, dir: 'ltr', lang: 'en' }), of = n => LANG('{n} of {all}', { n, all: COUNT }), count = el('span.count', {}, of(0));
-    const field = el('textarea', { id: 'phrase', rows: 4, spellcheck: false, autocomplete: 'off', dir: 'ltr', lang: 'en', translate: false, placeholder: LANG('your 12 words, with spaces between'), 'aria-label': LANG('Your phrase'), 'autocapitalize': 'none', 'autocorrect': 'off', 'data-1p-ignore': '', oninput: draw, onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); go.click(); } if (e.key === 'Tab' && chips.firstChild) { e.preventDefault(); chips.firstChild.click(); } } });
-    const [box, tick] = mineTick(), file = el('input', { type: 'file', id: 'carried', hidden: true, onchange: () => { say(note, file.files[0] ? LANG('{file} is ready.', { file: file.files[0].name }) : ''); go.click(); } }), give = press(LANG('Give it the file'), () => file.click(), 'quiet'); give.hidden = true;
-    function draw() {
-      const parts = field.value.toLowerCase().split(/[^a-z]+/), typing = parts.at(-1), n = parts.filter(Boolean).length; say(note);
-      count.textContent = of(Math.min(n, 99)); go.disabled = n < 4;
-      chips.replaceChildren(...(typing && !(isWord(typing) && starting(typing).length === 1) ? starting(typing).map(w => el('button.chip', { type: 'button', onclick: () => { field.value = field.value.slice(0, field.value.length - typing.length) + w + ' '; field.focus(); draw(); } }, w)) : []));
-    }
+    const note = el('p.note', { role: 'status' }), [box, tick] = mineTick();
+    return sheet(LANG('Log in'), twoWays(work(() => withPasskey('use', [], note, p => api.enterWithPasskey(p, { mine: !box.checked }))), () => door.open('words', box.checked), LANG('The ones on your paper')), tick, note,
+      el('div.row', {}, press(LANG('Cancel'), back, 'quiet'), api.site && bringIt(note)));
+  },
+  words: notMine => {
+    const note = el('p.note', { role: 'status' }), [box, tick] = mineTick(), file = el('input', { type: 'file', id: 'carried', hidden: true, onchange: () => { say(note, file.files[0] ? LANG('{file} is ready.', { file: file.files[0].name }) : ''); go.click(); } }), give = press(LANG('Give it the file'), () => file.click(), 'quiet'); give.hidden = true; box.checked = !!notMine;
     const go = press(LANG('Open my OS'), work(async () => {
-      say(note, LANG('Getting your OS.')); const r = await api.signIn(field.value, { file: file.files[0], mine: !box.checked });
-      if (r.ok) { field.value = ''; return; } say(note, r.why, !r.needsFile); give.hidden = !r.needsFile && !file.files[0]; count.textContent = of(tidy(field.value).length);
-    })); go.disabled = true;
-    setTimeout(() => field.focus());
-    return sheet(LANG('Log in'), el('p', {}, LANG('Type or paste your 12 words. The first four letters of each are enough.')), wallet(), el('div.field', {}, field, count), chips,
-      tick, note, file, el('div.row', {}, press(LANG('Cancel'), back, 'quiet'), api.site && bringIt(note), give, go));
+      say(note, LANG('Getting your OS.')); const r = await api.signIn(typed.value, { file: file.files[0], mine: !box.checked });
+      if (r.ok) return typed.clear(); say(note, r.why, !r.needsFile); give.hidden = !r.needsFile && !file.files[0];
+    })), typed = wordField(n => { go.disabled = n < 4; say(note); }, () => go.click()); go.disabled = true;
+    return sheet(LANG('Log in'), el('p', {}, LANG('Type or paste your 12 words. The first four letters of each are enough.')), wallet(), typed.box,
+      tick, noPasskeys(), note, file, el('div.row', {}, press(LANG('Cancel'), back, 'quiet'), api.site && bringIt(note), give, go));
   },
   /** Without a login, all of it is only here. */
   fresh: () => { const note = el('p.note', { role: 'status' }); return sheet(LANG('Start over?'), el('p', {}, LANG('Everything made here is gone then: files, notes and settings. It isn’t saved online, so nobody can bring it back.')), note,
     el('div.row', {}, press(LANG('Cancel'), () => door.close(), 'quiet'), api.storage ? press(LANG('Save it online first'), () => door.open('account'), 'quiet') : press(LANG('Save a file first'), saveFile, 'quiet'), press(LANG('Start over'), work(async () => { const r = await api.leave(); if (!r.ok) say(note, r.why, true); }), 'risk'))); },
   /** On an iPhone only the Home Screen opens a page without the browser's bars. */
   steps: () => {
-    const icon = d => { const t = document.createElement('template'); t.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`; return t.content.firstChild; };
     const address = 'https://' + api.here, copy = press(LANG('Copy the address'), async () => { try { await navigator.clipboard.writeText(address); copy.textContent = LANG('Copied'); } catch { copy.replaceWith(el('b.address', { translate: false, dir: 'ltr' }, address)); } }, api.signedIn ? '' : 'quiet');
     return sheet(LANG('Full screen on an iPhone'), el('p', {}, LANG('An iPhone shows a page without the browser’s bars only when it’s opened from the Home Screen.')),
       el('ol.steps', {}, el('li', {}, el('span', {}, ...LANG.nodes('Open {address} in Safari.', { address: el('b.address', { translate: false, dir: 'ltr' }, api.here) }))),
         el('li', {}, LANG('Tap Share. It may be behind the three dots.'), icon('M12 15V3.5M7.5 8 12 3.500 16.500 8M8 11H6.500A1.500 1.500 0 0 0 5 12.500V19a1.500 1.500 0 0 0 1.500 1.500h11A1.500 1.500 0 0 0 19 19v-6.500a1.500 1.500 0 0 0-1.500-1.500H16')),
         el('li', {}, LANG('Tap Add to Home Screen.'), icon('M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM12 8.500v7M8.500 12h7')),
         el('li', {}, LANG('Leave the switch for a web app on, and tap Add.'))),
-      el('p', {}, api.signedIn ? LANG('What is opened there is kept apart from the browser, so it asks for your 12 words once. Then it’s the same OS in both.') : LANG('What is opened there is kept apart from the browser. With a login, your 12 words open the same OS there.')),
+      el('p', {}, api.signedIn ? LANG('What is opened there is kept apart from the browser, so you log in there once more. Then it’s the same OS in both.') : LANG('What is opened there is kept apart from the browser. With a login, it’s the same OS in both.')),
       el('div.row', {}, press(LANG('Back'), back, 'quiet'), copy, !api.signedIn && api.storage && press(LANG('Get my login'), () => door.open('make'))));
   },
-  leave: () => { const note = el('p.note', { role: 'status' }); return sheet(api.storage ? LANG('Log out on this device?') : LANG('Take your OS off this device?'), el('p', {}, api.storage ? LANG('Your files, notes and settings leave this browser. Your 12 words bring them back, here or anywhere.') : LANG('Your files, notes and settings leave this browser. Without online storage, only a file you saved can bring them back.')), note,
+  leave: () => { const note = el('p.note', { role: 'status' }); return sheet(api.storage ? LANG('Log out on this device?') : LANG('Take your OS off this device?'), el('p', {}, api.storage ? api.noPaper ? LANG('Your files, notes and settings leave this browser. Only your passkey brings them back, because the 12 words aren’t on paper yet.') : LANG('Your files, notes and settings leave this browser. Your login brings them back, here or anywhere.') : LANG('Your files, notes and settings leave this browser. Without online storage, only a file you saved can bring them back.')), note,
     el('div.row', {}, press(LANG('Cancel'), () => door.close(), 'quiet'), !api.storage && press(LANG('Save a file first'), saveFile, 'quiet'), press(api.storage ? LANG('Log out') : LANG('Take it off'), work(async () => { say(note, LANG('Sending the last changes.')); const r = await api.leave(); if (!r.ok) say(note, r.why, true); }), 'risk'))); },
 };
 const pickOther = (w, n) => { const s = new Set(); while (s.size < n) { const x = WORDS[Math.floor(Math.random() * WORDS.length)]; if (x !== w) s.add(x); } return [...s]; };
@@ -148,12 +216,12 @@ export async function saveFile() {
 
 const shut = () => { grown.disconnect(); leaving?.(); leaving = null; over?.remove(); over = null; };
 export const door = {
-  start(a) { api = a; api.saveFile = saveFile; addEventListener('keydown', e => { if (e.key === 'Escape' && over && !/^(first|lend|outside)$/.test(over.dataset.page)) { e.preventDefault(); if (!busy) back(); } }); },
-  open(page, arg) { shut(); over = el('div.door', { role: 'dialog', 'aria-modal': 'true', 'data-page': page }, PAGES[page](arg)); document.body.append(over);
+  start(a) { api = a; api.saveFile = saveFile; addEventListener('keydown', e => { if (e.key === 'Escape' && over && !/^(first|lend|outside|there)$/.test(over.dataset.page)) { e.preventDefault(); if (!busy) back(); } }); },
+  open(page, arg) { if (!api.canPasskey) page = { make: 'paper', enter: 'words' }[page] || page; shut(); over = el('div.door', { role: 'dialog', 'aria-modal': 'true', 'data-page': page }, PAGES[page](arg)); document.body.append(over);
     // Around the OS stands the card of aftpeople.net, in dark blue. So the first screen and the login window are the same pair, turned around.
     over.classList.toggle('bare', api.part && !api.look); if (api.part && !api.look) { grown.observe(over.firstChild); measure();  /* out of view, a browser doesn't look by itself */ if (page !== 'first') tell({ top: true }); }
     (over.querySelector('.press:not(:disabled):not(.quiet):not(.risk)') || over.querySelector('button:not(:disabled)'))?.focus({ preventScroll: true }); if (page !== 'first') over.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 160 }); },
   /** Something on it is only there: the words of a new login, or the ones being typed. */
-  busy: () => !!over && (/^make$|^made$/.test(over.dataset.page) || !!over.querySelector('textarea')?.value.trim()),
+  busy: () => !!over && (/^(paper|made|safe|backup|addkey|there)$/.test(over.dataset.page) || !!over.querySelector('textarea')?.value.trim()),
   close(only) { if (over && (!only || over.dataset.page === only)) shut(); },
 };

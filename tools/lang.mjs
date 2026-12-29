@@ -53,6 +53,7 @@ for (const f of [...inside, ...APP]) {
 }
 // Sentences with something in them, as they come out. {tip} ({keys}) and {one}, {two} only have their words looked up one by one.
 const MORE = [
+  '12 words',
   'About {app}', 'Hide {app}', 'Quit {app}', '{about} Part of ANY OS {version}.', 'Shortcuts in {app}', 'Desktop {n}', 'App {n} on the taskbar', '{n} windows open', 'a second',
   'Erase the item in the trash?', 'Erase the {n} items in the trash?', 'Delete this item for good?', 'Delete these {n} items for good?',
   'New folder with {n} items', 'Paste {n} items', 'Peek at “{file}”', '{file} properties', 'Undo: {what}', 'Redo: {what}', 'Tag {color}', 'no ending',

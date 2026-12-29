@@ -4,11 +4,12 @@
 import { Store, PLACES } from './store.js';
 import { Sync } from './sync.js';
 import { online, nearby } from './online.js';
-import { makePhrase, fromWords, tidy, keysOf } from './phrase.js';
+import { makePhrase, fromWords, toWords, tidy, keysOf } from './phrase.js';
+import * as passkey from './passkey.js';
 import { offer, accept, arrived } from './hand-over.js';
 import { wrap, unwrap } from './carry.js';
 import { WAY, INSTALLED, STORAGE, LOOKS, VERSION, HERE, around } from './config.js';
-import { bring, lending, lend } from './bring.js';
+import { bring, lending, lend, askThere, askedThere, answerThere } from './bring.js';
 import { door, tell } from './door.js';
 
 const $ = q => document.querySelector(q), stage = $('#stage'), calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -20,7 +21,7 @@ const storage = page ? nearby(page) : own ? online(decodeURIComponent(own)) : ST
 const site = page ? '' : around();                      // the site this page is a tab of, or ''
 const framed = !page && parent !== window;                 // another page is around it, of this site or of another one
 const part = framed && document.documentElement.classList.contains('part');   // a piece of the page around it, below its words
-const lent = lending(), key = arrived();                // what this page was opened for
+const lent = lending(), asked = askedThere(), key = arrived();                // what this page was opened for
 let store, sync, live = null, shut = false, made = false, told = '', away = false, touched = -9999;
 
 const NAMES = [['f/', 'files'], ['n/', 'notes'], ['e/', 'events'], ['s/', 'settings'], ['l/', 'settings']];
@@ -82,7 +83,7 @@ function begin(s) { store = s; sync = new Sync(store, storage, { flush, changed:
 export const api = {
   LOOKS, VERSION, site, part, attach(win) { if (live?.frame.contentWindow !== win) return null; feet(win); if (framed) { waits(win); touches(win); escapes(win); win.document.documentElement.classList.add('tabbed'); } return live; },
   /** Only what is new is told: redrawing a bar under somebody's finger would lose the press. */
-  changed() { const { at, ...now } = api.state, news = JSON.stringify([now, api.signedIn, api.look, api.isWhole]); if (news === told) return; told = news; for (const f of live?.eyes || []) f(); },
+  changed() { const { at, ...now } = api.state, news = JSON.stringify([now, api.signedIn, api.look, api.isWhole, api.noPaper, api.passkeys.length]); if (news === told) return; told = news; for (const f of live?.eyes || []) f(); },
   get look() { return live?.look; }, get signedIn() { return !!store?.meta.keys; }, get storage() { return storage?.address || ''; }, get guest() { return !store.keep; },
   get state() { return { state: sync.state, why: sync.why, at: sync.at, size: sync.size, room: sync.room, now: sync.now, over: Object.keys(sync.over), shut: !!store.meta.shut }; },
   get here() { return HERE(); },
@@ -94,7 +95,7 @@ export const api = {
     return api.isWhole;
   },
   /** The way out: {site, address}, or null inside another page. */
-  get way() { return page || lent ? null : WAY(); },
+  get way() { return page || lent || asked ? null : WAY(); },
   async out() { flush(); windows(); if (sync.on) await Promise.race([sync.settle(), new Promise(r => setTimeout(r, 2500))]); location.href = api.way.address; },
   switchTo(look, from) { if (look !== live?.look && LOOKS[look]) open(look, from); },
   /** True the first time only, on this device. */
@@ -105,11 +106,43 @@ export const api = {
   /** The words are written down: from here on they are this desktop's name and key. */
   async usePhrase(words) {
     const r = await fromWords(words); if (!r.ok) return r;
-    const was = sync.keys; flush(); windows();
-    sync.begin(await keysOf(r.secret)); for (const x of store.recs.values()) if (!x.k.startsWith('d/')) { x.dirty = true; x.seq = 0; store.write(x); }
-    if (was && storage) storage.visit({ box: was.box, pass: was.pass, erase: true }).catch(() => {});   // the old phrase opens nothing any more
-    if (storage) await sync.run(); api.changed(); return { ok: true, secret: r.secret };
+    await api.settle(r.secret); store.put('x/paper', true); return { ok: true, secret: r.secret };
   },
+  /** This desktop gets the name and the key that a secret gives, in place of the ones it had. */
+  async settle(secret) {
+    const was = sync.keys; flush(); windows(); if (was) for (const k of api.passkeys) await api.dropPasskey(k.id);   // they hold the old words
+    sync.begin(await keysOf(secret)); for (const x of store.recs.values()) if (!x.k.startsWith('d/')) { x.dirty = true; x.seq = 0; store.write(x); }
+    if (was && storage) storage.visit({ box: was.box, pass: was.pass, erase: true }).catch(() => {});   // the old phrase opens nothing any more
+    if (storage) await sync.run(); api.changed();
+  },
+
+  /* ---- passkeys: passkey.js says how they work ---- */
+  canPasskey: false,
+  get passkeys() { return store.under('p/').filter(r => r.v).map(r => ({ id: r.k.slice(2), ...r.v })).sort((a, b) => a.made - b.made); },
+  /** Whether only a passkey opens this OS, with no words on paper. */
+  get noPaper() { return api.signedIn && api.passkeys.length > 0 && !store.recs.get('x/paper')?.v; },
+  /** Asks the device for a new passkey, or for one that is there. In a tab of another site that may take a small window. */
+  async askPasskey(what, only) { away = true; try { return passkey.here(what === 'make') ? await passkey[what](only) : await askThere(what, site); } finally { away = false; } },
+  /** A new OS login with a passkey: the words are made and locked away in one go, and wait there for the paper. */
+  async startWithPasskey(p) { const { secret } = await fromWords(await makePhrase()); return await api.addPasskey(p, secret, () => api.settle(secret)); },
+  /** One more passkey for this OS. secret: what its words stand for. */
+  async addPasskey(p, secret, first) {
+    try { const at = await passkey.lock(storage, p.bits, secret); await first?.(); store.put('p/' + p.id, { ...at, made: Date.now(), where: p.where }); api.changed(); return { ok: true }; }
+    catch (e) { console.warn(e); passkey.forget(p.id); return { ok: false, why: e.message }; }
+  },
+  async dropPasskey(id) {
+    const k = api.passkeys.find(x => x.id === id); if (!k) return { ok: true };
+    try { const r = await storage.visit({ box: k.box, pass: k.pass, erase: true }); if (![200, 404, 410].includes(r.status)) throw new Error(LANG(r.body?.why || 'Online storage doesn’t answer.')); } catch (e) { return { ok: false, why: e.message }; }
+    store.put('p/' + id, null); passkey.forget(id); api.changed(); return { ok: true };
+  },
+  /** What a passkey opens: {ok, secret}. mine: it has to be this very OS. */
+  async behind(p, mine) {
+    try { const r = await passkey.open(storage, p.bits); return !r.ok || !mine || (await keysOf(r.secret)).box === store.meta.keys.box ? r : { ok: false, why: LANG('That passkey opens another OS.') }; } catch (e) { return { ok: false, why: e.message }; }
+  },
+  async enterWithPasskey(p, more) { const r = await api.behind(p); return r.ok ? api.enter(r.secret, more) : r; },
+  /** The words typed once more, for this very OS. */
+  async sameWords(text) { const r = await fromWords(tidy(text)); return !r.ok || (await keysOf(r.secret)).box === store.meta.keys.box ? r : { ok: false, why: LANG('These words open another OS.') }; },
+  wordsOf: toWords, onPaper() { store.put('x/paper', true); api.changed(); }, answerThere,
   /** Opens the desktop of a phrase here. file: one that was carried over. mine: false on somebody else's computer. */
   async signIn(text, more) { const r = await fromWords(tidy(text)); return r.ok ? api.enter(r.secret, more) : r; },
   async enter(secret, { file, mine = true, keys } = {}) {
@@ -164,7 +197,7 @@ async function offline() {
     const reg = await Promise.race([navigator.serviceWorker.register('sw.js'), new Promise(r => setTimeout(r, 1500))]);
     if (!reg || !navigator.serviceWorker.controller) return;
     const take = worker => { navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true }); worker.postMessage('go'); };
-    if (lent || key) return;                             // it was opened for something, and that comes first
+    if (lent || asked || key) return;                             // it was opened for something, and that comes first
     if (reg.waiting) { take(reg.waiting); return await new Promise(r => setTimeout(r, 4000)); }
     // One that comes while nobody has touched anything yet takes over at once.
     reg.addEventListener('updatefound', () => { const w = reg.installing; w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.userActivation && !navigator.userActivation.hasBeenActive) take(w); }); });
@@ -178,11 +211,12 @@ if (framed) { waits(window); touches(window); escapes(window); }
 if (site === null) { door.start(api); door.open('outside'); await new Promise(() => {}); }
 await offline();
 begin(await new Store('any-desktop' + (place ? ':' + place : '')).open());
+if (storage && !page) api.canPasskey = await passkey.can();
 store.onfull = () => live?.ears.forEach(f => f('full'));
 door.start(api); if (framed) watch();
 api.begin = (look, from) => { open(look, from, true); navigator.storage?.persist?.().catch?.(() => {}); };
 // Only now can others ask for anything: the first screen is up before a press can come.
 window.anyHome = api;
-if (key && storage) door.open('arrive', key); else if (lent) door.open('lend');
+if (asked) door.open('there', asked); else if (key && storage) door.open('arrive', key); else if (lent) door.open('lend');
 else if (store.empty && !store.meta.look) door.open('first'); else open(store.meta.look || 'mac');
 export { open };

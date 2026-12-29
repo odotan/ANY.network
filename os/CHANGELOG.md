@@ -1,5 +1,15 @@
 # Change log
 
+## 0.5.0 (Dec 29, 2026)
+**Passkeys.** Logging in and signing up now ask which way: a passkey, which is a face, a finger or the device's own code, or 12 words on paper. Both open the same OS.
+
+- Signed up with a passkey, the OS says "Not backed up yet" until its 12 words are on paper. **Back up to 12 words** in Settings shows them after the passkey is asked once more.
+- Settings lists the passkeys of an OS. Any number can be added, and each can be taken away, but never the last way in.
+- The passkey itself gives a secret that opens a small box with the 12 words in it, scrambled. The secret and the words never leave the device, and the storage can't tell such a box from any other.
+- New words close the old way in, and the passkeys with it. They can be added again at once.
+- Inside a page of another site, a browser may not ask for a passkey. Then a small window at any.network asks and closes by itself.
+- Where a browser or a device can't do it, the 12 words are asked for right away, or it says so in one line.
+
 ## 0.4.7 (Dec 29, 2026)
 **It holds the page around it back only when something would really be lost.** An OS without a login used to do that all the time. Now it stops as soon as the browser has kept what was made. It still does while something is being written or typed, while the 12 words are on the screen, and in a browser that keeps nothing.
 

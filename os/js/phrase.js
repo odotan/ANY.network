@@ -35,11 +35,11 @@ export async function fromWords(list) {
 /**
  * The keys of a phrase. `box` says where its things are kept online, and `pass` opens it; neither says
  * anything about the phrase. `lock` scrambles, and `name` hides what each thing is called.
- * The last two can't be read out again, not even by this page.
+ * The last two can't be read out again, not even by this page. A passkey's secret takes the same way, with a salt of its own.
  */
-export async function keysOf(secret) {
+export async function keysOf(secret, salt = 'ANY OS desktop 1') {
   const base = await crypto.subtle.importKey('raw', secret, 'HKDF', false, ['deriveBits', 'deriveKey']);
-  const how = info => ({ name: 'HKDF', hash: 'SHA-256', salt: enc.encode('ANY OS desktop 1'), info: enc.encode(info) });
+  const how = info => ({ name: 'HKDF', hash: 'SHA-256', salt: enc.encode(salt), info: enc.encode(info) });
   const bits = async (info, n) => hex(new Uint8Array(await crypto.subtle.deriveBits(how(info), base, n)));
   // These two names are part of the keys. Another name would be another key, so they stay as they were first written.
   return {

@@ -15,9 +15,10 @@ export function kept() {
   if (s.state === 'away') return { glyph: 'cloudoff', title: 'No internet', text: 'What you do here goes online later.', loud: true, go };
   if (s.state === 'stuck') return { glyph: 'cloudoff', title: 'Not saved online yet', text: 'It tries again by itself.', loud: true, go };
   if (s.now) return { glyph: 'cloudup', title: onItsWay(s.now), text: 'You can go on working.', loud: true, go };
+  if (api.noPaper) return { glyph: 'cloud', title: 'Not backed up yet', text: 'Only your passkey opens this OS. Write down 12 words too.', loud: true, go: () => api.show('backup') };
   return s.state === 'same' ? { glyph: 'cloud', title: 'Saved online', go } : { glyph: 'cloudup', title: 'Saving', go };
 }
-/** The sign for a bar. Before there is a login it says so in words. */
-export function sign() { const k = kept(); return k && h('button.bar-item.kept', { type: 'button', class: home.home.signedIn ? '' : 'new', title: k.title, 'aria-label': k.title, onclick: k.go }, glyph(k.glyph), !home.home.signedIn && h('span.hide-narrow', k.title)); }
+/** The sign for a bar. While there is no login, or no backup of it, it says so in words. */
+export function sign() { const k = kept(), open = k && (!home.home.signedIn || home.home.noPaper && k.title === 'Not backed up yet'); return k && h('button.bar-item.kept', { type: 'button', class: open ? 'new' : '', title: k.title, 'aria-label': k.title, onclick: k.go }, glyph(k.glyph), open && h('span.hide-narrow', k.title)); }
 /** The same on the home screen of a phone, only while there is something to say. */
 export function card() { const k = kept(); return k?.loud ? h('button.ph-kept', { type: 'button', onclick: k.go }, glyph(k.glyph), h('span', h('b', k.title), h('small', k.text))) : ''; }

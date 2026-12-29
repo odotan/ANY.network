@@ -22,15 +22,23 @@ const byLogin = (api, signed, s) => !signed ? card(
   row('You’re logged in', SAYS[s.state]?.(s), s.state === 'stuck' && button('Try now', () => api.syncNow()), button('Log out', () => api.show('leave'))),
   s.room > 0 && row('Room online', `${sizeText(s.size)} of ${sizeText(s.room)} used.`),
   s.over.length > 0 && row('Only on the device they came from', 'Some files are too big for the room online. They go there when there is room again.'),
-  row('On your other devices', h('span', LANG.nodes('On another device, open {address} and log in with your 12 words.', { address: h('b', { translate: 'no' }, api.here) }))),
-  row('Paper lost, or a device?', 'New words take the place of the old ones, which then open nothing.', button('Get new words', () => api.show('make'))),
+  row('On your other devices', h('span', LANG.nodes('On another device, open {address} and log in.', { address: h('b', { translate: 'no' }, api.here) }))),
+  !api.noPaper && row('Paper lost, or a device?', api.passkeys.length ? 'New words take the place of the old ones, which then open nothing. Your passkeys have to be added again.' : 'New words take the place of the old ones, which then open nothing.', button('Get new words', () => api.show('paper'))),
   row('A copy to keep', 'Your whole OS in one scrambled file. Only your 12 words open it.', button('Save it as a file', () => api.saveFile())));
+/** The passkeys of this OS, and the way to the words of one that has none on paper. */
+const PASSKEYS = 'Log in with your face, your finger or your device’s own code.';
+const byPasskey = api => {
+  const list = api.passkeys; if (!api.canPasskey && !list.length) return card(row('Passkeys', 'Passkeys don’t open an OS in this browser yet. The 12 words do.'));
+  return card(api.noPaper && row('Back up to 12 words', 'If your passkey is ever lost, only these words open your OS.', button('Back up', () => api.show('backup'), 'main')),
+    row('Passkeys', PASSKEYS, api.canPasskey && button('Add a passkey', () => api.show('addkey'))),
+    ...list.map(k => row(k.where ? h('span', { translate: 'no' }, k.where) : 'Passkey', LANG('Made on {day}', { day: new Date(k.made).toLocaleDateString(LANG.local, { dateStyle: 'medium' }) }), button('Take away', () => api.show('dropkey', k.id)))));
+};
 export function homePane() {
   if (!home) return [];
   const api = home.home, box = h('div'), tongue = h('span'); LANG.menu(tongue);
   const draw = () => {
     const signed = api.signedIn;
-    fill(box, (api.storage ? byLogin : byFile)(api, signed, api.state),
+    fill(box, (api.storage ? byLogin : byFile)(api, signed, api.state), signed && api.storage && byPasskey(api),
       card(row('Bring files in', 'Pictures, films, documents, anything. On a computer you can also drop them on the desktop.', button('Choose files', () => pickFiles('desktop'))),
         row('Kept on this device', api.guest ? 'Nothing. It’s gone when this tab closes.' : `${sizeText(home.used())} in this browser.`, !api.storage && (signed || api.guest) && button('Take it off this device', () => api.show('leave')))),
       card(row('Language', 'Kept in this browser, for every page of ANY network.', tongue)));

@@ -1,5 +1,10 @@
 # Change log
 
+## 0.1.23 (2026-12-29)
+
+- **ANY OS 0.5.0: log in with a passkey or with 12 words.** Who signs up with a passkey can write 12 words on paper as a backup, in Settings. Passkeys can be added and taken away there.
+- All of it in eleven languages.
+
 ## 0.1.22 (2026-12-29)
 
 - The words beside the logo of Automatic for the People are its own dark blue, no longer nearly black, on the page about the network and on the page for names that lead nowhere. A press on it always leaves for the whole window.
