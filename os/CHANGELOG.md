@@ -1,5 +1,10 @@
 # Change log
 
+## 0.5.1 (Dec 29, 2026)
+**It says plainly what can't be undone.** Without the passkey and without the 12 words, nothing can be done and the data can't be recovered. That stands on the page after signing up with a passkey, on the page with the words, in Settings, and on the phone's "Not backed up yet".
+
+- **Passkey lost?** in Settings: as long as a device is still logged in, it can give the OS new words, also when none were ever written down.
+
 ## 0.5.0 (Dec 29, 2026)
 **Passkeys.** Logging in and signing up now ask which way: a passkey, which is a face, a finger or the device's own code, or 12 words on paper. Both open the same OS.
 

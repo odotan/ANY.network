@@ -29,7 +29,8 @@ const byLogin = (api, signed, s) => !signed ? card(
 const PASSKEYS = 'Log in with your face, your finger or your device’s own code.';
 const byPasskey = api => {
   const list = api.passkeys; if (!api.canPasskey && !list.length) return card(row('Passkeys', 'Passkeys don’t open an OS in this browser yet. The 12 words do.'));
-  return card(api.noPaper && row('Back up to 12 words', 'If your passkey is ever lost, only these words open your OS.', button('Back up', () => api.show('backup'), 'main')),
+  return card(api.noPaper && row('Back up to 12 words', h('span', h('span', 'If your passkey is ever lost, only these words open your OS.'), ' ', h('b', 'If you lose both, your data can’t be recovered.')), button('Back up', () => api.show('backup'), 'main')),
+    api.noPaper && row('Passkey lost?', 'As long as you’re logged in here, new words can still open your OS. Passkeys then have to be added again.', button('Get new words', () => api.show('paper'))),
     row('Passkeys', PASSKEYS, api.canPasskey && button('Add a passkey', () => api.show('addkey'))),
     ...list.map(k => row(k.where ? h('span', { translate: 'no' }, k.where) : 'Passkey', LANG('Made on {day}', { day: new Date(k.made).toLocaleDateString(LANG.local, { dateStyle: 'medium' }) }), button('Take away', () => api.show('dropkey', k.id)))));
 };

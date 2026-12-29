@@ -105,14 +105,15 @@ const PAGES = {
       twoWays(work(() => withPasskey('make', [], note, async p => { const r = await api.startWithPasskey(p); if (r.ok) door.open('safe'); return r; })), () => door.open('paper'), LANG('You write them on paper')), note, el('div.row', {}, press(LANG('Cancel'), back, 'quiet')));
   },
   /** Logged in with a passkey, and nothing on paper yet. */
-  safe: () => sheet(LANG('You’re logged in'), el('p', {}, LANG('Your OS is online now, and stays saved while you work.')), el('p', {}, LANG('If your passkey is ever lost, only 12 words can open this OS. You can write them down now or later, in Settings.')),
+  safe: () => sheet(LANG('You’re logged in'), el('p', {}, LANG('Your OS is online now, and stays saved while you work.')), el('p', {}, LANG('If your passkey is ever lost, only 12 words can open this OS.'), ' ', el('b', {}, LANG('If you lose these 12 words too, nothing can be done, and your data can’t be recovered.'))), el('p', {}, LANG('You can write them down now or later, in Settings.')),
     el('div.row', {}, press(LANG('Later'), back, 'quiet'), press(LANG('Back up to 12 words'), () => door.open('backup')))),
   /** 12 words for paper, and two of them asked for. New ones are the login from then on; the ones of an OS with a passkey are its backup. */
   paper: secret => {
     const box = el('div.page'), words = [], page = (...kids) => box.replaceChildren(sheet(...kids));
     async function show() {
       words.splice(0, 99, ...await (secret ? api.wordsOf(secret) : api.makePhrase()));
-      page(LANG('Write these 12 words on paper'), el('p', {}, secret ? LANG('They open this OS on any device, also without your passkey. Anyone who has them has your OS.') : LANG('They are your login on any device, and they’re shown only now. Anyone who has them has your OS. If they’re lost, nobody can bring it back, not even us.')), rows(words), wallet(), !secret && noPasskeys(),
+      page(LANG('Write these 12 words on paper'), el('p', {}, secret ? LANG('They open this OS on any device, also without your passkey. Anyone who has them has your OS.') : LANG('They are your login on any device, and they’re shown only now. Anyone who has them has your OS.')),
+        el('p', {}, el('b', {}, secret ? LANG('If you lose your passkey and these words, nothing can be done, and your data can’t be recovered.') : LANG('If you lose these words, nothing can be done, and your data can’t be recovered.'))), rows(words), wallet(), !secret && noPasskeys(),
         el('div.row', {}, press(LANG('Cancel'), back, 'quiet'), press(LANG('They’re on paper'), check)));
     }
     function check() {

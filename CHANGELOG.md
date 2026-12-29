@@ -1,5 +1,10 @@
 # Change log
 
+## 0.1.24 (2026-12-29)
+
+- ANY OS 0.5.1: it says plainly that without the passkey and without the 12 words the data can't be recovered, on the page after signing up, on the page with the words and in Settings.
+- A device that is still logged in can give an OS new words when its passkey is lost.
+
 ## 0.1.23 (2026-12-29)
 
 - **ANY OS 0.5.0: log in with a passkey or with 12 words.** Who signs up with a passkey can write 12 words on paper as a backup, in Settings. Passkeys can be added and taken away there.
