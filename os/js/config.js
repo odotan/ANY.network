@@ -1,11 +1,13 @@
 // The one place that says which version this is and where the storage is.
-export const VERSION = '0.4.5';
+export const VERSION = '0.4.6';
 /** Empty: everything stays on its device, and a file carries them over. An address: they meet there. */
 export const STORAGE = 'https://data.any.network';
 /** What to type on another device to get here. */
 export const HERE = () => (location.host + location.pathname).replace(/(index\.html|\/)$/, '').replace(/\/$/, '');
-/** Where somebody gets from here when the OS has the whole window of the browser: the page it's also on, in the same language. Not for one that was installed as an app. */
-export const WAY = () => parent !== window || navigator.standalone || matchMedia('(display-mode: standalone)').matches ? null : { site: 'aftpeople.net', address: `https://aftpeople.net/?lang=${LANG.now}#any-os` };
+/** Opened from the Home Screen or as an app, with no browser around it. */
+export const INSTALLED = !!navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+/** Where somebody gets from here when the OS has the whole window of the browser: the front page, which has it in a frame, in the same language. Not for one that was installed as an app. */
+export const WAY = () => parent !== window || INSTALLED ? null : { site: location.host, address: `${location.origin}/?lang=${LANG.now}` };
 /** The sites that may have the OS in a tab of theirs. */
 const HOSTS = ['https://aftpeople.net'], LOCAL = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 /**

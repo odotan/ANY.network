@@ -23,4 +23,3 @@
   --smallest-text: 14px;
 }
 @media (max-width: 1023px) { :root { --u: min(100vw / 390, 1.5px); } }
-@font-face { font-family: Nunito; src: url(../fonts/nunito.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }

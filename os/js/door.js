@@ -50,7 +50,7 @@ const PAGES = {
     el('header', {}, !api.part && [sign(), el('h1', {}, LANG('Your own OS, on any device'))], el('p', {}, LANG('Pick how it should feel. You can change that any time, and everything stays in its place.'))),
     el('div.looks', {}, Object.entries(LOOKS).map(([id, l]) => el('button.look-card', { type: 'button', onclick: e => { const r = e.currentTarget.getBoundingClientRect(); api.begin(id, [r.left + r.width / 2, r.top + r.height / 2]); } }, el('img', { src: `pictures/${id}.webp`, alt: '', width: 960, height: 600 }), el('b', {}, LANG(l.like))))),
     el('footer', {}, el('span', {}, LANG('Already have your OS?')), api.site ? el('div.row', {}, bringIt(note), press(LANG('Log in'), () => door.open('enter'), 'quiet')) : press(LANG('Log in'), () => door.open('enter')),
-      api.site ? [note, el('p.about', {}, LANG('What you make here stays in this tab, and some browsers forget it when they close. With a login it’s the same OS here, at {address} and on your phone.', { address: api.here }))] : api.way && el('a.about', { href: api.way.address }, LANG('Back to {site}', { site: api.way.site })))); },
+      api.site ? [note, el('p.about', {}, LANG('Without a login, your browser may forget what you make here.'))] : api.way && el('a.about', { href: api.way.address }, LANG('Back to {site}', { site: api.way.site })))); },
 
   /** Somebody else's page has this one inside it. Nothing of anyone's is shown there. */
   outside: () => sheet('ANY OS', el('p', {}, LANG('Your own OS, on any device')), el('div.row', {}, el('a.press', { href: location.pathname, target: '_blank', rel: 'noopener' }, LANG('Open my OS')))),
@@ -125,6 +125,18 @@ const PAGES = {
   /** Without a login, all of it is only here. */
   fresh: () => { const note = el('p.note', { role: 'status' }); return sheet(LANG('Start over?'), el('p', {}, LANG('Everything made here is gone then: files, notes and settings. It isn’t saved online, so nobody can bring it back.')), note,
     el('div.row', {}, press(LANG('Cancel'), () => door.close(), 'quiet'), api.storage ? press(LANG('Save it online first'), () => door.open('account'), 'quiet') : press(LANG('Save a file first'), saveFile, 'quiet'), press(LANG('Start over'), work(async () => { const r = await api.leave(); if (!r.ok) say(note, r.why, true); }), 'risk'))); },
+  /** On an iPhone only the Home Screen opens a page without the browser's bars. */
+  steps: () => {
+    const icon = d => { const t = document.createElement('template'); t.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`; return t.content.firstChild; };
+    const address = 'https://' + api.here, copy = press(LANG('Copy the address'), async () => { try { await navigator.clipboard.writeText(address); copy.textContent = LANG('Copied'); } catch { copy.replaceWith(el('b.address', { translate: false, dir: 'ltr' }, address)); } }, api.signedIn ? '' : 'quiet');
+    return sheet(LANG('Full screen on an iPhone'), el('p', {}, LANG('An iPhone shows a page without the browser’s bars only when it’s opened from the Home Screen.')),
+      el('ol.steps', {}, el('li', {}, el('span', {}, ...LANG.nodes('Open {address} in Safari.', { address: el('b.address', { translate: false, dir: 'ltr' }, api.here) }))),
+        el('li', {}, LANG('Tap Share. It may be behind the three dots.'), icon('M12 15V3.5M7.5 8 12 3.500 16.500 8M8 11H6.500A1.500 1.500 0 0 0 5 12.500V19a1.500 1.500 0 0 0 1.500 1.500h11A1.500 1.500 0 0 0 19 19v-6.500a1.500 1.500 0 0 0-1.500-1.500H16')),
+        el('li', {}, LANG('Tap Add to Home Screen.'), icon('M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM12 8.500v7M8.500 12h7')),
+        el('li', {}, LANG('Leave the switch for a web app on, and tap Add.'))),
+      el('p', {}, api.signedIn ? LANG('What is opened there is kept apart from the browser, so it asks for your 12 words once. Then it’s the same OS in both.') : LANG('What is opened there is kept apart from the browser. With a login, your 12 words open the same OS there.')),
+      el('div.row', {}, press(LANG('Back'), back, 'quiet'), copy, !api.signedIn && api.storage && press(LANG('Get my login'), () => door.open('make'))));
+  },
   leave: () => { const note = el('p.note', { role: 'status' }); return sheet(api.storage ? LANG('Log out on this device?') : LANG('Take your OS off this device?'), el('p', {}, api.storage ? LANG('Your files, notes and settings leave this browser. Your 12 words bring them back, here or anywhere.') : LANG('Your files, notes and settings leave this browser. Without online storage, only a file you saved can bring them back.')), note,
     el('div.row', {}, press(LANG('Cancel'), () => door.close(), 'quiet'), !api.storage && press(LANG('Save a file first'), saveFile, 'quiet'), press(api.storage ? LANG('Log out') : LANG('Take it off'), work(async () => { say(note, LANG('Sending the last changes.')); const r = await api.leave(); if (!r.ok) say(note, r.why, true); }), 'risk'))); },
 };

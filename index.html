@@ -1,81 +1,61 @@
 <!DOCTYPE html>
+<!-- tools/home.mjs writes this page. It's ANY OS's page from aftpeople.net, standing alone. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>ANY network</title>
-<meta name="description" content="Make sense of all the social networks out there. It is not yet another network, it is ANY network yet.">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#F8F8F8">
+<title>ANY OS</title>
+<meta name="description" content="It opens in any browser, saves itself online and follows you to every device.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffca7a">
+<meta name="apple-mobile-web-app-title" content="ANY OS">
 <link rel="canonical" href="https://any.network/">
-<meta property="og:title" content="ANY network">
-<meta property="og:description" content="Make sense of all the social networks out there. It is not yet another network, it is ANY network yet.">
+<meta property="og:title" content="Your own OS, on any device">
+<meta property="og:description" content="It opens in any browser, saves itself online and follows you to every device.">
 <meta property="og:url" content="https://any.network/">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://any.network/link-preview.png?v=0.1.1">
+<meta property="og:site_name" content="ANY OS">
+<meta property="og:image" content="https://any.network/link-preview.png?v=0.1.20">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<!-- put on a Home Screen from here, it opens the OS itself -->
+<link rel="manifest" href="/os/manifest.webmanifest">
+<link rel="icon" href="/os/pictures/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/os/pictures/icon-180.png">
 <link rel="preload" href="/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/tokens.css?v=0.1.19">
-<link rel="stylesheet" href="/css/page.css?v=0.1.19">
-<link rel="stylesheet" href="/lang/lang.css?v=0.1.19">
-<script src="/lang/lang.js?v=0.1.19"></script>
+<link rel="stylesheet" href="/css/font.css?v=0.1.20">
+<link rel="stylesheet" href="/lang/lang.css?v=0.1.20">
+<link rel="stylesheet" href="/shared/tabs.css?v=0.1.20">
+<link rel="stylesheet" href="/shared/inside.css?v=0.1.20">
+<link rel="stylesheet" href="/shared/shade.css?v=0.1.20">
+<link rel="stylesheet" href="/css/home.css?v=0.1.20">
+<script src="/lang/lang.js?v=0.1.20"></script>
 </head>
-<body>
-<svg class="shapes" aria-hidden="true">
-  <symbol id="hex" viewBox="0 0 93.13 107.25"><path d="M0 76.01V31.24C0 28.08 1.65 25.15 4.33 23.57L42.23 1.19C44.91-.4 48.21-.4 50.89 1.19L88.8 23.57C91.48 25.15 93.13 28.08 93.13 31.24V76.01C93.13 79.17 91.48 82.1 88.8 83.68L50.89 106.07C48.21 107.65 44.91 107.65 42.23 106.07L4.33 83.68C1.65 82.1 0 79.17 0 76.01Z"/></symbol>
-  <symbol id="curve" viewBox="0 0 146.3 110.9" preserveAspectRatio="none"><path d="M0 0C18.92 0 36.81 8.31 49.04 22.59L78.23 62.64L87.26 75.02L94 84.28C95.02 85.67 96.08 87.01 97.2 88.31C109.44 102.59 127.34 110.9 146.3 110.9V0Z"/></symbol>
-</svg>
-<div class="card">
-  <div class="backdrop" aria-hidden="true">
-    <img class="glow-top" src="/images/glow-top.svg" alt=""><img class="glow-bottom" src="/images/glow-bottom.svg" alt="">
-      <svg class="hex" style="--x:560;--y:150;--h:9.2;--tilt:3deg;color:var(--coral)"><use href="#hex"/></svg>
-      <svg class="hex line" style="--x:905;--y:300;--h:29;--tilt:-5deg;color:var(--sky);opacity:.26"><use href="#hex"/></svg>
-      <svg class="hex line" style="--x:73.6;--y:536;--h:29;--tilt:-5deg;color:var(--amber)"><use href="#hex"/></svg>
-      <svg class="hex" style="--x:804.6;--y:882.3;--h:9.2;--tilt:3deg;color:var(--violet)"><use href="#hex"/></svg>
-      <svg class="hex line" style="--x:765.9;--y:932.1;--h:29;--tilt:-5deg;color:var(--sky)"><use href="#hex"/></svg>
-  </div>
-  <header class="logo"><a href="/"><img src="/images/any-logo.svg" alt="ANY network"></a></header>
-  <div class="tongue wide" data-lang-menu></div>
-  <main class="hero">
-    <div class="tongue small" data-lang-menu></div>
-    <h1 class="lines">Connect with
-ANY network!</h1>
-    <p class="intro lines">Make sense of all the social networks out there.
-It is not “yet another network”, it is ANY network yet.</p>
-    <ul class="parts" aria-label="On ANY network">
-        <li><a href="/os/"><span class="tile" style="--c:var(--sky)"><svg viewBox="0 0 93.13 107.25" aria-hidden="true"><use href="#hex"/></svg><span class="sign"><svg viewBox="-7 -3 107 113" aria-hidden="true"><path d="M0 76V31.2C0 28.1 1.7 25.2 4.3 23.6L42.2 1.2C44.9-.4 48.2-.4 50.9 1.2L88.8 23.6C91.5 25.2 93.1 28.1 93.1 31.2V76C93.1 79.2 91.5 82.1 88.8 83.7L50.9 106.1C48.2 107.7 44.9 107.7 42.2 106.1L4.3 83.7C1.7 82.1 0 79.2 0 76Z" fill="none" stroke="currentColor" stroke-width="13"/></svg></span></span><b>ANY OS</b><span class="what">Your own OS, on any device</span></a></li>
-        <li><a href="https://hiu.sh" target="_blank" rel="noopener"><span class="tile" style="--c:var(--green)"><svg viewBox="0 0 93.13 107.25" aria-hidden="true"><use href="#hex"/></svg><span class="sign"><svg viewBox="18 20 62 62" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M22 28H32V47C35 44 38 43 42 43C53 43 58 49 58 59V79H48V60C48 54 45 51.500 40.500 51.500C35 51.500 32 55 32 61V79H22ZM66 44H76V79H66ZM71 25.500A6 6 0 1 0 71 37.500A6 6 0 1 0 71 25.500Z"/></svg></span></span><b>hiu.sh</b><span class="what">A game of saying hi</span></a></li>
-        <li><a href="https://jonemo.com" target="_blank" rel="noopener"><span class="tile" style="--c:var(--amber)"><svg viewBox="0 0 93.13 107.25" aria-hidden="true"><use href="#hex"/></svg><span class="sign"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15.5" fill="none"/><g transform="translate(7.74 16) scale(7)"><g class="eye"><circle r="1" fill="#FFFFFF"/><g class="pupil"><circle cx=".12" cy="-.06" r=".52" fill="#110D1C"/><circle cx=".31" cy="-.27" r=".14" fill="#FFFFFF"/></g></g></g><g transform="translate(24.259999999999998 16) scale(7)"><g class="eye"><circle r="1" fill="#FFFFFF"/><g class="pupil"><circle cx=".12" cy="-.06" r=".52" fill="#110D1C"/><circle cx=".31" cy="-.27" r=".14" fill="#FFFFFF"/></g></g></g></svg></span></span><b>Jonemo</b><span class="what">A little round wallet</span></a></li>
-    </ul>
-    <p class="ready"><a class="press" href="/os/">Open my OS</a></p>
-    <p class="state">The app on the phones is in the making.<br>Version <span translate="no">0.1.19</span></p>
-  </main>
-    <figure class="phones">
-      <i class="shade" style="--x:60;--y:590;--w:270;--t:95;--blur:27"></i>
-      <i class="shade" style="--x:270;--y:626;--w:371;--t:94;--blur:39"></i>
-      <img class="phone" style="--x:70;--y:87;--w:290" src="/images/phone-connect.webp" width="893" height="1806" alt="The app’s Connect screen, with a hexagon for each network">
-      <img class="phone" style="--x:300;--y:20;--w:334" src="/images/phone-start.webp" width="893" height="1806" alt="The app’s opening screen, with the ANY network logo">
-      <svg class="hex" style="--x:66;--y:500;--h:58;--tilt:0deg;color:var(--green);opacity:1" aria-hidden="true"><use href="#hex"/></svg>
-      <svg class="hex" style="--x:20;--y:190;--h:21;--tilt:0deg;color:var(--green);opacity:0.35" aria-hidden="true"><use href="#hex"/></svg>
-      <svg class="hex" style="--x:72;--y:54;--h:8.5;--tilt:3deg;color:var(--green);opacity:1" aria-hidden="true"><use href="#hex"/></svg>
-      <svg class="hex line" style="--x:30;--y:440;--h:25.7;--tilt:-5deg;color:var(--violet);opacity:1" aria-hidden="true"><use href="#hex"/></svg>
-      <svg class="hex" style="--x:170;--y:60;--h:25.7;--tilt:-5deg;color:var(--deep-blue);opacity:1" aria-hidden="true"><use href="#hex"/></svg>
-      <svg class="hex" style="--x:654;--y:350;--h:25.7;--tilt:5deg;color:var(--sky);opacity:1" aria-hidden="true"><use href="#hex"/></svg>
-      <svg class="hex" style="--x:640;--y:120;--h:18.6;--tilt:0deg;color:var(--coral);opacity:1" aria-hidden="true"><use href="#hex"/></svg>
-      <svg class="hex" style="--x:690;--y:420;--h:8.2;--tilt:-3deg;color:var(--amber);opacity:1" aria-hidden="true"><use href="#hex"/></svg>
-      <svg class="hex" style="--x:676;--y:240;--h:8.2;--tilt:-3deg;color:var(--violet);opacity:1" aria-hidden="true"><use href="#hex"/></svg>
-      <svg class="hex" style="--x:240;--y:712;--h:8.2;--tilt:-3deg;color:var(--blue);opacity:1" aria-hidden="true"><use href="#hex"/></svg>
-      <svg class="hex" style="--x:560;--y:722;--h:8.2;--tilt:-3deg;color:var(--amber);opacity:0.6" aria-hidden="true"><use href="#hex"/></svg>
-      <svg class="hex" style="--x:420;--y:4;--h:9.2;--tilt:3deg;color:var(--coral);opacity:0.7" aria-hidden="true"><use href="#hex"/></svg>
-    </figure>
-</div>
-<a class="corner" href="https://aftpeople.net">
-  <svg class="curve" aria-hidden="true"><use href="#curve"/></svg>
-  <span class="by">a project by</span>
-  <picture><source media="(max-width: 1023px)" srcset="/images/aftp-logo-stack.svg"><img class="aftp-logo" src="/images/aftp-logo-line.svg" alt="Automatic for the People"></picture>
-</a>
+<body class="project os">
+<main id="sheets">
+  <section class="sheet project os on" id="any-os" data-name="ANY OS" aria-label="ANY OS">
+    <div class="inside"><div class="tongue" data-lang-menu="small"></div><div class="works">
+      <div class="say">
+        <p class="name" translate="no"><svg viewBox="11 9 42 46" aria-hidden="true"><path fill="currentColor" d="M50.19,37.88Q50.19,42.5 46.19,44.81L36,50.69Q32,53 28,50.69L17.81,44.81Q13.81,42.5 13.81,37.88L13.81,26.12Q13.81,21.5 17.81,19.19L28,13.31Q32,11 36,13.31L46.19,19.19Q50.19,21.5 50.19,26.12z"/></svg>ANY OS</p>
+        <h1 class="big">Your own OS, on any device</h1>
+        <p class="lead">It opens in any browser, saves itself online and follows you to every device.</p>
+        <div class="whole tall" data-path="/os/?part=2" data-own="https://os.any.network" data-allow="fullscreen; clipboard-read; clipboard-write; autoplay"></div>
+        <p class="note">It’s free. The first time, you get 12 words to write on paper: they are your login.</p>
+        <dl class="ways">
+          <div><dt>Two styles, one OS</dt><dd>One works like a Mac, the other like Windows. The name, icons and pictures are our own, not Apple’s or Microsoft’s.</dd></div>
+          <div><dt>Any system in a window</dt><dd>Linux already runs in it. Windows and macOS are still being added. <button type="button" data-opens="/os/preview/">Try the preview</button></dd></div>
+          <div><dt>Your OS without a browser</dt><dd>It will run on PCs and Macs, with Linux underneath.</dd></div>
+          <div><dt>Real macOS only on Apple computers</dt><dd>That’s all Apple allows. Anywhere else you get the style that works like a Mac.</dd></div>
+          <div><dt>Open code</dt><dd><a class="open-code" href="https://github.com/ODOTAN/ANY.network" target="_blank" rel="noopener">See it on GitHub</a></dd></div>
+        </dl>
+        <p class="state">Your OS in the browser works now. The rest is in the making.</p>
+      </div>
+      <div class="note foot"><p><a href="/about/">About ANY network</a></p><p><a href="https://aftpeople.net" translate="no">Automatic for the People</a></p><p class="version" translate="no">0.1.20</p></div>
+    </div></div>
+  </section>
+</main>
 <script>LANG.page();</script>
+<script src="/js/home.js?v=0.1.20"></script>
+<script src="/shared/app.js?v=0.1.20"></script>
 </body>
 </html>

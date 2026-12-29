@@ -9,7 +9,7 @@ const all = new Set(), add = t => { t = t?.replace(/\s+/g, ' ').trim(); if (t &&
 const plain = t => t.replace(/&amp;/g, '&').replace(/&nbsp;/g, '\u00A0'), text = /'((?:[^'\\\n]|\\.)*)'/g;
 
 // ---- the pages ----
-for (const f of ['index.html', '404.html', 'os/index.html']) {
+for (const f of ['index.html', 'about/index.html', '404.html', 'os/index.html']) {
   const page = file(f).replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/g, '').replace(/<(\w+)[^>]* translate="no"[^>]*>[\s\S]*?<\/\1>/g, '');
   for (const m of page.matchAll(/>([^<]+)</g)) add(plain(m[1]));
   for (const m of page.matchAll(/\s(placeholder|aria-label|title|alt)="([^"]*)"/g)) add(plain(m[2]));
@@ -18,7 +18,7 @@ for (const f of ['index.html', '404.html', 'os/index.html']) {
 
 // ---- in the scripts: LANG('…'), LANG(when ? '…' : '…'), LANG.many(n, '…', '…') and LANG.nodes('…') ----
 const js = d => dir(d).filter(f => f.endsWith('.js')).map(f => `${d}/${f}`), LOOKS = ['os/mac/js', 'os/start/js', 'os/preview/any-os/js'], inside = LOOKS.flatMap(d => ['apps', 'core', 'shell', 'ui'].flatMap(k => js(`${d}/${k}`)));
-for (const f of ['js/404.js', ...js('os/js'), 'lang/lang.js', 'lang/looks.js', ...inside]) {
+for (const f of ['js/404.js', 'shared/app.js', ...js('os/js'), 'lang/lang.js', 'lang/looks.js', ...inside]) {
   const s = file(f);
   for (const m of s.matchAll(/(?:LANG(?:\.many|\.nodes)?|\bsay)\(/g)) {
     let deep = 1, i = m.index + m[0].length, quote = ''; const from = i;

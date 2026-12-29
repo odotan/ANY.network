@@ -15,6 +15,7 @@ import { wm, allApps, getApp } from './wm.js';
 import { commands, GLOBAL } from './bar.js';
 import { closeFind } from './find.js';
 import { shell } from './shell.js';
+import { canWhole } from '../core/home.js';
 import { events } from '../apps/calendar.js';
 import { machine } from '../apps/activity.js';
 
@@ -57,7 +58,7 @@ shell.controls = () => {
   const setMode = () => { mode.classList.toggle('on', isDark()); mode.querySelector('small').textContent = isDark() ? 'Dark' : 'Light'; }; setMode(); offs.push(settings.on('mode', () => setTimeout(setMode)));
   fill(body, flip('wifi', 'wifi', 'Wi-Fi', system.online ? 'Connected' : 'No network', 'Off'), flip('bluetooth', 'tooth', 'Bluetooth', 'On', 'Off'), flip('quiet', 'moon', 'Do not disturb', 'On', 'Off'), mode,
     slide('brightness', 'sun'), slide('volume', 'sound'), slide('glass', 'look'),
-    h('button.tile', { type: 'button', onclick: async () => { shell.close(); await system.fullScreen(!document.fullscreenElement); } }, h('span.rd', glyph('full')), h('span', h('b', 'Whole screen'), h('small', 'Hide the browser'))),
+    canWhole() && h('button.tile', { type: 'button', onclick: async () => { shell.close(); await system.fullScreen(!document.fullscreenElement); } }, h('span.rd', glyph('full')), h('span', h('b', 'Whole screen'), h('small', 'Hide the browser'))),
     h('button.tile', { type: 'button', onclick: () => { shell.close(); shell.lock(); } }, h('span.rd', glyph('lock')), h('span', h('b', 'Lock'), h('small', 'Lock screen'))));
   const el = show('controls', body, null, () => offs.forEach(f => f())); if (el) drop(el);
 };

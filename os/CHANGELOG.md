@@ -1,5 +1,12 @@
 # Change log
 
+## 0.4.6 (Dec 29, 2026)
+**The whole screen, without the browser's bars.** "Use the whole screen" is in the menus now, and "Leave full screen" stands in the same place. It takes the bars away wherever a browser gives a page the whole screen, also inside another page. An iPhone gives that only to what is opened from its Home Screen, so there the same line shows the four steps to that, and says that the 12 words are asked once more.
+
+- Opened from the Home Screen, it keeps clear of the notch at the top and of the line at the bottom, and its menus have no way out to a browser page.
+- "Back to any.network" leads to the front page of any.network, which has the OS in a frame.
+- In a tab of another site, the first screen says in one short sentence what a login is good for.
+
 ## 0.4.5 (Dec 29, 2026)
 **Colors of its own: turquoise with nearly black words**, for everything before the login and for its sign. They are from Peachy Aquarium, one of [Media.io's palettes](https://www.media.io/color-palette/orange-turquoise-color-palette.html). The OS itself looks as before.
 

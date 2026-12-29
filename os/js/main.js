@@ -7,7 +7,7 @@ import { online, nearby } from './online.js';
 import { makePhrase, fromWords, tidy, keysOf } from './phrase.js';
 import { offer, accept, arrived } from './hand-over.js';
 import { wrap, unwrap } from './carry.js';
-import { WAY, STORAGE, LOOKS, VERSION, HERE, around } from './config.js';
+import { WAY, INSTALLED, STORAGE, LOOKS, VERSION, HERE, around } from './config.js';
 import { bring, lending, lend } from './bring.js';
 import { door, tell } from './door.js';
 
@@ -29,9 +29,12 @@ const untouched = () => framed && navigator.userActivation?.hasBeenActive === fa
 function waits(win) {
   for (const it of [win, win.HTMLElement.prototype]) { const focus = it.focus; it.focus = function (how) { if (!untouched()) focus.call(it === win ? win : this, how); }; }
 }
+/** What a phone keeps free at its bottom edge. Its three buttons are taller by that much. */
+const feet = win => { const go = () => win.document.documentElement.style.setProperty('--foot', getComputedStyle(document.documentElement).getPropertyValue('--b') || '0px'); go(); win.addEventListener('resize', go); };
 const touches = win => { for (const it of ['pointerdown', 'pointerup', 'keydown', 'input']) win.addEventListener(it, () => { touched = performance.now(); }, true); };
 /** An Escape that nothing here had a use for goes on to the page around, which makes the OS smaller again if it fills the view. */
-const escapes = win => win.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && !e.isComposing && !win.document.fullscreenElement && !(e.target.value && e.target.matches('input'))) tell({ smaller: true }); });
+const escapes = win => win.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && !e.isComposing && !document.fullscreenElement && !(e.target.value && e.target.matches('input'))) tell({ smaller: true }); });
+document.addEventListener('fullscreenchange', () => api.changed());
 /** Whether a refresh of the page around the tab would lose something: words of a login on the screen, or a change that isn't saved yet. */
 const holds = () => away || door.busy() || performance.now() - touched < 2000 || !!live && (site && made && !api.signedIn || api.guest || !!live.open_?.() || store.writing.size > 0 || sync.on && sync.state === 'moving');
 /** The page around hears yes or no, and never what it is. */
@@ -75,12 +78,19 @@ function listen() {
 function begin(s) { store = s; sync = new Sync(store, storage, { flush, changed: () => api.changed() }); listen(); }
 
 export const api = {
-  LOOKS, VERSION, site, part, attach(win) { if (live?.frame.contentWindow !== win) return null; if (framed) { waits(win); touches(win); escapes(win); win.document.documentElement.classList.add('tabbed'); } return live; },
+  LOOKS, VERSION, site, part, attach(win) { if (live?.frame.contentWindow !== win) return null; feet(win); if (framed) { waits(win); touches(win); escapes(win); win.document.documentElement.classList.add('tabbed'); } return live; },
   /** Only what is new is told: redrawing a bar under somebody's finger would lose the press. */
-  changed() { const { at, ...now } = api.state, news = JSON.stringify([now, api.signedIn, api.look]); if (news === told) return; told = news; for (const f of live?.eyes || []) f(); },
+  changed() { const { at, ...now } = api.state, news = JSON.stringify([now, api.signedIn, api.look, api.isWhole]); if (news === told) return; told = news; for (const f of live?.eyes || []) f(); },
   get look() { return live?.look; }, get signedIn() { return !!store?.meta.keys; }, get storage() { return storage?.address || ''; }, get guest() { return !store.keep; },
   get state() { return { state: sync.state, why: sync.why, at: sync.at, size: sync.size, room: sync.room, now: sync.now, over: Object.keys(sync.over), shut: !!store.meta.shut }; },
   get here() { return HERE(); },
+  /** The whole screen, without the browser's bars. 'can': this browser gives it to a page. 'steps': it doesn't, as on an iPhone, but the Home Screen does. '' when there's nothing to gain. */
+  get whole() { return page || INSTALLED ? '' : document.fullscreenEnabled ? 'can' : 'standalone' in navigator ? 'steps' : ''; }, get isWhole() { return !!document.fullscreenElement; },
+  async makeWhole(on = !api.isWhole) {
+    if (api.whole === 'steps') { door.open('steps'); return false; }
+    try { if (on) { await document.documentElement.requestFullscreen(); await navigator.keyboard?.lock?.(); } else await document.exitFullscreen(); } catch (e) { console.warn(e); }
+    return api.isWhole;
+  },
   /** The way out: {site, address}, or null inside another page. */
   get way() { return page || lent ? null : WAY(); },
   async out() { flush(); windows(); if (sync.on) await Promise.race([sync.settle(), new Promise(r => setTimeout(r, 2500))]); location.href = api.way.address; },

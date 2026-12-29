@@ -1,5 +1,12 @@
 # Change log
 
+## 0.1.20 (2026-12-29)
+
+- **The front page is ANY OS**: a short description, and the OS working right in it. It's the same page as ANY OS's own on aftpeople.net, and comes from there with `node tools/home.mjs`. What somebody makes on it is the same OS as at any.network/os.
+- The picture that shows with a link to it has ANY OS's new colors.
+- What the front page said about the network is at any.network/about now.
+- ANY OS 0.4.6: the whole screen, without the browser's bars. Where a browser doesn't give that to a page, as on an iPhone, it shows the steps to the Home Screen.
+
 ## 0.1.19 (2026-12-29)
 
 - ANY OS 0.4.5: colors of its own, turquoise with nearly black words, for everything before the login and for its sign.

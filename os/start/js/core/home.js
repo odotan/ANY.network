@@ -11,7 +11,8 @@ export const remoteOn = (name, fn) => remote.on((n, v) => n === name && fn(v));
 export function tie(system) {
   system.kept = data => /^kept:\w+$/.test(data || '') && home ? home.src(data.slice(5)) : '';
   if (!home) return;
-  Object.assign(system, { load: home.load, save: home.save, used: home.used, eraseAll() { home.home.erase(); }, restart() { home.home.flush(); location.reload(); } });
+  Object.assign(system, { load: home.load, save: home.save, used: home.used, eraseAll() { home.home.erase(); }, restart() { home.home.flush(); location.reload(); }, fullScreen: () => home.home.makeWhole() });
+  home.onState(() => document.documentElement.classList.toggle('is-whole', home.home.isWhole));
   Object.defineProperty(system, 'keeps', { get: () => home.keeps });
   navigator.storage?.estimate?.().then(e => { if (e.quota) system.machine = { disk: e.quota, free: e.quota - e.usage }; }).catch(() => {});
   home.ears.clear(); home.on((name, value) => remote.emit(name, value));
@@ -20,12 +21,16 @@ export const newId = () => 'n' + [...crypto.getRandomValues(new Uint8Array(6))].
 export const middle = e => { const r = e?.currentTarget?.getBoundingClientRect?.() || e?.target?.getBoundingClientRect?.(); return r && r.width ? [r.left + r.width / 2, r.top + r.height / 2] : [innerWidth / 2, innerHeight / 2]; };
 /** The other look, for menus: {id, name}. */
 export const otherLook = () => { const [id, l] = Object.entries(home.home.LOOKS).find(([k]) => k !== home.look); return { id, ...l }; };
+/** Whether this place can have the whole screen, or show the way to it. */
+export const canWhole = () => !home || !!home.home.whole;
+/** The whole screen, without the browser's bars: the line for it in the menus. */
+export const screenItems = () => home?.home.whole ? [{ t: home.home.isWhole ? 'Leave full screen' : 'Use the whole screen', glyph: 'full', run: () => home.home.makeWhole() }] : [];
 /** The way back to the site, when nothing else is around the OS. */
 export const outItems = () => home?.home.way ? [{ t: LANG('Back to {site}', { site: home.home.way.site }), glyph: document.dir === 'rtl' ? 'fwd' : 'back', run: () => home.home.out() }] : [];
 /** The login in the desktop's own menus. */
 export const loginItems = () => {
   const api = home?.home, open = () => import('../shell/wm.js').then(({ wm }) => wm.open('settings', 'home')); if (!api) return [];
-  const out = outItems(), fresh = { t: 'Start over…', glyph: 'reload', run: () => api.show('fresh') };
+  const out = [...screenItems(), ...outItems()], fresh = { t: 'Start over…', glyph: 'reload', run: () => api.show('fresh') };
   if (!api.storage) return [{ t: 'My other devices…', glyph: 'share', run: open }, ...api.signedIn ? [] : [fresh], ...out];
   return api.signedIn ? [{ t: 'My login…', glyph: 'cloud', run: open }, { t: 'Log out…', glyph: 'out', run: () => api.show('leave') }, ...out] : [{ t: 'Save online or log in…', glyph: 'cloudup', run: () => api.show('account') }, fresh, ...out];
 };

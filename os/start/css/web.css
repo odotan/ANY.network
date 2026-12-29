@@ -19,9 +19,9 @@
 #phonebar, .ph-home { display: none; }
 @media (max-width: 699px) {
   #dock, #deskwidgets { display: none !important; } #bar-left .bar-title:not(.sign) { display: none; }
-  #phonebar.glass { position: fixed; left: 0; right: 0; bottom: 0; height: 58px; z-index: 20; display: grid; grid-template-columns: repeat(3, 1fr); border-radius: 0; --g-a: var(--g-dense); }
+  #phonebar.glass { position: fixed; left: 0; right: 0; bottom: 0; height: calc(58px + var(--foot, 0px)); padding-bottom: var(--foot, 0px); z-index: 20; display: grid; grid-template-columns: repeat(3, 1fr); border-radius: 0; --g-a: var(--g-dense); }
   .ph-btn { display: grid; justify-items: center; align-content: center; gap: 2px; font-size: 12px; font-weight: 550; } .ph-btn .gl { width: 23px; height: 23px; } .ph-btn:active { background: var(--press); }
-  #desk { overflow-y: auto; padding: calc(var(--bar-h) + 10px) 12px 76px; touch-action: pan-y; } #bar[hidden] ~ #desk, #desk:has(~ #bar[hidden]) { padding-top: 16px; }
+  #desk { overflow-y: auto; padding: calc(var(--bar-h) + 10px) 12px calc(76px + var(--foot, 0px)); touch-action: pan-y; } #bar[hidden] ~ #desk, #desk:has(~ #bar[hidden]) { padding-top: 16px; }
   .phone-home #spaces, body:is(:not(.phone-home), .overviewing) :is(.ph-home, .fv.desk) { visibility: hidden; }
   [data-app] .shut { width: 26px; height: 26px; }
   .ph-home { display: grid; gap: 18px; color: var(--desk-ink); } .ph-find { display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border-radius: 22px; background: rgb(255 255 255 / .28); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); font-size: 16px; font-weight: 550; text-shadow: 0 1px 3px rgb(0 0 0 / .45); } .ph-find .gl { width: 18px; height: 18px; }
@@ -41,3 +41,6 @@
 /* ---- In a tab of another site ---- */
 /* The page around it goes on scrolling when there's nothing to scroll here. */
 .tabbed, .tabbed body { overscroll-behavior: auto; }
+
+/* ---- Without the browser's bars ---- */
+.is-whole .wel-foot button:not(.main) { display: none; }

@@ -1,0 +1,9 @@
+/* ANY OS's page from aftpeople.net (shared/) as the front page: the same card, with no tabs above it and no buttons to other cards below it. */
+:root { --font: "Nunito"; --tab-h: var(--edge); --bar: 0px; }
+body { background: var(--shade-desk) var(--desk); }
+.sheet.on::before { content: ""; position: absolute; inset: var(--edge); border-radius: var(--round); background: var(--shade-card) var(--sheet); }
+.sheet .inside { border-radius: var(--round); }
+.name { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font-size: 20px; font-weight: 700; line-height: 1; }
+.name svg { width: 26px; height: 28px; }
+.foot { margin-top: 20px; }
+@media (max-width: 700px), (max-height: 520px) { .sheet.on.filled::before { inset: 0; border-radius: 0; } }
