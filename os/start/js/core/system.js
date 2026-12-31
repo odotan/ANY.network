@@ -5,7 +5,7 @@ import { tie } from './home.js';
 
 // The name lives here and nowhere else (index.html repeats it once, in its title and description).
 export const NAME = 'ANY OS';     // part of the ANY family, with ANY always in capitals
-export const VERSION = '0.9.0';
+export const VERSION = '0.9.1';
 export const PREVIEW = true;
 
 const KEY = 'any-start:';   // from the first working name; it stays, so that what people saved still opens

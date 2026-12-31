@@ -1,5 +1,8 @@
 # Change log
 
+## 0.9.1 (Dec 31, 2026)
+**White words on the iPhone look's home screen stand on darker panels**, all of one shade, so that they're readable over the light part of the sky too.
+
 ## 0.9.0 (Dec 31, 2026)
 **A look like an iPhone and an iPad.** It works on any device and joins the Looks widget. An iPhone and an iPad now start in it, and a device that already has a look keeps it.
 

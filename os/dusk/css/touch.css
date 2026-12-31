@@ -43,7 +43,6 @@ body:not(.at-home, .pushing, .leaving) .hs { visibility: hidden; } .overviewing 
   .hs-foot > .hs-find { display: none; } .hs-dock.glass { width: auto; display: flex; gap: clamp(10px, 1.4vw, 16px); padding: 12px 16px; } .hs-dock { --home-icon: clamp(48px, 8.4vh, 64px); }
 }
 
-.hs-looks { max-width: 420px; }
 @media (min-width: 700px) and (orientation: portrait) { .hs-main { grid-template: none / minmax(0, 1fr); justify-content: stretch; } .hs-widgets, .hs-main .hs-apps, .hs-main > div:not([class]) { grid-column: 1; grid-row: auto !important; } .hs-widgets { grid-template: 180px / repeat(3, 1fr); } .hs .w-note { grid-column: auto; } }
 
 /* ---- Windows: each fills its place, right to the edges ---- */

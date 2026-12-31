@@ -1,5 +1,9 @@
 # Change log
 
+## 0.1.31 (2026-12-31)
+
+- ANY OS 0.9.1: the widgets of the iPhone look are darker, so that their white words are easy to read.
+
 ## 0.1.30 (2026-12-31)
 
 - **ANY OS 0.9.0: a look like an iPhone and an iPad.** A home screen with widgets, a dock and a search field, apps that fill the screen, all open apps at a glance, and two side by side on a wide screen. It's one press away in the Looks widget, on any device.

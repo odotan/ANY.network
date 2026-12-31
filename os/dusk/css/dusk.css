@@ -1,5 +1,5 @@
 /* Like an iPhone and an iPad, in the colors of the hills after sunset. */
-:root { --home-ink: #fff; --home-w-ink: #fff; --home-line: #fff; --home-mark: #ffd9cd; --home-day: #fff; --home-day-ink: #1b263b; --home-round: 26px; --home-dock: 36px; --home-shadow: 0 0 2px rgb(27 38 59 / .75), 0 1px 3px rgb(27 38 59 / .9), 0 0 11px rgb(27 38 59 / .75); --home-card: rgb(27 38 59 / .55); --home-behind: rgb(27 38 59 / .42); }
-.hs :is(.widget, .hs-dock, .hs-find).glass { --glass-c: #6d6875; --g-a: 42%; -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .24), 0 10px 28px rgb(27 38 59 / .24); background: color-mix(in srgb, var(--glass-c) var(--g-a), transparent); }
+:root { --home-ink: #fff; --home-w-ink: #fff; --home-line: #fff; --home-mark: #ffd9cd; --home-day: #fff; --home-day-ink: #1b263b; --home-round: 26px; --home-dock: 36px; --home-shadow: 0 0 2px rgb(27 38 59 / .75), 0 1px 3px rgb(27 38 59 / .9), 0 0 11px rgb(27 38 59 / .75); --home-card: rgb(27 38 59 / .62); --home-behind: rgb(27 38 59 / .42); }
+.hs :is(.widget, .lk, .hs-dock, .hs-find).glass { --glass-c: #1b263b; --g-a: 55%; -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .24), 0 10px 28px rgb(27 38 59 / .24); background: color-mix(in srgb, var(--glass-c) var(--g-a), transparent); }
 .hs .hs-dock.glass { --glass-c: #fff; --g-a: 22%; }
 @media (min-width: 700px) { :root { --home-dock: 30px; } }
