@@ -1,0 +1,29 @@
+/* What the desktop needs in a browser and nowhere else. */
+.view { flex: 1; min-height: 0; display: grid; place-items: center; overflow: hidden; } .view > :is(video, iframe) { width: 100%; height: 100%; border: 0; background: #000; object-fit: contain; } .view iframe { background: none; }
+.view-plain { display: grid; justify-items: center; gap: 10px; padding: 24px; text-align: center; } .view-plain .ic { width: 88px; height: 88px; } .view-plain .ic img { width: 100%; height: 100%; object-fit: contain; } .view-plain a { text-decoration: none; } .view-plain b { font-size: 1.2em; overflow-wrap: anywhere; } .view-plain audio { width: min(420px, 80vw); }
+
+.kept .gl { width: 19px; height: 19px; } .kept.new { position: relative; } .tb-tray .kept.new::after { content: ''; position: absolute; right: 5px; top: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); } .tb-tray .kept span { display: none; } @media (min-width: 1700px) { .tb-tray .kept span { display: inline; } .tb-tray .kept.new::after { display: none; } }
+.no-tools .set { padding-top: 16px; } .acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; } .set-row .acts:empty { display: none; }
+.set .lang { --lang-height: 32px; --lang-round: 9px; --lang-paper: var(--field); } .set .lang select { border-width: 0; padding: 0 32px 0 36px; font-size: var(--f); font-weight: 500; } .set .lang svg { width: 17px; height: 17px; inset-inline-start: 11px; } .set .lang::after { width: 7px; height: 7px; border-width: 0 2px 2px 0; inset-inline-end: 14px; }
+@media (pointer: coarse) { .set .lang { --lang-height: 40px; } }
+
+/* The middle of the taskbar stays in the middle as long as there's room, then gives way to the right side. */
+@media (min-width: 700px) {
+  [data-align=middle] #bar-right { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, max-content) minmax(max-content, 1fr); } [data-align=middle] .tb-mid { position: static; translate: none; grid-column: 2; } [data-align=middle] .tb-tray { grid-column: 3; justify-self: end; }
+  .tb-apps { overflow-x: auto; scrollbar-width: none; }
+  .tb-tray .batt { display: flex; }
+}
+@media (min-width: 700px) and (max-width: 1100px) { [data-find=box] .tb-find { width: 42px; padding: 0; justify-content: center; } [data-find=box] .tb-find span { display: none; } }
+
+/* ---- In a tab of another site ---- */
+/* The page around it goes on scrolling when there's nothing to scroll here. */
+.tabbed, .tabbed body { overscroll-behavior: auto; }
+
+/* ---- Without the browser's bars ---- */
+.is-whole .wel-foot button:not(.main) { display: none; }
+
+/* ---- The looks, as a widget ---- */
+#desklooks { position: absolute; inset: 0; pointer-events: none; } .overviewing #desklooks { visibility: hidden; }
+.lk.glass { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; padding: 10px; border-radius: 24px; } #desklooks .lk { position: absolute; width: 330px; pointer-events: auto; touch-action: none; }
+.lk-one { display: grid; gap: 5px; justify-items: center; text-align: center; font-size: 13px; line-height: 1.2; border-radius: 15px; padding: 3px 3px 5px; } .lk-one span { display: block; width: 100%; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px var(--rim-d), 0 2px 8px var(--shade-2); transition: scale .15s; } .lk-one img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; pointer-events: none; } .lk-one b { font-weight: 650; }
+.lk-one[aria-pressed=true] span { box-shadow: 0 0 0 3px var(--ink); } @media (hover: hover) { .lk-one[aria-pressed=false]:hover span { scale: 1.05; } } .lk-one:active span { scale: .96; }

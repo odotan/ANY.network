@@ -14,7 +14,7 @@
     const day = (i, weekday) => new Date(Date.UTC(2023, 0, 1 + i)).toLocaleDateString('en', { weekday, timeZone: 'UTC' });      // a week that starts on a Sunday, like the calendar here
 
     /** Always somebody's own, or what stands on a key. */
-    const LEAVE = '.note, .note-row b, .note-row span, .cal-ev, .page, .peek-in pre, .peek-top b, .pv, .term, .setup, .view-plain b, .st-file b, .mi .k, kbd, .c-small, .c-big, .c-keys, .c-tape span, .c-tape b, .pic-grid button, .web-out h2, .web-out small, .web-good i, .web-page iframe, .t-screen, .t-keys button';
+    const LEAVE = '.note, .nt-title, .nt-line, .note-row b, .note-row span, .cal-ev, .page, .peek-in pre, .peek-top b, .pv, .term, .setup, .view-plain b, .st-file b, .mi .k, kbd, .c-small, .c-big, .c-keys, .c-tape span, .c-tape b, .pic-grid button, .web-out h2, .web-out small, .web-good i, .web-page iframe, .t-screen, .t-keys button';
     /** Apps whose inside has no words in the other languages yet. It stays in English as a whole; their names, menus and buttons don't. */
     const LATER = ['programs', 'terminal'];
     /** Folders that everyone has get their name in the language, other files and folders never. */

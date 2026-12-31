@@ -1,5 +1,5 @@
 /* Words from right to left inside the two desktops and the preview of the app: each block of words turns around, its place on the screen doesn't. */
-[data-words=rtl] :is(.dialog, .notice, .controls, .hints, .find, .start, .set, .win-side, .fhead, .frow, .empty, .crumbs, .fa-tree, .fa-pane, .fa-foot, .fa-cmds, .pc, .dock-tip, .w-month, .ph-home, .view-plain, .quick, .wel, .cal, .act, .findbar, .web-start, .web-out, .app, #side, .only section, .t-wait, .t-note, .sleep, .w-bar > b) { direction: rtl; }
+[data-words=rtl] :is(.dialog, .notice, .controls, .hints, .find, .start, .set, .win-side, .fhead, .frow, .empty, .crumbs, .fa-tree, .fa-pane, .fa-foot, .fa-cmds, .pc, .dock-tip, .w-month, .ph-home, .hs, .sw-head, .view-plain, .quick, .wel, .cal, .act, .findbar, .web-start, .web-out, .app, #side, .only section, .t-wait, .t-note, .sleep, .w-bar > b) { direction: rtl; }
 [data-words=rtl] :is(.dialog, .notice, .side-row, .find-row, .tile, .set small, .set-note, .st-row, .st-file, .st-hit, .st-head, .st-me, .tree-row, .pc-tile, .fhead button) { text-align: start; }
 /* a menu opens its next one to the right, so its arrow and its keys stay there */
 [data-words=rtl] .mi .t { direction: rtl; text-align: right; }

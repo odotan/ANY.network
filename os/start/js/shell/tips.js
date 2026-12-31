@@ -10,7 +10,7 @@ const PHONE = [
   ['list', 'Menu has the rest', 'At the bottom left: everything the open app can do.'],
   ['windows', 'Open shows your windows', 'At the bottom right. Tap one to go back to it.'],
   ['find', 'Search finds everything', 'Apps, files, settings, even a sum.', () => shell.find()],
-  ['desk', 'Mac or Windows, any time', 'Files and windows stay where they are.', () => wm.open('settings', 'home')],
+  ['desk', 'Another look, any time', 'Files and windows stay where they are.', () => wm.open('settings', 'home')],
   ['share', 'Keep it on your home screen', 'In your browser’s share menu. It then opens like an app.'],
 ];
 export const tips = (page, list) => !home || page !== 'try' ? list : [...login(), ...(narrow() ? PHONE : login().length ? list.slice(0, -1) : list)];      // as many as fit without scrolling

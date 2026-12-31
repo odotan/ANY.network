@@ -3,13 +3,14 @@
 import { h, $, fill, drag, px, onContext } from '../core/dom.js';
 import { home, lookLines, middle } from '../core/home.js';
 import { settings } from '../core/settings.js';
+import { hold } from '../core/home-settings.js';
 import { glass } from '../ui/glass.js';
 import { openMenu } from '../ui/menu.js';
 
 const shown = () => !!home && settings.get('looks'), off = { t: 'Remove widget', run: () => settings.set('looks', false) };
 lookLines.push(() => ({ t: 'Looks widget', tick: settings.get('looks'), run: () => settings.flip('looks') }));
 /** One picture for each look, the one that fits this device first. */
-const row = () => { const api = home.home; return api.inOrder().map(([id, l]) => h('button.lk-one', { type: 'button', title: l.like, 'aria-label': l.like, 'aria-pressed': String(id === home.look), onclick: e => { if (id !== home.look) api.switchTo(id, middle(e)); } }, h('span', h('img', { src: `../pictures/${id}.webp`, alt: '', draggable: false })), h('b', { translate: 'no' }, l.name))); };
+const row = () => { const api = home.home; return api.inOrder().map(([id, l]) => h('button.lk-one', { type: 'button', title: l.like, 'aria-label': l.like, 'aria-pressed': String(id === home.look), onclick: e => { if (id !== home.look) api.switchTo(id, middle(e)); } }, h('span', h('img', { src: `../pictures/${id}.webp`, alt: '', draggable: false })), h('b', hold(l.name)))); };
 /** The widget, or nothing while it is taken off. */
 export function looks() { if (!shown()) return null; const el = glass(h('div.lk', { role: 'group', 'aria-label': 'Looks' }, row())); onContext(el, e => openMenu([off], { x: e.clientX, y: e.clientY })); return el; }
 /** Keeps it in a place that something else gives it. */

@@ -1,5 +1,14 @@
 # Change log
 
+## 0.9.0 (Dec 31, 2026)
+**A look like an iPhone and an iPad.** It works on any device and joins the Looks widget. An iPhone and an iPad now start in it, and a device that already has a look keeps it.
+
+- A home screen with the time, the month, the saved state and the looks as widgets, the apps under them, a dock and a search field. A second page has the files. On a wide screen it's all on one page, with the widgets at the side.
+- An app fills the screen. The line at the bottom leads back home, and a longer pull shows all open apps. On a wide screen two apps can stand side by side.
+- Every swipe has a press that does the same: the line, the time and the controls at the top, and three dots in each app.
+- It has a wallpaper of its own, sand hills at dusk, and keeps its picture and color apart from the computer looks.
+- Names on a phone's home screen are now readable over any picture, in every look.
+
 ## 0.8.0 (Dec 31, 2026)
 **Change the look from the desktop.** A small widget shows a picture of every look, and one press changes to it. It stands on the desktop and, on a phone, on the home screen, and any look works on any device.
 

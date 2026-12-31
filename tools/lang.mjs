@@ -35,11 +35,11 @@ for (const [f, what] of lists) for (const m of file(f).matchAll(what)) for (cons
 for (const d of LOOKS) for (const m of file(d + '/apps/notes.js').match(/const START = .*/)[0].matchAll(/>([^<>']+)</g)) add(m[1]);
 for (const m of file('os/mac/js/core/files.js').match(/TAGS = .*/)[0].matchAll(/(\w+): '#/g)) add(m[1]);
 for (const m of file('os/mac/js/core/settings.js').match(/ACCENTS = .*/)[0].matchAll(/(\w)(\w+): '#/g)) add(m[1].toUpperCase() + m[2]);
-for (const d of LOOKS) for (const f of js(d + '/art')) for (const m of file(f).matchAll(/WALLPAPERS(?: = |, )\{.*/g)) for (const n of m[0].matchAll(/\['(\w+)', \w+\]/g)) add(n[1]);
+for (const d of LOOKS) for (const f of js(d + '/art')) for (const m of file(f).matchAll(/(?:WALLPAPERS|SCENES)(?: = |, )\{.*/g)) for (const n of m[0].matchAll(/\['(\w+)', \w+\]/g)) add(n[1]);
 
 // ---- inside the two desktops: what their scripts write, and LANG.watch() finds in the page ----
 // Whole files where the words are the desktop's own, and of the two apps that stay English (lang/looks.js names them) their name and their menus.
-const WHOLE = /(core\/(settings|shape|files|files\.base|home|home-settings|bring)|shell\/\w+(\.base)?|ui\/(dialog|fileview(\.base)?|parts)|apps\/(settings-app|files-app|home-pane|viewer|welcome|calendar|notes|write|web|draw|activity|calculator|pictures|source))\.js$/;
+const WHOLE = /(core\/(settings|look-settings|shape|files|files\.base|home|home-settings|bring)|shell\/\w+(\.base)?|ui\/(dialog|fileview(\.base)?|parts)|apps\/(settings-app|files-app|home-pane|viewer|welcome|calendar|notes|write|web|draw|activity|calculator|pictures|source))\.js$/;
 // the preview of the app, which LANG.watch() looks through too
 const APP = [...['app', 'demo-host', 'preview', 'tiny'].map(f => `os/preview/js/${f}.js`), ...js('os/preview/js/screens')], O = Object.values(c.guests);
 // what only the app on a real computer says

@@ -3,7 +3,7 @@
 import { home } from './home.js';
 import { suit } from './look-settings.js';
 /** The names of the looks stay as they are in every language. */
-const hold = name => LANG.now === 'en' ? name : `\u2068${name}\u2069`;
+export const hold = name => LANG.now === 'en' ? name : `\u2068${name}\u2069`;
 export function addHome(PANES, SCHEMA) {
   suit(PANES, SCHEMA); if (!home) return;
   PANES.unshift({ id: 'home', name: 'My OS', glyph: 'desk', tint: '#0b7b79' });

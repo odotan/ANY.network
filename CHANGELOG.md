@@ -1,5 +1,11 @@
 # Change log
 
+## 0.1.30 (2026-12-31)
+
+- **ANY OS 0.9.0: a look like an iPhone and an iPad.** A home screen with widgets, a dock and a search field, apps that fill the screen, all open apps at a glance, and two side by side on a wide screen. It's one press away in the Looks widget, on any device.
+- Names on a phone's home screen are readable over any picture.
+- All of it in eleven languages.
+
 ## 0.1.29 (2026-12-31)
 
 - **ANY OS 0.8.0: change the look from the desktop.** A small widget shows a picture of every look, and one press changes to it, on a computer and on a phone. It can be dragged, taken off and put back.
