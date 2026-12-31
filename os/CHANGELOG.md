@@ -1,5 +1,12 @@
 # Change log
 
+## 0.7.1 (Dec 31, 2026)
+**Ready for more than two looks.** Nothing looks different yet: this is the ground for one like an iPhone and an iPad, and one like Android.
+
+- One list says which looks there are and what each is made of. The menus, Settings and the languages follow it. With more than one other look, the menus say "Change the look".
+- What only the computer looks need on a phone has a folder and a style sheet of its own.
+- A look can have a wallpaper and a color of its own, so that a phone's picture leaves the computer's as it is.
+
 ## 0.7.0 (Dec 31, 2026)
 **Shut down really closes it, in every look.** It stands beside Sleep and Restart, also on a phone. The OS is off then, in its tab or its window, and stays off after a reload. Only the button "Start it again" opens it, with everything as it was, and still logged in. Before, only the Windows look had it, and the next touch or key, even the one for closing the tab, started the OS again.
 

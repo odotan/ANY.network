@@ -1,5 +1,9 @@
 # Change log
 
+## 0.1.28 (2026-12-31)
+
+- ANY OS 0.7.1: the ground for two more looks, one like an iPhone and an iPad and one like Android. Nothing looks different yet.
+
 ## 0.1.27 (2026-12-31)
 
 - **ANY OS 0.7.0: Shut down closes the OS, and one button starts it again.** It's in every look, beside Sleep and Restart, and it no longer comes back by itself.

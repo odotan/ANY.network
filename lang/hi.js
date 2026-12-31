@@ -1206,6 +1206,7 @@ LANG.words({
 "This browser keeps nothing. Everything made here is gone then: files, notes and settings.": "यह ब्राउज़र कुछ नहीं रखता। यहाँ बनाया सब कुछ चला जाएगा: फ़ाइलें, नोट और सेटिंग।",
 "On my other devices and in other tabs too": "मेरे दूसरे डिवाइस और दूसरे टैब में भी",
 "Without this, they stay logged in.": "इसके बिना वहाँ लॉगिन बना रहता है।",
+"Change the look": "लुक बदलें",
 "{one} · {two}": "{one} · {two}",
 "{one}: {two}": "{one}: {two}",
 "{one}, {two}": "{one}, {two}",

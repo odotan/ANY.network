@@ -17,7 +17,7 @@ for (const f of ['index.html', 'about/index.html', '404.html', 'os/index.html'])
 }
 
 // ---- in the scripts: LANG('…'), LANG(when ? '…' : '…'), LANG.many(n, '…', '…') and LANG.nodes('…') ----
-const js = d => dir(d).filter(f => f.endsWith('.js')).map(f => `${d}/${f}`), LOOKS = ['os/mac/js', 'os/start/js', 'os/preview/any-os/js'], inside = LOOKS.flatMap(d => ['apps', 'core', 'shell', 'ui'].flatMap(k => js(`${d}/${k}`)));
+const js = d => dir(d).filter(f => f.endsWith('.js')).map(f => `${d}/${f}`), LOOKS = [...[...file('os/js/config.js').matchAll(/path: '(\w+)\/index/g)].map(m => `os/${m[1]}/js`), 'os/preview/any-os/js'], inside = LOOKS.flatMap(d => ['apps', 'core', 'shell', 'ui'].flatMap(k => js(`${d}/${k}`)));
 for (const f of ['js/404.js', 'shared/app.js', ...js('os/js'), 'lang/lang.js', 'lang/looks.js', ...inside]) {
   const s = file(f);
   for (const m of s.matchAll(/(?:LANG(?:\.many|\.nodes)?|\bsay)\(/g)) {

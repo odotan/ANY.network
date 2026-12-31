@@ -3,12 +3,14 @@
 // be put together without a server deciding anything.
 //
 //   f/ID    a file or folder          n/ID  a note          e/ID  something in the calendar
-//   s/ID    a setting for both looks  l/LOOK/ID  a setting of one look
+//   s/ID    a setting for all looks  l/LOOK/ID  a setting of one look
 //   x/NAME  anything else             d/NAME  only for this device, never sent
 //   w/last  the open windows, for the next device
 const LISTS = { notes: 'n/', events: 'e/' };                      // saved by the desktop as a list, kept one by one
 /** Settings that are about the person, not about the way one look is built. */
 const BOTH = new Set(['mode', 'accent', 'text', 'borders', 'wallpaper', 'pins', 'deskIcons', 'clock24', 'reopen', 'keyHints', 'volume', 'sounds', 'quiet', 'userName', 'cornerTL', 'cornerTR', 'cornerBL', 'cornerBR']);
+/** A phone's picture and color are its own: picking one there leaves the computer as it is, and the other way round. */
+const OWN = { dusk: new Set(['wallpaper', 'accent']), leaf: new Set(['wallpaper', 'accent']) };
 const HERE = new Set(['brightness', 'wifi', 'bluetooth', 'desk']);  // about this machine
 const LOCAL = new Set(['session']);
 export const PLACES = new Set(['root', 'home', 'desktop', 'documents', 'downloads', 'pictures', 'shared', 'trash']);   // each look has its own names for them
@@ -65,7 +67,7 @@ export class Store {
   load(name, look) {
     if (name === 'files') { const out = {}; for (const r of this.under('f/')) if (r.v) out[r.v.id] = r.v; for (const id in out) this.refs.set('f/' + id, out[id]); return Object.keys(out).length ? sound(out) : null; }
     if (LISTS[name]) { const l = this.under(LISTS[name]); return l.length ? structuredClone(l.filter(r => r.v).map(r => r.v)) : null; }
-    if (name === 'settings') { const out = {}; for (const p of ['s/', `l/${look}/`, 'd/set/']) for (const r of this.under(p)) if (r.v !== null) out[r.k.slice(p.length)] = r.v; return out; }
+    if (name === 'settings') { const out = {}; for (const p of ['s/', `l/${look}/`, 'd/set/']) for (const r of this.under(p)) { const id = r.k.slice(p.length); if (r.v !== null && !(p === 's/' && OWN[look]?.has(id))) out[id] = r.v; } return out; }
     if (LOCAL.has(name)) return this.recs.get('d/' + name)?.v ?? this.recs.get('w/last')?.v ?? null;
     return structuredClone(this.recs.get('x/' + name)?.v ?? null);
   }
@@ -75,14 +77,15 @@ export class Store {
       for (const r of this.under('f/')) if (r.v && !(r.v.id in value)) { this.put(r.k, null); this.refs.delete(r.k); this.dropBlob(r.v, value); }
     } else if (LISTS[name]) this.diff(LISTS[name], Object.fromEntries(value.map(v => [v.id, v])));
     else if (name === 'settings') {
-      const where = id => HERE.has(id) ? 'd/set/' : BOTH.has(id) ? 's/' : `l/${look}/`;
-      for (const p of ['s/', `l/${look}/`, 'd/set/']) this.diff(p, Object.fromEntries(Object.entries(value).filter(([id]) => where(id) === p && id !== 'desk')));
+      const where = id => HERE.has(id) ? 'd/set/' : BOTH.has(id) && !OWN[look]?.has(id) ? 's/' : `l/${look}/`;
+      for (const p of ['s/', `l/${look}/`, 'd/set/']) this.diff(p, Object.fromEntries(Object.entries(value).filter(([id]) => where(id) === p && id !== 'desk')), p === 's/' && OWN[look]);
     } else { const k = (LOCAL.has(name) ? 'd/' : 'x/') + name; if (!same(this.recs.get(k)?.v, value)) this.put(k, structuredClone(value)); }
     return this.keep || true;
   }
-  diff(prefix, now) {
+  /** leave: ids that somebody else looks after. */
+  diff(prefix, now, leave) {
     for (const id in now) if (!same(this.recs.get(prefix + id)?.v, now[id])) this.put(prefix + id, structuredClone(now[id]));
-    for (const r of this.under(prefix)) if (r.v !== null && !(r.k.slice(prefix.length) in now)) this.put(r.k, null);
+    for (const r of this.under(prefix)) if (r.v !== null && !(r.k.slice(prefix.length) in now) && !(leave && leave.has(r.k.slice(prefix.length)))) this.put(r.k, null);
   }
   used() { let n = 0; for (const r of this.recs.values()) n += (r.v?.data?.length || 0) + 120; for (const b of this.blobs.values()) n += b.size || b.byteLength || 0; return n; }
 

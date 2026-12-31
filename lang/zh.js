@@ -1206,6 +1206,7 @@ LANG.words({
 "This browser keeps nothing. Everything made here is gone then: files, notes and settings.": "这个浏览器什么都不保存。在这里做的一切都会消失：文件、备忘录和设置。",
 "On my other devices and in other tabs too": "我的其他设备和其他标签页也退出",
 "Without this, they stay logged in.": "不选的话，那里会保持登录。",
+"Change the look": "更换风格",
 "{one} · {two}": "{one} · {two}",
 "{one}: {two}": "{one}: {two}",
 "{one}, {two}": "{one}, {two}",

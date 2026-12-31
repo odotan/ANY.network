@@ -1206,6 +1206,7 @@ LANG.words({
 "This browser keeps nothing. Everything made here is gone then: files, notes and settings.": "הדפדפן הזה לא שומר כלום. כל מה שנעשה כאן יימחק: קבצים, פתקים והגדרות.",
 "On my other devices and in other tabs too": "גם במכשירים האחרים שלי ובלשוניות אחרות",
 "Without this, they stay logged in.": "בלי זה הם נשארים מחוברים.",
+"Change the look": "החלפת הסגנון",
 "{one} · {two}": "{one} · {two}",
 "{one}: {two}": "{one}: {two}",
 "{one}, {two}": "{one}, {two}",

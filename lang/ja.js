@@ -1206,6 +1206,7 @@ LANG.words({
 "This browser keeps nothing. Everything made here is gone then: files, notes and settings.": "このブラウザには何も保存されません。ここで作ったファイル、メモ、設定はすべて消えます。",
 "On my other devices and in other tabs too": "ほかの端末やタブでもログアウト",
 "Without this, they stay logged in.": "選ばないと、そちらはログインしたままです。",
+"Change the look": "見た目を切り替える",
 "{one} · {two}": "{one} · {two}",
 "{one}: {two}": "{one}: {two}",
 "{one}, {two}": "{one}, {two}",
