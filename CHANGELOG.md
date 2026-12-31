@@ -1,5 +1,11 @@
 # Change log
 
+## 0.1.29 (2026-12-31)
+
+- **ANY OS 0.8.0: change the look from the desktop.** A small widget shows a picture of every look, and one press changes to it, on a computer and on a phone. It can be dragged, taken off and put back.
+- A drawing that isn't saved yet comes along when the look changes.
+- All of it in eleven languages.
+
 ## 0.1.28 (2026-12-31)
 
 - ANY OS 0.7.1: the ground for two more looks, one like an iPhone and an iPad and one like Android. Nothing looks different yet.

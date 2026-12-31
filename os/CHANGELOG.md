@@ -1,5 +1,12 @@
 # Change log
 
+## 0.8.0 (Dec 31, 2026)
+**Change the look from the desktop.** A small widget shows a picture of every look, and one press changes to it. It stands on the desktop and, on a phone, on the home screen, and any look works on any device.
+
+- It can be dragged anywhere. A right click or a long press takes it off, and "Looks widget" puts it back: in Settings, My OS, and in every menu under "Change the look".
+- "Change the look" in the menus lists all looks, with a tick at the one in use.
+- Windows, files, notes and text that isn't saved yet were there again after a change before. A drawing that isn't saved yet now is too.
+
 ## 0.7.1 (Dec 31, 2026)
 **Ready for more than two looks.** Nothing looks different yet: this is the ground for one like an iPhone and an iPad, and one like Android.
 

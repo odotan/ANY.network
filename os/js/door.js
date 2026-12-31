@@ -2,7 +2,7 @@
 // place to type it. One box for each, the same on every device and in both looks.
 import { WORDS } from './words.js';
 import { COUNT, starting, tidy, isWord } from './phrase.js';
-import { LOOKS, AWAY } from './config.js';
+import { AWAY } from './config.js';
 import { qrPath } from './qr.js';
 
 let api, over = null, busy = false, leaving = null;
@@ -84,7 +84,7 @@ const warning = () => { const p = el('p', { hidden: true, role: 'status' }); api
 const PAGES = {
   first: () => { const note = el('p.note', { role: 'status' }); return el('div.first', {}, !api.part && tongue(),
     el('header', {}, !api.part && [sign(), el('h1', {}, LANG('Your own OS, on any device'))], el('p', {}, LANG('Pick how it should feel. You can change that any time, and everything stays in its place.'))),
-    el('div.looks', {}, Object.entries(LOOKS).sort(([a], [b]) => (b === api.FITS) - (a === api.FITS)).map(([id, l]) => el('button.look-card', { type: 'button', onclick: e => { const r = e.currentTarget.getBoundingClientRect(); api.begin(id, [r.left + r.width / 2, r.top + r.height / 2]); } }, el('img', { src: `pictures/${id}.webp`, alt: '', width: 960, height: 600 }), el('b', {}, LANG(l.like), id === api.LIKE && el('small', {}, LANG('Fits this device')))))),
+    el('div.looks', {}, api.inOrder().map(([id, l]) => el('button.look-card', { type: 'button', onclick: e => { const r = e.currentTarget.getBoundingClientRect(); api.begin(id, [r.left + r.width / 2, r.top + r.height / 2]); } }, el('img', { src: `pictures/${id}.webp`, alt: '', width: 960, height: 600 }), el('b', {}, LANG(l.like), id === api.LIKE && el('small', {}, LANG('Fits this device')))))),
     el('footer', {}, el('span', {}, LANG('Already have your OS?')), api.site ? el('div.row', {}, bringIt(note), press(LANG('Log in'), () => door.open('enter'), 'quiet')) : press(LANG('Log in'), () => door.open('enter')),
       api.site ? [note, el('p.about', {}, LANG('Without a login, your browser may forget what you make here.'))] : api.way && el('a.about', { href: api.way.address }, LANG('Back to {site}', { site: api.way.site })))); },
 

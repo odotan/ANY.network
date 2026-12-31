@@ -8,7 +8,7 @@
 //   w/last  the open windows, for the next device
 const LISTS = { notes: 'n/', events: 'e/' };                      // saved by the desktop as a list, kept one by one
 /** Settings that are about the person, not about the way one look is built. */
-const BOTH = new Set(['mode', 'accent', 'text', 'borders', 'wallpaper', 'pins', 'deskIcons', 'clock24', 'reopen', 'keyHints', 'volume', 'sounds', 'quiet', 'userName', 'cornerTL', 'cornerTR', 'cornerBL', 'cornerBR']);
+const BOTH = new Set(['mode', 'accent', 'text', 'borders', 'wallpaper', 'looks', 'pins', 'deskIcons', 'clock24', 'reopen', 'keyHints', 'volume', 'sounds', 'quiet', 'userName', 'cornerTL', 'cornerTR', 'cornerBL', 'cornerBR']);
 /** A phone's picture and color are its own: picking one there leaves the computer as it is, and the other way round. */
 const OWN = { dusk: new Set(['wallpaper', 'accent']), leaf: new Set(['wallpaper', 'accent']) };
 const HERE = new Set(['brightness', 'wifi', 'bluetooth', 'desk']);  // about this machine

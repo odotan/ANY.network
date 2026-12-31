@@ -132,6 +132,10 @@ function called() {
 
 export const api = {
   LOOKS, FITS, LIKE, VERSION, AWAY, site, part, attach(win) { if (live?.frame.contentWindow !== win) return null; feet(win); if (framed) { waits(win); touches(win); escapes(win); win.document.documentElement.classList.add('tabbed'); } return live; },
+  /** Every look there is, the one that fits this device first: [[id, {name, like, …}], …] */
+  inOrder: () => Object.entries(LOOKS).sort(([a], [b]) => (b === FITS) - (a === FITS)),
+  /** Drawings that nobody saved yet, for the next look. They're gone when the page is. */
+  sheets: new Map(),
   /** Only what is new is told: redrawing a bar under somebody's finger would lose the press. */
   changed() { const { at, ...now } = api.state, news = JSON.stringify([now, api.signedIn, api.look, api.isWhole, api.noPaper, api.passkeys.length]); if (news === told) return; told = news; for (const f of live?.eyes || []) f(); },
   get look() { return live?.look; }, get signedIn() { return !!store?.meta.keys; }, get storage() { return storage?.address || ''; }, get guest() { return !store.keep; },

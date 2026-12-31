@@ -69,7 +69,7 @@ const MORE = [
   '{n} of {all} picked, {size}', '{n} of {all} picked, {size} bytes', '{n} selected, {size} bytes', '{size} bytes, {n} items', '{n} selected, {size}', '{n} selected', '{n} items selected', '{size} free of {all}', '{size}, {n} items', '1 item', '{n} items', '{n} bytes', '{n} KB', '{n} MB',
   // menus and tools whose words aren't plain text in the scripts, and the taskbar's own name
   'Taskbar', 'Go', 'Format', '24-hour clock', 'delete', 'Go to today', 'Add to the picked day', 'Drawing', 'Pen', 'Eraser', 'Pen width', 'Save to Pictures', 'More keys',
-  'Change to the Mac look', 'Change to the Windows look', '{tip} ({keys})', '{one} · {two}', '{one}: {two}', '{one}, {two}',
+  '{tip} ({keys})', '{one} · {two}', '{one}: {two}', '{one}, {two}',
   // the preview of the app
   'ANY OS: run any system', 'Preview settings',
   'Nothing runs in this window, so there is nothing to press. In the app, {system} starts with its own installer here.', 'Nothing runs in this window, so there is nothing to press. In the app, {system} runs here.',

@@ -20,3 +20,5 @@
   [data-app=draw] .win-title, [data-app=files] .win-bar .field { display: none; } [data-app=draw] .ink { margin-inline: -1px; }
 }
 @media (max-width: 699px) { .menu.glass { --g-a: 90%; } .ov-top { display: none !important; } .ph-app { text-align: center; align-content: start; line-height: 1.2; } }
+@media (max-width: 699px) { #desklooks { display: none; } } .ph-home .lk { width: 100%; text-shadow: none; }
+.ph-home .lk-one span { aspect-ratio: 2; }

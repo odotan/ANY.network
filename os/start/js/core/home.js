@@ -19,8 +19,6 @@ export function tie(system) {
 }
 export const newId = () => 'n' + [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, '0')).join('');
 export const middle = e => { const r = e?.currentTarget?.getBoundingClientRect?.() || e?.target?.getBoundingClientRect?.(); return r && r.width ? [r.left + r.width / 2, r.top + r.height / 2] : [innerWidth / 2, innerHeight / 2]; };
-/** The other looks: [[id, {name, like, …}], …] */
-export const otherLooks = () => Object.entries(home.home.LOOKS).filter(([id]) => id !== home.look);
 /** Whether this place can have the whole screen, or show the way to it. */
 export const canWhole = () => !home || !!home.home.whole;
 /** The whole screen, without the browser's bars: the line for it in the menus. */
@@ -41,10 +39,9 @@ export const shutDown = () => home.home.shutDown();
 /** The way to the first screen: out of a login, or without one, over from the start. The last line of the same menu in every look. */
 export const endItems = () => { const api = home?.home; return !api ? [] : [api.signedIn ? { t: 'Log out…', glyph: 'leave', run: () => api.show('leave') } : { t: 'Start over…', glyph: 'reload', run: () => api.show('fresh') }]; };
 export const endLines = () => endItems().map(({ glyph, ...i }) => i);
-/** What the desktop's own menus get from here: the way to the other looks. One other look gets a line of its own, more of them a list. */
-export const homeItems = () => {
-  if (!home) return []; const list = otherLooks(), to = id => () => home.home.switchTo(id);
-  return list.length > 1 ? [{ t: 'Change the look', sub: list.map(([id, l]) => ({ t: l.like, run: to(id) })) }] : list.map(([id, l]) => ({ t: `Change to ${l.name === 'A Mac' ? 'the Mac look' : 'the Windows look'}`, run: to(id) }));
-};
+/** What else stands under the looks in the menus: [() => line, …] */
+export const lookLines = [];
+/** What the desktop's own menus get from here: every look, and a tick at this one. */
+export const homeItems = () => !home ? [] : [{ t: 'Change the look', sub: () => [...home.home.inOrder().map(([id, l]) => ({ t: l.like, tick: id === home.look, run: () => home.home.switchTo(id) })), '-', ...lookLines.map(f => f())] }];
 /** The same lines, with each press going through run(). For a menu that has to close something first. */
-export const through = (run, items) => items.map(i => i.sub ? { ...i, sub: through(run, i.sub) } : { ...i, run: run(i.run) });
+export const through = (run, items) => items.map(i => !i.t ? i : i.sub ? { ...i, sub: () => through(run, typeof i.sub === 'function' ? i.sub() : i.sub) } : { ...i, run: run(i.run) });
