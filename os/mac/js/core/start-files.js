@@ -1,4 +1,4 @@
-// The files a new desktop starts with, the same in both looks.
+// The files a new desktop starts with, the same in every look.
 const text = (parent, name, data, more) => ({ parent, name: LANG(name), kind: 'text', data, ...more });
 const art = (name, id) => ({ parent: 'pictures', name: LANG(name), kind: 'image', data: 'art:' + id });
 /** Written once, in the language of whoever starts this desktop. From then on they are their files. */
@@ -8,8 +8,8 @@ export const START_FILES = [
     'It lives in your browser. Your files, notes and windows stay on this device until you say otherwise.', '',
     '## Try this',
     '- Drop files from your computer onto the desktop. On a phone, use Settings, My OS, Choose files.',
-    '- Change between the Mac look and the Windows look in Settings, My OS. Your windows stay where they are.',
-    '- Get your phrase there too, and open this same OS on another device.',
+    '- Change the look with the Looks widget: like Windows, a Mac, an iPhone or Android. Your windows stay where they are.',
+    '- Get your login in Settings, My OS, and open this same OS on another device.',
     '- Search finds apps, files, settings and even sums.', '',
     '## Look inside',
     'Every app can show its own code. All of it is open source.'), { tags: ['Blue'] }),

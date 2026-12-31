@@ -1,5 +1,11 @@
 # Change log
 
+## 0.11.0 (Dec 31, 2026)
+**The first window shows the look that fits this device big**, with "Open it" under it and the other three small beside it. A press on a small one makes it the big one.
+
+- On a phone the big picture shows what the look is like on a phone. In a wide window, the two phone looks are named after the iPad and the Android tablet.
+- "Read me first" and the description of the page name all four looks, and say login where they still said phrase.
+
 ## 0.10.0 (Dec 31, 2026)
 **A look like Android, for a phone and a tablet.** It joins the Looks widget, works on any device, and an Android phone or tablet without a look yet starts in it.
 

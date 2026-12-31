@@ -1,5 +1,5 @@
 // What stands over the desktop: the first screen, the phrase on its way to paper, and the
-// place to type it. One box for each, the same on every device and in both looks.
+// place to type it. One box for each, the same on every device and in every look.
 import { WORDS } from './words.js';
 import { COUNT, starting, tidy, isWord } from './phrase.js';
 import { AWAY } from './config.js';
@@ -81,11 +81,22 @@ const OPEN = () => LANG('Something open here isn’t saved yet. It’s gone then
 const warning = () => { const p = el('p', { hidden: true, role: 'status' }); api.onlyHere().then(({ open, files }) => {
   p.append(...[open && OPEN(), files.length && LANG('These files had no room online, so they’re only on this device and gone then: {files}', { files: files.join(', ') })].filter(Boolean).flatMap((t, i) => [i ? ' ' : '', el('b', {}, t)])); p.hidden = !p.firstChild; }); return p; };
 
+/** The looks: the picked one big, at first the one that fits this device, and the others small beside it. A press on a small one makes it the big one. */
+const TALL = matchMedia('(max-width: 640px)');
+function choice() {
+  const box = el('div.looks'), go = el('div.row', {}, press(LANG('Open it'), () => begin(), 'open-it')), looks = api.inOrder(); let at = looks[0][0];
+  const begin = () => { const r = box.firstChild.getBoundingClientRect(); api.begin(at, [r.left + r.width / 2, r.top + r.height / 2]); };
+  const card = ([id, l], big) => { const tall = TALL.matches && (big || l.home); return el('button.look-card' + (big ? '.big' : ''), { type: 'button', onclick: () => { if (big) return begin(); at = id; draw(); box.firstChild.focus({ preventScroll: true }); } },
+    el('img', { src: `pictures/${id}${tall ? '-tall' : ''}.webp`, alt: '', width: tall ? 400 : 960, height: tall ? 620 : 600 }), el('b', {}, LANG(!TALL.matches && l.wide || l.like), big && id === api.LIKE && el('small', {}, LANG('Fits this device')))); };
+  const draw = () => box.replaceChildren(card(looks.find(([id]) => id === at), true), el('div.others', {}, looks.filter(([id]) => id !== at).map(l => card(l))));
+  draw(); TALL.onchange = () => box.isConnected && draw(); return [box, go];
+}
+
 const PAGES = {
   first: () => { const note = el('p.note', { role: 'status' }); return el('div.first', {}, !api.part && tongue(),
-    el('header', {}, !api.part && [sign(), el('h1', {}, LANG('Your own OS, on any device'))], el('p', {}, LANG('Pick how it should feel. You can change that any time, and everything stays in its place.'))),
-    el('div.looks', {}, api.inOrder().map(([id, l]) => el('button.look-card', { type: 'button', onclick: e => { const r = e.currentTarget.getBoundingClientRect(); api.begin(id, [r.left + r.width / 2, r.top + r.height / 2]); } }, el('img', { src: `pictures/${id}.webp`, alt: '', width: 960, height: 600 }), el('b', {}, LANG(l.like), id === api.LIKE && el('small', {}, LANG('Fits this device')))))),
-    el('footer', {}, el('span', {}, LANG('Already have your OS?')), api.site ? el('div.row', {}, bringIt(note), press(LANG('Log in'), () => door.open('enter'), 'quiet')) : press(LANG('Log in'), () => door.open('enter')),
+    el('header', {}, api.part ? el('p', {}, LANG('Pick how it should feel. You can change that any time, and everything stays in its place.')) : [sign(), el('h1', {}, LANG('Your own OS, on any device'))]),
+    choice(),
+    el('footer', {}, el('span', {}, LANG('Already have your OS?')), api.site ? el('div.row', {}, bringIt(note), press(LANG('Log in'), () => door.open('enter'), 'quiet')) : press(LANG('Log in'), () => door.open('enter'), 'quiet'),
       api.site ? [note, el('p.about', {}, LANG('Without a login, your browser may forget what you make here.'))] : api.way && el('a.about', { href: api.way.address }, LANG('Back to {site}', { site: api.way.site })))); },
 
   /** Somebody else's page has this one inside it. Nothing of anyone's is shown there. */
@@ -246,7 +257,7 @@ export const door = {
   open(page, arg) { if (page === 'backup' && !api.passkeys.length) page = 'paper'; if (!api.canPasskey) page = { make: 'paper', enter: 'words' }[page] || page; shut(); OPENING.gone(); over = el('div.door', { role: 'dialog', 'aria-modal': 'true', 'data-page': page }, PAGES[page](arg)); document.body.append(over);
     // Around the OS stands the card of aftpeople.net, in dark blue. So the first screen and the login window are the same pair, turned around.
     over.classList.toggle('bare', api.part && !api.look); if (api.part && !api.look) { grown.observe(over.firstChild); measure();  /* out of view, a browser doesn't look by itself */ if (page !== 'first') tell({ top: true }); }
-    if (page !== 'off') (over.querySelector('.look-card') || over.querySelector('.press:not(:disabled):not(.quiet):not(.risk)') || over.querySelector('button:not(:disabled)'))?.focus({ preventScroll: true }); if (page !== 'first') over.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 160 }); },
+    if (page !== 'off') (over.querySelector('.open-it') || over.querySelector('.press:not(:disabled):not(.quiet):not(.risk)') || over.querySelector('button:not(:disabled)'))?.focus({ preventScroll: true }); if (page !== 'first') over.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 160 }); },
   /** Something on it is only there: the words of a new login, or the ones being typed. */
   busy: () => !!over && (/^(paper|made|safe|backup|addkey|there)$/.test(over.dataset.page) || !!over.querySelector('textarea')?.value.trim()),
   close(only) { if (over && (!only || over.dataset.page === only)) { shut(); api.still(); } },

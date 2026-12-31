@@ -1,5 +1,10 @@
 # Change log
 
+## 0.1.33 (2026-12-31)
+
+- **ANY OS 0.11.0: the first window shows the look that fits the device big**, and opens it with one press. The other three stand small beside it, and a press makes one of them the big one.
+- The texts name all four looks, in eleven languages.
+
 ## 0.1.32 (2026-12-31)
 
 - **ANY OS 0.10.0: a look like Android, for a phone and a tablet.** Big time, line icons, a search field, and paper in greens and cream. It's the fourth look in the Looks widget, and Android devices start in it.

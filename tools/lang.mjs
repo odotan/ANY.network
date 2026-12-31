@@ -30,7 +30,7 @@ for (const f of ['js/404.js', 'shared/app.js', ...js('os/js'), 'lang/lang.js', '
 const c = JSON.parse(file('os/preview/catalog.json'));
 for (const [kind, k] of Object.entries(c.computers)) { add(k.name); add(k.chip); for (const g of [...Object.values(c.offers[kind]).map(id => c.guests[id]), c.other[kind]]) add(g.name); }
 c.levels.work.forEach(add); add(c.guests['any-os-mac'].why);
-const lists = [['os/js/config.js', /(?:like|title): '[^']*'/g], ['os/data/core.js', /no\(\d+, '[^']*'\)/g], ['os/mac/js/core/start-files.js', /(?:text|art)\('.*|^ {4}'.*|lines\(.*/gm]];
+const lists = [['os/js/config.js', /(?:like|wide|title): '[^']*'/g], ['os/data/core.js', /no\(\d+, '[^']*'\)/g], ['os/mac/js/core/start-files.js', /(?:text|art)\('.*|^ {4}'.*|lines\(.*/gm]];
 for (const [f, what] of lists) for (const m of file(f).matchAll(what)) for (const w of m[0].matchAll(text)) { const t = w[1].replace(/^(#+|-) /, '').replace(/ \d+$/, ''); if (/^\p{Lu}/u.test(t) && t !== 'Blue') add(t); }
 for (const d of LOOKS) for (const m of file(d + '/apps/notes.js').match(/const START = .*/)[0].matchAll(/>([^<>']+)</g)) add(m[1]);
 for (const m of file('os/mac/js/core/files.js').match(/TAGS = .*/)[0].matchAll(/(\w+): '#/g)) add(m[1]);

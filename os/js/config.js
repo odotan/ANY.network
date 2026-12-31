@@ -1,5 +1,5 @@
 // The one place that says which version this is and where the storage is.
-export const VERSION = '0.10.0';
+export const VERSION = '0.11.0';
 /** Empty: everything stays on its device, and a file carries them over. An address: they meet there. */
 export const STORAGE = 'https://data.any.network';
 /** What to type on another device to get here. */
@@ -22,11 +22,12 @@ export const around = () => {
   try { if (up[0] === location.origin) up = [sessionStorage.getItem(KEY)]; else if (up[0]) sessionStorage.setItem(KEY, up[0]); } catch { /* it asks again next time */ }
   return up.length && up.every(ok) ? new URL(up[0]).hostname : null;
 };
+/** wide: what it is like in a wide window, if that is something else. home: it has a home screen of its own. */
 export const LOOKS = {
   mac: { name: 'Mac', like: 'Like a Mac', title: 'ANY OS, like a mac', path: 'mac/index.html' },
   start: { name: 'Windows', like: 'Like Windows', title: 'ANY OS, like windows', path: 'start/index.html' },
-  dusk: { name: 'iPhone', like: 'Like an iPhone', title: 'ANY OS, like an iPhone', path: 'dusk/index.html' },
-  leaf: { name: 'Android', like: 'Like Android', title: 'ANY OS, like Android', path: 'leaf/index.html' } };
+  dusk: { name: 'iPhone', like: 'Like an iPhone', wide: 'Like an iPad', home: true, title: 'ANY OS, like an iPhone', path: 'dusk/index.html' },
+  leaf: { name: 'Android', like: 'Like Android', wide: 'Like an Android tablet', home: true, title: 'ANY OS, like Android', path: 'leaf/index.html' } };
 const KIND = navigator.userAgentData?.platform || navigator.platform || '';
 /** An iPad says that it is a Mac, and only its fingers give it away. */
 const APPLE = /iphone|ipad|ipod/i.test(KIND) || /^mac/i.test(KIND) && navigator.maxTouchPoints > 1, DROID = /android/i.test(KIND + navigator.userAgent);
