@@ -1,5 +1,5 @@
 // The one place that says which version this is and where the storage is.
-export const VERSION = '0.9.1';
+export const VERSION = '0.10.0';
 /** Empty: everything stays on its device, and a file carries them over. An address: they meet there. */
 export const STORAGE = 'https://data.any.network';
 /** What to type on another device to get here. */
@@ -25,11 +25,12 @@ export const around = () => {
 export const LOOKS = {
   mac: { name: 'Mac', like: 'Like a Mac', title: 'ANY OS, like a mac', path: 'mac/index.html' },
   start: { name: 'Windows', like: 'Like Windows', title: 'ANY OS, like windows', path: 'start/index.html' },
-  dusk: { name: 'iPhone', like: 'Like an iPhone', title: 'ANY OS, like an iPhone', path: 'dusk/index.html' } };
+  dusk: { name: 'iPhone', like: 'Like an iPhone', title: 'ANY OS, like an iPhone', path: 'dusk/index.html' },
+  leaf: { name: 'Android', like: 'Like Android', title: 'ANY OS, like Android', path: 'leaf/index.html' } };
 const KIND = navigator.userAgentData?.platform || navigator.platform || '';
 /** An iPad says that it is a Mac, and only its fingers give it away. */
-const APPLE = /iphone|ipad|ipod/i.test(KIND) || /^mac/i.test(KIND) && navigator.maxTouchPoints > 1;
+const APPLE = /iphone|ipad|ipod/i.test(KIND) || /^mac/i.test(KIND) && navigator.maxTouchPoints > 1, DROID = /android/i.test(KIND + navigator.userAgent);
 /** The look that comes nearest to this device. It stands first, and a device that never had one opens with it. LIKE: only where the device really works that way, which gets told so. */
-export const FITS = APPLE ? 'dusk' : /^mac/i.test(KIND) ? 'mac' : 'start', LIKE = APPLE || /^(mac|win)/i.test(KIND) ? FITS : '';
+export const FITS = APPLE ? 'dusk' : DROID ? 'leaf' : /^mac/i.test(KIND) ? 'mac' : 'start', LIKE = APPLE || DROID || /^(mac|win)/i.test(KIND) ? FITS : '';
 /** How long an OS can be left alone before the storage erases it: days, and how it's said. */
 export const AWAY = { 0: 'Never', 183: '6 months', 365: '1 year', 731: '2 years', 1827: '5 years', 3653: '10 years' };

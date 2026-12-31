@@ -1,5 +1,14 @@
 # Change log
 
+## 0.10.0 (Dec 31, 2026)
+**A look like Android, for a phone and a tablet.** It joins the Looks widget, works on any device, and an Android phone or tablet without a look yet starts in it.
+
+- The time stands big on the home screen, with the day and the saved state under it. The apps are single lines on round grounds, and the search field is always there: at the bottom of a phone, at the top on a wide screen, which also has the month and a bar with the apps used most.
+- Menus, controls and notices are plain paper in cream and green, by day and by night. The settings for glass aren't shown in it.
+- Everything the iPhone look does works here too: the line at the bottom, the open apps, two apps side by side, and the controls and notices from the top.
+- It has a wallpaper of its own, big leaves, and a color of its own, Fern. Both picture and color stay apart from the other looks.
+- A quick push of the line at the bottom goes home on a slow device too, and no longer shows the open apps by mistake.
+
 ## 0.9.1 (Dec 31, 2026)
 **White words on the iPhone look's home screen stand on darker panels**, all of one shade, so that they're readable over the light part of the sky too.
 

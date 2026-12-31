@@ -1,0 +1,34 @@
+/* Like Android, in the greens, the cream and the clay of a herb garden. */
+:root { --home-ink: #123526; --home-w-ink: #123526; --home-line: #123526; --home-mark: #123526; --home-day: #2A6B4F; --home-day-ink: #F3E7C9; --home-round: 28px; --home-dock: 0; --home-shadow: 0 0 2px #e4f3e8, 0 0 4px #e4f3e8, 0 0 9px #e4f3e8, 0 0 14px #e4f3e8; --home-card: #f8f1de; --home-behind: rgb(207 232 214 / .72); --icon: #F3E7C9; --icon-on: #2A6B4F; --icon-home: #2A6B4F; --icon-home-on: #F3E7C9;
+  --page: #fdfaf0; --page-2: #f8f1de; --side: #f5edd7; --glass-c: #f8f1de; --ink: #17261e; --ink-2: #46574c; --ink-3: #6c7a70; --line: rgb(23 63 46 / .14); --line-2: rgb(23 63 46 / .26); --hover: rgb(42 107 79 / .08); --press: rgb(42 107 79 / .18); --field: rgb(42 107 79 / .1); --r-ctl: 20px; --r-row: 22px; --r-menu: 16px; }
+:root[data-mode=dark] { --home-ink: #f2f8ef; --home-w-ink: #f2f8ef; --home-line: #f2f8ef; --home-mark: #f2f8ef; --home-day: #CFE8D6; --home-day-ink: #123526; --home-shadow: 0 0 2px #0c1f17, 0 0 4px #0c1f17, 0 0 9px #0c1f17, 0 0 14px #0c1f17; --home-card: #1d3329; --home-behind: rgb(12 31 23 / .74); --icon: #123526; --icon-on: #CFE8D6; --icon-home: #CFE8D6; --icon-home-on: #1d4a37;
+  --page: #121b16; --page-2: #18241d; --side: #19271f; --glass-c: #1d2f26; --ink: #ecf3ea; --ink-2: #b4c4b8; --ink-3: #8a9b8f; --line: rgb(207 232 214 / .13); --line-2: rgb(207 232 214 / .26); --hover: rgb(207 232 214 / .08); --press: rgb(207 232 214 / .18); --field: rgb(207 232 214 / .11); --on-accent: #fff; }
+
+/* ---- Icons ---- */
+.line-ic { border-radius: 50%; display: grid !important; place-items: center; color: var(--icon); background: var(--icon-on); } .line-ic svg { width: 54%; height: 54%; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; } .line-ic.dots svg { stroke-width: 3; }
+.hs-apps .line-ic, .hs-dock .dots { color: var(--icon-home); background: var(--icon-home-on); box-shadow: 0 2px 7px rgb(18 53 38 / .22); }
+
+/* ---- Paper in place of glass ---- */
+.glass, .controls.glass, .find.glass, .launch.glass, .menu.glass, .notice.glass, .notices .widget.glass, .sw-x.glass { --g-a: 100%; background: var(--glass-c); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 4px 18px rgb(18 53 38 / .2); }
+.tile { box-shadow: none; background: var(--press); border-radius: 30px; } .tile .rd { background: none; } .tile.on { background: var(--accent); color: var(--on-accent); } .tile.on small, .tile.on .rd { color: inherit; background: none; } .controls.glass { box-shadow: 0 8px 30px rgb(18 53 38 / .28); }
+.tile .slide input::-webkit-slider-runnable-track { box-shadow: none; background: linear-gradient(90deg, var(--accent) var(--at), var(--press) var(--at)); } .tile .slide input::-moz-range-track { box-shadow: none; background: linear-gradient(90deg, var(--accent) var(--at), var(--press) var(--at)); } .widget { --red: var(--icon-on); } .w-month .now { color: var(--icon); }
+.btn, .field { border-radius: 99px; } .switch { border-radius: 99px; } .switch i { box-shadow: none; } .switch[aria-checked=false] i { scale: .62; background: var(--ink-2); } .switch[aria-checked=false] { box-shadow: inset 0 0 0 2px var(--ink-2); background: none; }
+.win-main { --glass-c: var(--page); } .win-title { font-weight: 550; }
+
+/* ---- Home ---- */
+.day-big { grid-column: 1 / -1; display: grid; justify-items: start; gap: 12px; padding: 6px 4px 0; text-shadow: var(--home-shadow); } .day-big > button { display: grid; gap: 2px; } .day-big > button b { font-size: clamp(60px, 19vw, 84px); font-weight: 350; letter-spacing: -.045em; line-height: 1; margin-inline-start: -.04em; } .day-big > button span { font-size: 18px; font-weight: 600; } .day-big > div { width: 100%; text-shadow: none; }
+.kept-sign { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px 0 12px; border-radius: 18px; background: var(--icon-on); color: var(--icon); font-size: 14px; font-weight: 600; } .kept-sign .gl { width: 20px; height: 20px; }
+.hs-widgets { grid-auto-rows: auto; } .hs .widget.glass, .hs .lk.glass, .hs .ph-kept { background: var(--home-card); box-shadow: 0 3px 12px rgb(18 53 38 / .16); } .hs .ph-kept { border-radius: 26px; }
+.hs-foot { padding: 0 clamp(16px, 5.6vw, 22px) 14px; gap: 14px; } .hs-dock.glass { background: none; box-shadow: none; padding: 0; } .hs-foot > .hs-find { order: 3; }
+.hs-find.glass { width: 100%; height: 54px; border-radius: 27px; padding: 0 20px; gap: 12px; font-size: 16px; font-weight: 500; background: var(--home-card); box-shadow: 0 3px 12px rgb(18 53 38 / .16); } .hs-find .gl { width: 21px; height: 21px; }
+#homebar i { height: 4px; width: clamp(108px, 28vw, 190px); }
+@media (min-width: 700px) {
+  .day-big > button b { font-size: clamp(84px, 15.6vh, 128px); } .day-big > button span { font-size: 22px; }
+  .hs-widgets { grid-template: none / minmax(0, 340px); align-content: start; gap: 24px; } .hs .w-month.glass { height: clamp(176px, 31vh, 240px); padding: 18px 20px 14px; font-size: clamp(12px, 1.9vh, 14px); }
+  .hs-main { grid-template-rows: auto auto 1fr; } .hs-widgets { grid-row: 1 / 4; } .hs-main .hs-find { grid-column: -2; } .hs-main .hs-apps { grid-row: auto !important; padding-top: 0 !important; grid-template-columns: repeat(6, minmax(0, 1fr)); } .at-home .bar-item.look { display: none; }
+  .hs-foot { padding-bottom: 6px; } .hs-dock.glass { background: var(--home-card); padding: 9px 14px; border-radius: 40px; box-shadow: 0 4px 16px rgb(18 53 38 / .24); } .hs-dock { --home-icon: clamp(44px, 7.2vh, 54px); } .hs-line { height: 34px; }
+}
+@media (min-width: 700px) and (orientation: portrait) { .hs-main { display: flex; } .hs-widgets { grid-template: none / minmax(0, 1fr) minmax(0, 340px); align-items: center; } .day-big { grid-column: auto; } }
+
+/* ---- Open apps: big, with their sign above ---- */
+.sw-head { justify-content: center; padding-inline: 46px; flex-wrap: wrap; } .sw-head span { flex-direction: column; gap: 6px; } .sw-head .ic { width: 40px; height: 40px; } .sw-pic { border-radius: 32px; } .sw-all.btn { background: var(--icon-on); color: var(--icon); }

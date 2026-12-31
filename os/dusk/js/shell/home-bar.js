@@ -16,10 +16,10 @@ export function startHomeBar(goHome) {
   const el = h('button', { id: 'homebar', type: 'button', title: 'Home', 'aria-label': 'Home' }, h('i')), all = $('#spaces'); document.body.append(el);
   let skip = false; el.addEventListener('click', () => { if (!skip) goHome(); skip = false; });
   el.addEventListener('pointerdown', e => {
-    if (e.button) return; el.setPointerCapture(e.pointerId); let side = null, last = []; const back = () => { const from = all.style.transform; all.style.transform = ''; document.body.classList.remove('pushing'); if (from) animate(all, [{ transform: from }, { transform: 'none' }], { duration: 240 }); };
+    if (e.button) return; el.setPointerCapture(e.pointerId); let side = null, last = [{ t: e.timeStamp, y: e.clientY }]; const back = () => { const from = all.style.transform; all.style.transform = ''; document.body.classList.remove('pushing'); if (from) animate(all, [{ transform: from }, { transform: 'none' }], { duration: 240 }); };
     drag(e, {
       move(ev, dx, dy, first) {
-        if (first) { side = Math.abs(dx) > Math.abs(dy); skip = true; } last = [...last.filter(p => ev.timeStamp - p.t < 90), { t: ev.timeStamp, y: ev.clientY }]; if (!seen().length) return;
+        if (first) { side = Math.abs(dx) > Math.abs(dy); skip = true; } last = [...last.filter((p, i) => i === last.length - 1 || ev.timeStamp - p.t < 90), { t: ev.timeStamp, y: ev.clientY }]; if (!seen().length) return;
         document.body.classList.add('pushing'); const k = clamp(-dy / innerHeight, 0, .8);
         all.style.transform = side ? `translateX(${dx}px)` : `translate(${dx * .5}px, ${-k * innerHeight * .42}px) scale(${1 - k * .72})`;
       },

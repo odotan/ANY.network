@@ -16,14 +16,14 @@ import { closeOverview } from './overview.js';
 import { startPlaces, seen, wide } from './places.js';
 import { startStatus } from './status.js';
 import { startHomeBar } from './home-bar.js';
-import { widgets } from './home-widgets.js';
+import { widgets, kept, FIND } from './home-dress.js';
 import { DOCK, ORDER } from './home-apps.js';
-import { card } from './sign.js';
 import { looksIn } from './looks-widget.js';
 import { shell } from './shell.js';
 import { wm, allApps, getApp } from './wm.js';
 
 const body = document.body, pages = h('div.hs-pages'), dots = h('div.hs-dots'), dock = glass(h('nav.hs-dock', { 'aria-label': 'Dock' })), grid = h('div.hs-apps'), says = h('div'), changes = h('div.hs-looks'), top = h('div.hs-widgets');
+const first = h('section.hs-main', top, says, grid, changes), find = glass(h('button.hs-find', { type: 'button', onclick: () => shell.find() }, glyph('find'), h('span', FIND.text))), foot = h('div.hs-foot', dots, find, dock);
 let pressed = null;
 const app = (id, name) => { const a = getApp(id), b = h('button.hs-app', { type: 'button', 'aria-label': a.name, data: { id }, onclick: () => { pressed = b; wm.activate(id); } }, h('span.ic', appIcon(id)), name && h('span.nm', a.name)); onContext(b, () => openMenu(appMenu(a), { anchor: b })); return b; };
 const appMenu = a => [{ t: 'Open', run: () => wm.activate(a.id) }, !a.action && !a.single && { t: 'New window', run: () => wm.open(a.id) }, ...wm.of(a.id).map(w => ({ t: w.title || a.name, glyph: 'windows', run: () => w.focus() })), wm.of(a.id).length && { t: 'Close all', run: () => wm.closeAll(a.id) }].filter(Boolean);
@@ -32,9 +32,10 @@ const appMenu = a => [{ t: 'Open', run: () => wm.activate(a.id) }, !a.action && 
 function draw() {
   const list = DOCK[wide() ? 'wide' : 'phone'], rest = allApps().filter(a => a.id !== 'apps' && (wide() || !list.includes(a.id))).sort((a, b) => (ORDER.indexOf(a.id) + 99) % 99 - (ORDER.indexOf(b.id) + 99) % 99);
   fill(dock, list.map(id => id === '-' ? h('i.hs-line') : app(id))); fill(grid, rest.map(a => app(a.id, true)));
-  top.hidden = !settings.get('widgets'); fill(top, top.hidden ? [] : widgets(wide())); told();
+  top.hidden = !settings.get('widgets'); fill(top, top.hidden ? [] : widgets(wide(), says)); if (!says.isConnected || top.hidden) top.after(says);
+  if (FIND.top && wide()) says.parentNode === first ? says.before(find) : grid.before(find); else foot.insertBefore(find, dock); told();
 }
-const told = () => { fill(says, card()); says.hidden = !says.firstChild; };
+const told = () => { fill(says, kept()); says.hidden = !says.firstChild; };
 /** The pages: a dot for each, and none when the desktop holds nothing. */
 function marks() { const two = files.in('desktop').length > 0, at = Math.round(Math.abs(pages.scrollLeft) / (pages.clientWidth || 1)); pages.lastChild.hidden = !two; fill(dots, two && ['Apps', 'On the desktop'].map((t, i) => h('button', { type: 'button', title: t, 'aria-label': t, class: i === at ? 'at' : '', onclick: () => go(i) }))); }
 const go = i => pages.scrollTo({ left: i * pages.clientWidth * (getComputedStyle(pages).direction === 'rtl' ? -1 : 1), behavior: calm() ? 'auto' : 'smooth' });
@@ -52,8 +53,7 @@ async function goHome({ from } = {}) {
 }
 /** After the desktop has started. */
 export function startHome() {
-  const first = h('section.hs-main', top, says, grid, changes), second = h('section.hs-files', h('b.hs-head', 'On the desktop'), deskView.el); pages.append(first, second);
-  $('#desk').append(h('div.hs', pages, h('div.hs-foot', dots, glass(h('button.hs-find', { type: 'button', onclick: () => shell.find() }, glyph('find'), h('span', 'Search'))), dock)));
+  pages.append(first, h('section.hs-files', h('b.hs-head', 'On the desktop'), deskView.el)); $('#desk').append(h('div.hs', pages, foot));
   const each = () => { if (body.classList.contains('at-home')) for (const w of top.children) w.draw?.(); };
   startStatus(each); startHomeBar(goHome); looksIn(changes); draw(); marks(); setInterval(each, 1000);
   let was = wide(), tall = innerHeight > innerWidth; addEventListener('resize', () => { if (wide() !== was) { was = wide(); draw(); } if (innerHeight > innerWidth !== tall) { tall = !tall; shell.paintWall(); } marks(); });

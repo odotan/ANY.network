@@ -1,5 +1,10 @@
 # Change log
 
+## 0.1.32 (2026-12-31)
+
+- **ANY OS 0.10.0: a look like Android, for a phone and a tablet.** Big time, line icons, a search field, and paper in greens and cream. It's the fourth look in the Looks widget, and Android devices start in it.
+- All of it in eleven languages.
+
 ## 0.1.31 (2026-12-31)
 
 - ANY OS 0.9.1: the widgets of the iPhone look are darker, so that their white words are easy to read.
