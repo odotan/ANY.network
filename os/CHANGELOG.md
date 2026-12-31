@@ -1,5 +1,20 @@
 # Change log
 
+## 0.7.0 (Dec 31, 2026)
+**Shut down really closes it, in every look.** It stands beside Sleep and Restart, also on a phone. The OS is off then, in its tab or its window, and stays off after a reload. Only the button "Start it again" opens it, with everything as it was, and still logged in. Before, only the Windows look had it, and the next touch or key, even the one for closing the tab, started the OS again.
+
+- In a tab of another page, the page gets its place back, also when the OS had filled it.
+- Every tab has its own switch: shutting one down leaves the others on.
+- It asks first only when something would be lost: a text that isn't saved yet, or a browser that keeps nothing.
+
+**Log out is the last line of that same menu**, in every look. Without a login, Start over stands in its place. Both lead to the first screen.
+
+- Logging in or out counts in every open tab of a browser. Before anything goes, all of them send what they have.
+- "On my other devices and in other tabs too" logs out everywhere. For the storage it's one more scrambled thing like any other.
+- Before it takes anything away, it says what is only here: a text that isn't saved, also in another tab, and files that had no room online, by name.
+
+**Every device keeps its own look**, also after logging out, with the same files in all of them. On a new device, the look that comes nearest stands first.
+
 ## 0.6.1 (Dec 29, 2026)
 **It never stands there empty.** From the first moment it says "Your OS is opening." If it isn't there after ten seconds, or a file of it can't be had, it says that too, with "Try again", and with "Log in" for whoever isn't logged in here.
 

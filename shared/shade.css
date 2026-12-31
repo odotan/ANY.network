@@ -1,3 +1,3 @@
-/* From aftpeople.net 0.1.106, by tools/home.mjs. */
+/* From aftpeople.net 0.1.118, by tools/home.mjs. */
 :root { --shade-desk: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 55.00000000000001%, rgba(0, 0, 0, 0) 55.00000000000001%, rgba(0, 0, 0, 0.4) 100%); --shade-card: linear-gradient(135deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 55.00000000000001%, rgba(0, 0, 0, 0) 55.00000000000001%, rgba(0, 0, 0, 0.25) 100%); }
 [dir=rtl] { --shade-desk: linear-gradient(225deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 55.00000000000001%, rgba(0, 0, 0, 0) 55.00000000000001%, rgba(0, 0, 0, 0.4) 100%); --shade-card: linear-gradient(225deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 55.00000000000001%, rgba(0, 0, 0, 0) 55.00000000000001%, rgba(0, 0, 0, 0.25) 100%); }

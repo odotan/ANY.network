@@ -1,5 +1,12 @@
 # Change log
 
+## 0.1.27 (2026-12-31)
+
+- **ANY OS 0.7.0: Shut down closes the OS, and one button starts it again.** It's in every look, beside Sleep and Restart, and it no longer comes back by itself.
+- Log out is the last line of the same menu in every look, and Start over without a login. Logging in or out counts in every open tab, and logging out can count on all devices.
+- Every device keeps its own look. The one that comes nearest to a new device stands first.
+- All of it in eleven languages.
+
 ## 0.1.26 (2026-12-29)
 
 - **The front page never stands there empty.** It says that the OS is opening until it is there. If that takes longer than ten seconds, or a file can't be had, it says so, with a button to try again.

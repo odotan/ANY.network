@@ -30,11 +30,16 @@ export const outItems = () => home?.home.way ? [{ t: LANG('Back to {site}', { si
 /** The login in the desktop's own menus. */
 export const loginItems = () => {
   const api = home?.home, open = () => import('../shell/wm.js').then(({ wm }) => wm.open('settings', 'home')); if (!api) return [];
-  const out = [...screenItems(), ...outItems()], fresh = { t: 'Start over…', glyph: 'reload', run: () => api.show('fresh') };
-  if (!api.storage) return [{ t: 'My other devices…', glyph: 'share', run: open }, ...api.signedIn ? [] : [fresh], ...out];
-  return api.signedIn ? [{ t: 'My login…', glyph: 'cloud', run: open }, { t: 'Log out…', glyph: 'out', run: () => api.show('leave') }, ...out] : [{ t: 'Save online or log in…', glyph: 'cloudup', run: () => api.show('account') }, fresh, ...out];
+  const out = [...screenItems(), ...outItems()];
+  if (!api.storage) return [{ t: 'My other devices…', glyph: 'share', run: open }, ...out];
+  return api.signedIn ? [{ t: 'My login…', glyph: 'cloud', run: open }, ...out] : [{ t: 'Save online or log in…', glyph: 'cloudup', run: () => api.show('account') }, ...out];
 };
 /** The same for menus whose other lines carry no signs. */
 export const loginLines = () => loginItems().map(({ glyph, ...i }) => i);
+/** Closing the OS, for every look, in its own place beside Sleep and Restart. */
+export const shutDown = () => home.home.shutDown();
+/** The way to the first screen: out of a login, or without one, over from the start. The last line of the same menu in every look. */
+export const endItems = () => { const api = home?.home; return !api ? [] : [api.signedIn ? { t: 'Log out…', glyph: 'leave', run: () => api.show('leave') } : { t: 'Start over…', glyph: 'reload', run: () => api.show('fresh') }]; };
+export const endLines = () => endItems().map(({ glyph, ...i }) => i);
 /** What the desktop's own menus get from here. */
 export const homeItems = () => !home ? [] : [{ t: `Change to ${otherLook().name === 'A Mac' ? 'the Mac look' : 'the Windows look'}`, run: () => home.home.switchTo(otherLook().id) }];

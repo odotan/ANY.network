@@ -76,10 +76,15 @@ const bringIt = note => press(LANG('Open it here'), work(async () => { say(note,
 /** A press that takes a moment: it can't be pressed twice. */
 const work = fn => async e => { if (busy) return; busy = true; const b = e.currentTarget; b.disabled = true; try { await fn(e); } finally { busy = false; b.disabled = false; } };
 
+const OPEN = () => LANG('Something open here isn’t saved yet. It’s gone then.');
+/** What would be gone for good, as soon as that is known. */
+const warning = () => { const p = el('p', { hidden: true, role: 'status' }); api.onlyHere().then(({ open, files }) => {
+  p.append(...[open && OPEN(), files.length && LANG('These files had no room online, so they’re only on this device and gone then: {files}', { files: files.join(', ') })].filter(Boolean).flatMap((t, i) => [i ? ' ' : '', el('b', {}, t)])); p.hidden = !p.firstChild; }); return p; };
+
 const PAGES = {
   first: () => { const note = el('p.note', { role: 'status' }); return el('div.first', {}, !api.part && tongue(),
     el('header', {}, !api.part && [sign(), el('h1', {}, LANG('Your own OS, on any device'))], el('p', {}, LANG('Pick how it should feel. You can change that any time, and everything stays in its place.'))),
-    el('div.looks', {}, Object.entries(LOOKS).map(([id, l]) => el('button.look-card', { type: 'button', onclick: e => { const r = e.currentTarget.getBoundingClientRect(); api.begin(id, [r.left + r.width / 2, r.top + r.height / 2]); } }, el('img', { src: `pictures/${id}.webp`, alt: '', width: 960, height: 600 }), el('b', {}, LANG(l.like))))),
+    el('div.looks', {}, Object.entries(LOOKS).sort(([a], [b]) => (b === api.FITS) - (a === api.FITS)).map(([id, l]) => el('button.look-card', { type: 'button', onclick: e => { const r = e.currentTarget.getBoundingClientRect(); api.begin(id, [r.left + r.width / 2, r.top + r.height / 2]); } }, el('img', { src: `pictures/${id}.webp`, alt: '', width: 960, height: 600 }), el('b', {}, LANG(l.like), id === api.LIKE && el('small', {}, LANG('Fits this device')))))),
     el('footer', {}, el('span', {}, LANG('Already have your OS?')), api.site ? el('div.row', {}, bringIt(note), press(LANG('Log in'), () => door.open('enter'), 'quiet')) : press(LANG('Log in'), () => door.open('enter')),
       api.site ? [note, el('p.about', {}, LANG('Without a login, your browser may forget what you make here.'))] : api.way && el('a.about', { href: api.way.address }, LANG('Back to {site}', { site: api.way.site })))); },
 
@@ -192,8 +197,14 @@ const PAGES = {
     return sheet(LANG('Log in'), el('p', {}, LANG('Type or paste your 12 words. The first four letters of each are enough.')), wallet(), typed.box,
       tick, noPasskeys(), note, file, el('div.row', {}, press(LANG('Cancel'), back, 'quiet'), api.site && bringIt(note), give, go));
   },
+  /** Shut down. Nothing but the button opens it again: no key, no touch beside it. */
+  off: () => sheet(LANG('Your OS is off'), el('p', {}, LANG('Everything is as you left it.')), el('div.row', {}, press(LANG('Start it again'), () => api.turnOn())), api.way && el('a.about', { href: api.way.address }, LANG('Back to {site}', { site: api.way.site }))),
+  /** Only asked when shutting down would lose something. */
+  close: () => { const note = el('p.note', { role: 'status' }), box = !api.guest; return sheet(LANG('Shut down?'),
+    !box && el('p', {}, api.signedIn ? LANG('Nothing is kept in this browser, so next time you log in again.') : LANG('This browser keeps nothing. Everything made here is gone then: files, notes and settings.')), api.unsaved && (box || api.signedIn) && el('p', {}, el('b', {}, OPEN())), note,
+    el('div.row', {}, press(LANG('Cancel'), back, 'quiet'), !box && !api.signedIn && api.storage && press(LANG('Save it online first'), () => door.open('account'), 'quiet'), press(LANG('Shut down'), work(async () => { const r = await api.shutDown(true); if (!r.ok) say(note, r.why, true); }), 'risk'))); },
   /** Without a login, all of it is only here. */
-  fresh: () => { const note = el('p.note', { role: 'status' }); return sheet(LANG('Start over?'), el('p', {}, LANG('Everything made here is gone then: files, notes and settings. It isn’t saved online, so nobody can bring it back.')), note,
+  fresh: () => { const note = el('p.note', { role: 'status' }); return sheet(LANG('Start over?'), el('p', {}, LANG('Everything made here is gone then: files, notes and settings. It isn’t saved online, so nobody can bring it back.')), warning(), note,
     el('div.row', {}, press(LANG('Cancel'), () => door.close(), 'quiet'), api.storage ? press(LANG('Save it online first'), () => door.open('account'), 'quiet') : press(LANG('Save a file first'), saveFile, 'quiet'), press(LANG('Start over'), work(async () => { const r = await api.leave(); if (!r.ok) say(note, r.why, true); }), 'risk'))); },
   /** On an iPhone only the Home Screen opens a page without the browser's bars. */
   steps: () => {
@@ -220,8 +231,8 @@ const PAGES = {
   },
   leave: () => {
     if (api.noPaper && !api.passkeys.length) return sheet(LANG('First, back up to 12 words'), el('p', {}, LANG('Only this device opens your OS now. Write down 12 words.')), el('div.row', {}, press(LANG('Cancel'), back, 'quiet'), press(LANG('Get new words'), () => door.open('paper'))));
-    const note = el('p.note', { role: 'status' }); return sheet(api.storage ? LANG('Log out on this device?') : LANG('Take your OS off this device?'), el('p', {}, api.storage ? api.noPaper ? LANG('Your files, notes and settings leave this browser. Only your passkey brings them back, because the 12 words aren’t on paper yet.') : LANG('Your files, notes and settings leave this browser. Your login brings them back, here or anywhere.') : LANG('Your files, notes and settings leave this browser. Without online storage, only a file you saved can bring them back.')), note,
-    el('div.row', {}, press(LANG('Cancel'), () => door.close(), 'quiet'), !api.storage && press(LANG('Save a file first'), saveFile, 'quiet'), press(api.storage ? LANG('Log out') : LANG('Take it off'), work(async () => { say(note, LANG('Sending the last changes.')); const r = await api.leave(); if (!r.ok) say(note, r.why, true); }), 'risk'))); },
+    const note = el('p.note', { role: 'status' }), all = el('input', { type: 'checkbox', id: 'everywhere' }); return sheet(api.storage ? LANG('Log out on this device?') : LANG('Take your OS off this device?'), el('p', {}, api.storage ? api.noPaper ? LANG('Your files, notes and settings leave this browser. Only your passkey brings them back, because the 12 words aren’t on paper yet.') : LANG('Your files, notes and settings leave this browser. Your login brings them back, here or anywhere.') : LANG('Your files, notes and settings leave this browser. Without online storage, only a file you saved can bring them back.')), warning(), api.storage && !api.guest && el('label.tick', { htmlFor: 'everywhere' }, all, el('span', {}, LANG('On my other devices and in other tabs too'), el('small', {}, LANG('Without this, they stay logged in.')))), note,
+    el('div.row', {}, press(LANG('Cancel'), () => door.close(), 'quiet'), !api.storage && press(LANG('Save a file first'), saveFile, 'quiet'), press(api.storage ? LANG('Log out') : LANG('Take it off'), work(async () => { say(note, LANG('Sending the last changes.')); const r = await api.leave({ everywhere: all.checked }); if (!r.ok) say(note, r.why, true); }), 'risk'))); },
 };
 const pickOther = (w, n) => { const s = new Set(); while (s.size < n) { const x = WORDS[Math.floor(Math.random() * WORDS.length)]; if (x !== w) s.add(x); } return [...s]; };
 export async function saveFile() {
@@ -231,11 +242,11 @@ export async function saveFile() {
 
 const shut = () => { grown.disconnect(); leaving?.(); leaving = null; over?.remove(); over = null; };
 export const door = {
-  start(a) { api = a; api.saveFile = saveFile; addEventListener('keydown', e => { if (e.key === 'Escape' && over && !/^(first|lend|outside|there)$/.test(over.dataset.page)) { e.preventDefault(); if (!busy) back(); } }); },
+  start(a) { api = a; api.saveFile = saveFile; addEventListener('keydown', e => { if (e.key === 'Escape' && over && !/^(first|lend|outside|there|off)$/.test(over.dataset.page)) { e.preventDefault(); if (!busy) back(); } }); },
   open(page, arg) { if (page === 'backup' && !api.passkeys.length) page = 'paper'; if (!api.canPasskey) page = { make: 'paper', enter: 'words' }[page] || page; shut(); OPENING.gone(); over = el('div.door', { role: 'dialog', 'aria-modal': 'true', 'data-page': page }, PAGES[page](arg)); document.body.append(over);
     // Around the OS stands the card of aftpeople.net, in dark blue. So the first screen and the login window are the same pair, turned around.
     over.classList.toggle('bare', api.part && !api.look); if (api.part && !api.look) { grown.observe(over.firstChild); measure();  /* out of view, a browser doesn't look by itself */ if (page !== 'first') tell({ top: true }); }
-    (over.querySelector('.press:not(:disabled):not(.quiet):not(.risk)') || over.querySelector('button:not(:disabled)'))?.focus({ preventScroll: true }); if (page !== 'first') over.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 160 }); },
+    if (page !== 'off') (over.querySelector('.look-card') || over.querySelector('.press:not(:disabled):not(.quiet):not(.risk)') || over.querySelector('button:not(:disabled)'))?.focus({ preventScroll: true }); if (page !== 'first') over.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 160 }); },
   /** Something on it is only there: the words of a new login, or the ones being typed. */
   busy: () => !!over && (/^(paper|made|safe|backup|addkey|there)$/.test(over.dataset.page) || !!over.querySelector('textarea')?.value.trim()),
   close(only) { if (over && (!only || over.dataset.page === only)) { shut(); api.still(); } },

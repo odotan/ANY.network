@@ -9,7 +9,7 @@ import { wm, getApp } from './wm.js';
 import { snapKey, snapMenu, toggleMax } from './snap.js';
 import { shell } from './shell.js';
 import { seeSource } from '../apps/source.js';
-import { homeItems, loginItems } from '../core/home.js';
+import { homeItems, loginItems, endItems } from '../core/home.js';
 
 const edit = cmd => () => { try { document.execCommand(cmd); } catch { /* the browser said no */ } };
 export const EDIT = [
@@ -45,7 +45,7 @@ export function commands() {
   const [app, win] = front();
   for (const [name, items] of menusOf(app, win)) walk(items, [name]);
   if (win) walk(windowMenu(win), ['Window']);
-  walk([{ t: 'Open the last closed window', k: '⇧⌘T', off: !wm.canReopen, run: wm.reopen }, ...homeItems(), ...loginItems(), { t: 'Lock', run: () => shell.lock() }, { t: 'Sleep', run: () => shell.sleep() }, { t: 'Restart', run: () => shell.restart() }, { t: 'Shut down', run: () => shell.off() }], ['Start']);
+  walk([{ t: 'Open the last closed window', k: '⇧⌘T', off: !wm.canReopen, run: wm.reopen }, ...homeItems(), ...loginItems(), ...endItems(), { t: 'Lock', run: () => shell.lock() }, { t: 'Sleep', run: () => shell.sleep() }, { t: 'Restart', run: () => shell.restart() }, { t: 'Shut down', run: () => shell.off() }], ['Start']);
   return out;
 }
 const onWin = fn => () => wm.active && fn(wm.active);
